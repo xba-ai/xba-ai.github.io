@@ -4,7 +4,7 @@
    ما يتصل بأي موقع خارجي: يخدم ملفات نفس المجلد بس.
    إذا عدّلت أي ملف من ملفات الأداة، غيّر رقم النسخة تحت عشان المتصفح ياخذ الجديد.
    ========================================================================== */
-var VERSION = 'xba-tool03-v4';
+var VERSION = 'xba-tool03-v5';
 var FILES = ['./', 'index.html', 'xlsx.full.min.js', 'LICENSES.txt'];
 
 self.addEventListener('install', function (event) {

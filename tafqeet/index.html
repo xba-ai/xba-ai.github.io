@@ -676,6 +676,30 @@ thead .tf-out { background: #DDEBDF !important; color: #2C5B41; }
 td.tf-out.is-bad { background: rgba(var(--xba-warn-rgb), .22); color: #8A3E12; }
 .tf-table-empty { padding: 14px; font-size: .9375rem; color: var(--xba-text-soft); }
 
+/* مراجعة التفقيط */
+.tf-review { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,.55); border: 1px solid rgba(var(--xba-navy-rgb), .12); }
+.tf-review-title { margin: 0; font-size: 1.125rem; font-weight: var(--xba-fw-bold); line-height: 1.6; }
+.tf-filter { justify-self: start; min-width: 260px; }
+.tf-review-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-height: 620px; overflow: auto; -webkit-overflow-scrolling: touch; }
+.tf-item { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.85); border: 1px solid rgba(var(--xba-navy-rgb), .1); }
+.tf-item.is-bad { background: rgba(var(--xba-warn-rgb), .16); border-color: rgba(var(--xba-warn-rgb), .9); }
+.tf-item.is-warn { background: rgba(var(--tool-rgb), .22); border-color: rgba(var(--tool-deep-rgb), .35); }
+.tf-item.is-fixed { background: rgba(var(--xba-ok-rgb), .16); border-color: rgba(var(--xba-ok-rgb), .85); }
+.tf-item-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: .8125rem; color: var(--xba-text-soft); }
+.tf-item-amount { font-size: 1rem; font-weight: var(--xba-fw-bold); color: var(--tool-deep); font-variant-numeric: tabular-nums; }
+.tf-item-text { margin: 0; font-size: 1rem; font-weight: var(--xba-fw-bold); line-height: 1.85; color: var(--xba-text); }
+.tf-item-text.is-bad { color: #8A3E12; }
+.tf-item-note { margin: 0; font-size: .875rem; line-height: 1.7; color: #8A3E12; font-weight: var(--xba-fw-bold); }
+.tf-item-note.is-ok { color: #2C5B41; }
+.tf-item-fix { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 4px; }
+.tf-item-fix input { font-size: 1rem !important; padding: 8px 12px !important; direction: ltr; text-align: right; }
+.tf-item-fix button { min-height: 42px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(var(--xba-navy-rgb), .2); background: rgba(255,255,255,.9);
+  font: inherit; font-size: .875rem; font-weight: var(--xba-fw-bold); color: var(--xba-text-soft); cursor: pointer; }
+.tf-tag { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: .75rem; font-weight: var(--xba-fw-bold); line-height: 1.8; }
+.tf-tag--bad { background: #B4682C; color: #fff; }
+.tf-tag--warn { background: var(--tool-deep); color: #fff; }
+.tf-tag--fixed { background: #2C5B41; color: #fff; }
+
 /* اللاب توب: الصفحة تتوسع عشان الجدول يبان كامل */
 @media (min-width: 900px) {
   :root { --xba-maxw: 1040px; }
@@ -814,7 +838,7 @@ td.tf-out.is-bad { background: rgba(var(--xba-warn-rgb), .22); color: #8A3E12; }
         <span class="xba-step" aria-hidden="true">3</span>
         <div>
           <h2 class="xba-card-title" id="h-file">ملف إكسل كامل</h2>
-          <p class="xba-card-sub">افتح ملفك، واضغط على عمود المبالغ في الجدول، ثم نزّل نسخة جديدة فيها التفقيط. كل شيء يحدث داخل جهازك</p>
+          <p class="xba-card-sub">افتح ملفك، واختر عمود المبالغ من الجدول، وراجع التفقيط سطرًا سطرًا، ثم نزّل نسخة جديدة. كل شيء يحدث داخل جهازك</p>
         </div>
       </div>
 
@@ -836,8 +860,21 @@ td.tf-out.is-bad { background: rgba(var(--xba-warn-rgb), .22); color: #8A3E12; }
         <p class="tf-pick-msg" id="pick-msg" aria-live="polite"></p>
         <div class="tf-table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="جدول الملف: اضغط على عمود المبالغ"></div>
         <p class="xba-hint" id="table-note"></p>
-        <ul class="tf-stats" id="file-stats"></ul>
-        <button type="button" class="xba-btn xba-btn--primary" id="btn-download">نزّل الملف مع التفقيط</button>
+
+        <div class="tf-review" id="review" hidden>
+          <div>
+            <h3 class="tf-review-title" id="h-review">راجع التفقيط قبل التنزيل</h3>
+            <p class="xba-hint">تأكد من كل سطر. الأسطر التي تحتاج انتباهًا تظهر أولًا، ويمكنك تصحيح المبلغ فيها قبل التنزيل.</p>
+          </div>
+          <ul class="tf-stats" id="file-stats"></ul>
+          <div class="tf-seg tf-seg--sm tf-filter" role="radiogroup" aria-label="عرض الأسطر" id="review-filter">
+            <button type="button" role="radio" aria-checked="true" data-f="all">كل الأسطر</button>
+            <button type="button" role="radio" aria-checked="false" data-f="issues">تحتاج انتباهًا</button>
+          </div>
+          <ol class="tf-review-list" id="review-list" aria-labelledby="h-review"></ol>
+          <button type="button" class="xba-btn xba-btn--soft" id="review-more" hidden>اعرض المزيد</button>
+        </div>
+        <button type="button" class="xba-btn xba-btn--primary" id="btn-download">راجعت التفقيط، نزّل الملف</button>
         <p class="xba-hint">يحتوي الملف الجديد على كل بياناتك، ويُضاف في آخر الجدول عمود تفقيط لكل عمود اخترته. قد لا تنتقل الألوان وتنسيقات الخلايا، فإن أردت أن يبقى ملفك بتنسيقه، فاستخدم «عدة مبالغ» في الأعلى والصق النتيجة بنفسك.</p>
       </div>
     </section>
@@ -1384,6 +1421,26 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
     if (v && v.bad) return { ok: false, error: 'الخلية ليست مبلغًا' };
     return TAFQEET.convert(v, o);
   }
+  // تصحيحات المستخدم: المفتاح «صف:عمود» والقيمة المبلغ اللي كتبه
+  function fixKey(r, c) { return r + ':' + c; }
+  function convertRC(info, r, c, o) {
+    var k = fixKey(r, c);
+    if (fileState.fix && Object.prototype.hasOwnProperty.call(fileState.fix, k)) {
+      var fx = TAFQEET.convert(fileState.fix[k], o);
+      if (fx && fx.ok) { fx.fixed = true; return fx; }
+    }
+    return convertCell(cellValue(info.ws, r, c), o);
+  }
+  // هل السطر يحتاج انتباه؟
+  function issueOf(x) {
+    if (!x) return null;
+    if (x.fixed) return { kind: 'fixed', note: 'صُحِّح المبلغ يدويًا. سيُكتب هذا التفقيط في الملف، ويبقى المبلغ الأصلي في خليته كما هو.' };
+    if (!x.ok) return { kind: 'bad', note: 'لن يُفقَّط هذا السطر. اكتب المبلغ الصحيح تحت، أو اتركه وسيُكتب بجانبه «خطأ».' };
+    if (x.rounded) return { kind: 'warn', note: 'قُرِّب المبلغ لأن الكسر أطول من المسموح. تأكد أن هذا ما تريده.' };
+    if (x.amount.int === 0 && x.amount.frac === 0) return { kind: 'warn', note: 'المبلغ صفر. تأكد أن هذا صحيح.' };
+    return null;
+  }
+
   function colName(info, c) {
     if (!info.header) return '';
     var v = cellShown(info.ws, info.range.s.r, c).trim();
@@ -1412,6 +1469,7 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
     var info = sheetInfo();
     fileState.cols = [];
     fileState.auto = false;
+    fileState.fix = {};
     if (!info) { renderTable(); return; }
     var o = { currency: state.currency, doc: 'invoice' }, best = -1, bestScore = -Infinity;
     for (var c = info.range.s.c; c <= info.range.e.c; c++) {
@@ -1482,17 +1540,6 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
     });
     thead.appendChild(hr); t.appendChild(thead);
 
-    // الإحصاءات لكل عمود مختار (على كل الصفوف)
-    var colStats = sel.map(function () { return { ok: 0, bad: 0, empty: 0, badRows: [] }; });
-    for (var r = info.start; r <= info.range.e.r; r++) {
-      sel.forEach(function (c, k) {
-        var x = convertCell(cellValue(info.ws, r, c), o), st = colStats[k];
-        if (!x) st.empty++;
-        else if (x.ok) st.ok++;
-        else { st.bad++; if (st.badRows.length < 5) st.badRows.push(r + 1); }
-      });
-    }
-
     var tbody = document.createElement('tbody'), shown = 0;
     for (var rr = info.start; rr <= info.range.e.r && shown < PREVIEW_ROWS; rr++) {
       var tr = document.createElement('tr');
@@ -1506,13 +1553,13 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
         var bdi = document.createElement('bdi'); bdi.textContent = shownText; td.appendChild(bdi);
         td.title = shownText;
         if (on) {
-          var x = convertCell(cellValue(info.ws, rr, cc), o);
+          var x = convertRC(info, rr, cc, o);
           if (x && !x.ok) td.classList.add('is-bad');
         }
         tr.appendChild(td);
       }
       sel.forEach(function (c) {
-        var x = convertCell(cellValue(info.ws, rr, c), o);
+        var x = convertRC(info, rr, c, o);
         var td = document.createElement('td'); td.className = 'tf-out' + (x && !x.ok ? ' is-bad' : '');
         td.textContent = !x ? '' : (x.ok ? x.text : 'خطأ: ' + x.error);
         tr.appendChild(td);
@@ -1544,17 +1591,140 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
     if (shown) notes.push('اسحب الجدول يمينًا ويسارًا لرؤية بقية الأعمدة.');
     note.textContent = notes.join(' ');
 
-    function stat(txt) { var li = document.createElement('li'); li.textContent = txt; stats.appendChild(li); }
-    var anyOk = false;
+    renderReview(info);
+  }
+
+
+
+  /* ---- مراجعة التفقيط سطرًا سطرًا ---- */
+  var reviewFilter = 'all', reviewLimit = 150;
+  function collectItems(info) {
+    var o = opts(), items = [], stats = fileState.cols.map(function () { return { ok: 0, bad: 0, empty: 0, warn: 0, fixed: 0 }; });
+    for (var r = info.start; r <= info.range.e.r; r++) {
+      fileState.cols.forEach(function (c, k) {
+        var x = convertRC(info, r, c, o), st = stats[k];
+        if (!x) { st.empty++; return; }
+        var is = issueOf(x);
+        if (x.ok) st.ok++; else st.bad++;
+        if (is && is.kind === 'warn') st.warn++;
+        if (is && is.kind === 'fixed') st.fixed++;
+        items.push({ r: r, c: c, x: x, issue: is });
+      });
+    }
+    return { items: items, stats: stats };
+  }
+
+  function renderReview(info) {
+    var box = $('review'), list = $('review-list'), statsEl = $('file-stats'), more = $('review-more');
+    var sel = fileState.cols;
+    box.hidden = !sel.length;
+    list.innerHTML = ''; statsEl.innerHTML = '';
+    $('btn-download').disabled = true;
+    if (!sel.length) return;
+    var data = collectItems(info), anyOk = false, issues = 0;
+    function stat(txt) { var li = document.createElement('li'); li.textContent = txt; statsEl.appendChild(li); }
     sel.forEach(function (c, k) {
-      var st = colStats[k], pre = sel.length > 1 ? colLabel(info, c) + ': ' : '';
+      var st = data.stats[k], pre = sel.length > 1 ? colLabel(info, c) + ': ' : '';
       if (st.ok) anyOk = true;
       stat(pre + 'مبالغ ستُفقَّط: ' + st.ok);
-      if (st.bad) stat(pre + 'خلايا ليست مبالغ: ' + st.bad + ' (' + (st.bad === 1 ? 'الصف ' : 'الصفوف ') + st.badRows.join('، ') + (st.bad > st.badRows.length ? '…' : '') + ')');
+      if (st.bad) stat(pre + 'لن تُفقَّط: ' + st.bad);
+      if (st.warn) stat(pre + 'تحتاج انتباهًا: ' + st.warn);
+      if (st.fixed) stat(pre + 'مبالغ مُصحَّحة: ' + st.fixed);
       if (st.empty) stat(pre + 'خلايا فارغة: ' + st.empty);
     });
+    // الأسطر اللي تحتاج انتباه أول، وبعدها الباقي بالترتيب
+    var rank = { bad: 0, warn: 1, fixed: 2 };
+    var flagged = data.items.filter(function (it) { return it.issue; }).sort(function (a, b) { return rank[a.issue.kind] - rank[b.issue.kind] || a.r - b.r || a.c - b.c; });
+    issues = data.items.filter(function (it) { return it.issue && it.issue.kind !== 'fixed'; }).length;
+    var rest = data.items.filter(function (it) { return !it.issue; });
+    var view = reviewFilter === 'issues' ? flagged : flagged.concat(rest);
+    $('review-filter').querySelector('[data-f="issues"]').textContent = 'تحتاج انتباهًا (' + issues + ')';
+    view.slice(0, reviewLimit).forEach(function (it) { list.appendChild(itemEl(info, it)); });
+    if (!view.length) {
+      var li = document.createElement('li'); li.className = 'tf-item';
+      li.textContent = reviewFilter === 'issues' ? 'لا توجد أسطر تحتاج انتباهًا.' : 'لا توجد مبالغ في الأعمدة المختارة.';
+      list.appendChild(li);
+    }
+    more.hidden = view.length <= reviewLimit;
+    more.textContent = 'اعرض المزيد (باقي ' + Math.max(0, view.length - reviewLimit) + ')';
     $('btn-download').disabled = !anyOk;
   }
+
+  function itemEl(info, it) {
+    var li = document.createElement('li');
+    li.className = 'tf-item' + (it.issue ? ' is-' + it.issue.kind : '');
+    li.setAttribute('data-k', fixKey(it.r, it.c));
+    var top = document.createElement('div'); top.className = 'tf-item-top';
+    var where = document.createElement('span');
+    where.textContent = 'الصف ' + (it.r + 1) + (fileState.cols.length > 1 ? '، ' + colLabel(info, it.c) : '');
+    var amt = document.createElement('bdi'); amt.className = 'tf-item-amount';
+    amt.textContent = cellShown(info.ws, it.r, it.c) || '(فارغة)';
+    top.appendChild(where); top.appendChild(amt);
+    if (it.issue) {
+      var tag = document.createElement('span');
+      tag.className = 'tf-tag tf-tag--' + it.issue.kind;
+      tag.textContent = it.issue.kind === 'bad' ? 'لن يُفقَّط' : it.issue.kind === 'warn' ? 'انتبه' : 'مُصحَّح';
+      top.appendChild(tag);
+    }
+    li.appendChild(top);
+    var txt = document.createElement('p'); txt.className = 'tf-item-text' + (it.x.ok ? '' : ' is-bad');
+    txt.textContent = it.x.ok ? it.x.text : 'خطأ: ' + it.x.error;
+    li.appendChild(txt);
+    if (it.issue) {
+      var note = document.createElement('p'); note.className = 'tf-item-note' + (it.issue.kind === 'fixed' ? ' is-ok' : '');
+      note.textContent = it.issue.note;
+      // التقريب: نوري القيمة الحقيقية اللي في الخلية، لأن الإكسل أحيانًا يعرضها مقرّبة
+      if (it.issue.kind === 'warn' && it.x.rounded) {
+        var raw = cellValue(info.ws, it.r, it.c);
+        var rawText = typeof raw === 'number' ? String(Number(raw.toPrecision(15))) : String(raw);
+        var digits = TAFQEET.CURRENCIES[opts().currency].digits;
+        note.textContent = 'القيمة الفعلية في الخلية ' + rawText + '، وقُرِّبت إلى ' + TAFQEET.formatNumber(it.x.amount, digits) +
+          ' لأن الكسر أطول من المسموح. تأكد أن هذا ما تريده، أو اكتب المبلغ الصحيح.';
+      }
+      li.appendChild(note);
+    }
+    // تصحيح المبلغ: للأسطر اللي فيها خطأ أو تنبيه أو تصحيح سابق
+    if (it.issue) {
+      var row = document.createElement('div'); row.className = 'tf-item-fix';
+      var inp = document.createElement('input');
+      inp.className = 'xba-field'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+      inp.placeholder = 'اكتب المبلغ الصحيح';
+      inp.setAttribute('aria-label', 'المبلغ الصحيح للصف ' + (it.r + 1));
+      var k = fixKey(it.r, it.c);
+      if (fileState.fix[k] !== undefined) inp.value = fileState.fix[k];
+      inp.addEventListener('input', function () {
+        var v = inp.value.trim(), o = opts();
+        if (!v) { txt.textContent = it.x.ok && !it.x.fixed ? it.x.text : 'اكتب مبلغًا لتصحيح هذا السطر'; return; }
+        var r2 = TAFQEET.convert(v, o);
+        txt.className = 'tf-item-text' + (r2 && r2.ok ? '' : ' is-bad');
+        txt.textContent = r2 && r2.ok ? r2.text : 'خطأ: ' + (r2 ? r2.error : '');
+      });
+      inp.addEventListener('change', function () {
+        var v = inp.value.trim(), r2 = v ? TAFQEET.convert(v, opts()) : null;
+        if (!v) delete fileState.fix[k];
+        else if (r2 && r2.ok) fileState.fix[k] = v;
+        else return;
+        renderTable();
+      });
+      row.appendChild(inp);
+      if (fileState.fix[k] !== undefined) {
+        var undo = document.createElement('button'); undo.type = 'button'; undo.textContent = 'تراجع';
+        undo.addEventListener('click', function () { delete fileState.fix[k]; renderTable(); });
+        row.appendChild(undo);
+      }
+      li.appendChild(row);
+    }
+    return li;
+  }
+
+  $('review-filter').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-f]');
+    if (!b) return;
+    reviewFilter = b.getAttribute('data-f'); reviewLimit = 150;
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+    var info = sheetInfo(); if (info) renderReview(info);
+  });
+  $('review-more').addEventListener('click', function () { reviewLimit += 150; var info = sheetInfo(); if (info) renderReview(info); });
 
   // الضغط على أي خلية أو عنوان في العمود يختاره
   $('table-wrap').addEventListener('click', function (e) {
@@ -1572,7 +1742,7 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
     }
   });
   $('sheet-sel').addEventListener('change', guessColumns);
-  $('has-header').addEventListener('change', function () { renderTable(); });
+  $('has-header').addEventListener('change', function () { fileState.fix = {}; renderTable(); });
 
   $('btn-download').addEventListener('click', function () {
     var XLSX = window.XLSX, info = sheetInfo();
@@ -1583,7 +1753,7 @@ if (typeof module !== 'undefined') module.exports = TAFQEET;
       added.push(outC);
       if (info.header) ws[XLSX.utils.encode_cell({ r: range.s.r, c: outC })] = { t: 's', v: 'تفقيط ' + (colName(info, c) || 'العمود ' + colLetter(c)) };
       for (var r = info.start; r <= range.e.r; r++) {
-        var x = convertCell(cellValue(ws, r, c), o);
+        var x = convertRC(info, r, c, o);
         if (!x) continue;
         ws[XLSX.utils.encode_cell({ r: r, c: outC })] = { t: 's', v: x.ok ? x.text : 'خطأ: ' + x.error };
       }
