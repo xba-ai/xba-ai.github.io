@@ -676,6 +676,16 @@ thead .tf-out { background: #DDEBDF !important; color: #2C5B41; }
 td.tf-out.is-bad { background: rgba(var(--xba-warn-rgb), .22); color: #8A3E12; }
 .tf-table-empty { padding: 14px; font-size: .9375rem; color: var(--xba-text-soft); }
 
+/* اللاب توب: الصفحة تتوسع عشان الجدول يبان كامل */
+@media (min-width: 900px) {
+  :root { --xba-maxw: 1040px; }
+  .xba-lead { max-width: 36em; }
+  .xba-card { padding: 24px 24px 26px; }
+  .tf-table-wrap { max-height: 520px; }
+  .tf-table th, .tf-table td { max-width: 240px; }
+  .tf-out { min-width: 300px; max-width: 420px !important; }
+  #btn-copy, #btn-batch-copy, #btn-download { max-width: 420px; justify-self: start; }
+}
 .xba-follow-text{margin:0;color:var(--xba-text-soft);line-height:1.8}
 .xba-follow-btn{text-decoration:none}
 .xba-card,.xba-group{grid-template-columns:minmax(0,1fr)}
