@@ -21,6 +21,7 @@
 .vd-mask { position: absolute; pointer-events: none; }
 .vd-mask--solid { background: #000; }
 .vd-mask--draft { background: rgba(var(--tool-rgb), .3); outline: 2px dashed white; box-shadow: 0 0 0 2px var(--tool-deep); }
+.vd-note { padding: 10px 12px; border-radius: var(--xba-radius-field); background: rgba(var(--tool-rgb), .34); font-weight: var(--xba-fw-bold); }
 .vd-playback { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; }
 .vd-playback button { grid-column: 1 / -1; }
 .vd-timeline { display: grid; gap: 4px; }

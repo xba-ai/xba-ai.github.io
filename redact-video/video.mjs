@@ -38,6 +38,7 @@ const progressText = el('progress-text');
 const progressBlock = el('progress-block');
 const progressAnchor = progressBlock.previousElementSibling;
 const fileStatus = el('file-status');
+const stageStatus = el('stage-status');
 const autoTrack = el('auto-track');
 const trackWarning = el('track-warning');
 const correctionPanel = el('correction-panel');
@@ -72,6 +73,8 @@ let trackingPending = null;
 let videoFrame = null;
 let correction = null;
 let undoHistory = [];
+// Messages appear where the user acted: under the video, or beside the form and download buttons.
+let noticeAt = el('mask-status');
 
 function report(node, message) {
   node.textContent = message;
@@ -154,7 +157,11 @@ function syncControls(message) {
   correctionRegion.disabled = busy || Boolean(correction);
   correctHere.disabled = busy || video.seeking;
   correctHere.textContent = correction ? 'ألغِ التصحيح' : 'صحّح هنا';
-  el('mask-status').textContent = message || (boxes.length ? 'المناطق المعدّلة: ' + boxes.length : 'أضف منطقة لتتمكن من تنزيل المقطع.');
+  const onStage = message && noticeAt === stageStatus;
+  report(stageStatus, onStage ? message : '');
+  el('mask-status').textContent = (!onStage && message) || (boxes.length ? 'المناطق المعدّلة: ' + boxes.length : 'أضف منطقة لتتمكن من تنزيل المقطع.');
+  // Keep the message in view, unless the finished clip is on screen.
+  if (message && rendered.hidden) noticeAt.scrollIntoView({ block: 'nearest' });
 }
 
 function step(message, measured = false) {
@@ -189,7 +196,7 @@ async function process(work, exportJob = false) {
   if (job) return;
   const task = {};
   job = task;
-  (exportJob ? el('mask-status') : progressAnchor).after(progressBlock);
+  (exportJob ? noticeAt : progressAnchor).after(progressBlock);
   video.pause();
   cancelDrag();
   report(error, '');
@@ -483,6 +490,7 @@ el('detect').addEventListener('click', async () => {
       const x = Math.max(0, Math.min(video.videoWidth - side, Math.round(col / scale - side / 2)));
       const y = Math.max(0, Math.min(video.videoHeight - side, Math.round(row / scale - side / 2)));
       clearFaces();
+      noticeAt = stageStatus;
       addBox({ x, y, w: side, h: side });
     };
     el('face-choices').append(button);
@@ -768,6 +776,7 @@ overlay.addEventListener('pointerup', (event) => {
   const end = point(event);
   const start = drag.start;
   cancelDrag();
+  noticeAt = stageStatus;
   if (correction?.range) saveRangeCover(rectangle(start, end));
   else if (correction) {
     const { x, y } = correctionRect(end);
@@ -799,6 +808,7 @@ strength.addEventListener('input', () => {
 el('coordinates').addEventListener('submit', (event) => {
   event.preventDefault();
   if (!source || job) return;
+  noticeAt = el('mask-status');
   const [x, y, w, h] = coordinates.map((input) => input.valueAsNumber);
   if (x + w > video.videoWidth || y + h > video.videoHeight) {
     syncControls('المنطقة خارج حدود المقطع. عدّل الإحداثيات وحاول مرة ثانية.');
@@ -834,6 +844,7 @@ function exportVideo(previewOnly) {
     else saveRendered();
     return;
   }
+  noticeAt = el('mask-status');
   process(async (processor, task) => {
     const temp = ['redacted.mp4', 'track.txt'];
     try {

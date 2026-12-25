@@ -1,5 +1,5 @@
 /* XBA · ملفات محرّر الفيديو المحلي، ضمن مساره فقط. */
-const CACHE = 'xba-redact-video-v21';
+const CACHE = 'xba-redact-video-v22';
 const ROOT = '/redact-video/';
 const FILES = new Set([
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/theme.css',
