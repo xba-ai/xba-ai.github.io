@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<script src="/assets/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات XBA العربية لليوميات والأمان والجداول والملفات</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://xba-ai.github.io/">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/guides/assets/xba-logo.png">
+<meta name="description" content="أدوات عربية مجانية لحساب العمر والنسب وتحويل الوحدات وتوليد كلمات المرور وتنظيف الجداول وتعديل ملفات PDF والصور والفيديو داخل متصفحك.">
+<meta name="theme-color" content="#F1F6F9">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta property="og:image" content="https://xba-ai.github.io/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="أدوات XBA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="أدوات XBA العربية لليوميات والأمان والجداول والملفات">
+<meta property="og:description" content="أدوات عربية مجانية لحساب العمر والنسب وتحويل الوحدات وتوليد كلمات المرور وتنظيف الجداول وتعديل ملفات PDF والصور والفيديو داخل متصفحك.">
+<meta name="twitter:card" content="summary_large_image">
+
+
+
+<style>
+/* ==========================================================================
+   1) المتغيرات: الألوان والخطوط والمكونات
+   الفكرة: عمود واحد للجوال، بطاقات زجاجية فوق خلفية هادية ملوّنة بلون الأداة.
+           الضوء يجي من أعلى اليمين، والظل ينزل لأسفل اليسار.
+   ========================================================================== */
+:root {
+  /* ---- ألوان XBA الثابتة ---- */
+  --xba-navy: #142C45;               /* النص الأساسي ومربع الشعار */
+  --xba-navy-rgb: 20, 44, 69;
+  --xba-ivory: #EEE9DE;              /* عاجي الشعار */
+  --xba-ivory-rgb: 238, 233, 222;
+  --xba-silver: #B0B8C4;             /* فضي الشعار */
+  --xba-page: #E4EDF2;               /* لون الصفحة تحت الزجاج */
+  --xba-surface-rgb: 255, 255, 255;  /* سطح الخانات والقوائم، يتبدّل في الوضع الليلي */
+
+  /* ---- لون الأداة: غيّر هذي الأربع لكل أداة جديدة ---- */
+  --tool: #8CC7D0;
+  --tool-rgb: 140, 199, 208;
+  --tool-deep: #1F5866;              /* الغامق: للأزرار والعناوين الصغيرة */
+  --tool-deep-rgb: 31, 88, 102;
+
+  /* ---- النصوص ---- */
+  --xba-text: var(--xba-navy);
+  --xba-text-soft: rgba(var(--xba-navy-rgb), .86);
+  --xba-placeholder: rgba(var(--xba-navy-rgb), .68);
+
+  /* ---- ألوان الحالات (دايم معها أيقونة) ---- */
+  --xba-ok-rgb: 129, 178, 154;       /* #81B29A نجاح */
+  --xba-warn-rgb: 244, 162, 97;      /* #F4A261 تنبيه */
+  --xba-bad-rgb: 217, 83, 79;        /* #D9534F خطأ */
+
+  /* ---- الخطوط: الأرقام دايم إنجليزية ---- */
+  --xba-font: "IBM Plex Sans Arabic", "SF Arabic", -apple-system, BlinkMacSystemFont,
+              "Segoe UI", "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial, sans-serif;
+  --xba-fs-title: clamp(2.125rem, 9.6vw, 2.875rem);   /* 34 إلى 46 */
+  --xba-fs-h2: 1.3125rem;            /* 21 */
+  --xba-fs-body: 1rem;               /* 16 */
+  --xba-fs-small: .875rem;           /* 14 */
+  --xba-fw-regular: 400;
+  --xba-fw-bold: 600;
+
+  /* ---- الزجاج الضبابي ---- */
+  --xba-light-angle: 225deg;         /* من أعلى اليمين إلى أسفل اليسار */
+  --xba-glass-filter: blur(22px) saturate(165%);
+  --xba-glass-fill: linear-gradient(var(--xba-light-angle),
+      rgba(255, 255, 255, .80) 0%, rgba(255, 255, 255, .46) 46%, rgba(255, 255, 255, .30) 100%);
+  --xba-glass-solid: linear-gradient(var(--xba-light-angle),
+      rgba(255, 255, 255, .96), rgba(255, 255, 255, .88));      /* إذا المتصفح ما يدعم الضباب */
+  --xba-edge-light: rgba(255, 255, 255, .96);                   /* الحافة المضيئة: فوق ويمين */
+  --xba-edge-dim: rgba(255, 255, 255, .34);                     /* الحافة الخافتة: تحت ويسار */
+  --xba-shadow-card: -16px 20px 44px -20px rgba(var(--xba-navy-rgb), .38),
+                     -3px 4px 10px -5px rgba(var(--xba-navy-rgb), .12);
+  --xba-shadow-soft: -7px 9px 20px -10px rgba(var(--xba-navy-rgb), .34);
+  --xba-inner-light: inset -1px 1px 0 rgba(255, 255, 255, .72);
+
+  /* ---- المكونات ---- */
+  --xba-radius-card: 26px;
+  --xba-radius-field: 16px;
+  --xba-radius-pill: 999px;
+  --xba-pad-card: 20px;
+  --xba-gap: 16px;
+  --xba-maxw: 560px;                 /* عرض العمود */
+  --xba-tap: 54px;                   /* أقل ارتفاع للزر */
+}
+
+/* ==========================================================================
+   2) الأساس
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  font-family: var(--xba-font);
+  font-size: var(--xba-fs-body);
+  font-weight: var(--xba-fw-regular);
+  line-height: 1.75;
+  color: var(--xba-text);
+  background: var(--xba-page);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+/* خلفية هادية: نور أبيض أعلى اليمين، بقع بلون الأداة، وظل كحلي أسفل اليسار */
+.xba-bg {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle min(80vw, 470px) at 100% 0, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle min(96vw, 560px) at 84% 170px, rgba(var(--tool-rgb), .9) 0%, rgba(var(--tool-rgb), 0) 70%),
+    radial-gradient(circle min(88vw, 500px) at -8% 640px, rgba(var(--tool-rgb), .74) 0%, rgba(var(--tool-rgb), 0) 70%),
+    radial-gradient(circle min(86vw, 500px) at 108% 1120px, rgba(var(--xba-ivory-rgb), 1) 0%, rgba(var(--xba-ivory-rgb), 0) 70%),
+    radial-gradient(circle min(88vw, 500px) at -6% 1620px, rgba(var(--tool-rgb), .7) 0%, rgba(var(--tool-rgb), 0) 70%),
+    radial-gradient(circle min(120vw, 680px) at 0 100%, rgba(var(--xba-navy-rgb), .30) 0%, rgba(var(--xba-navy-rgb), 0) 70%),
+    linear-gradient(200deg, #F1F6F9 0%, #DEE9EF 46%, #C6D6E0 100%);
+}
+
+.xba-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: var(--xba-maxw);
+  margin: 0 auto;
+  padding: 14px 16px 0;
+}
+.xba-shell > main { display: grid; gap: 18px; min-width: 0; }
+
+/* ==========================================================================
+   3) المكونات
+   ========================================================================== */
+
+/* ---- الزجاج ---- */
+.xba-glass {
+  position: relative;
+  background: var(--xba-glass-solid);
+  border: 1px solid;
+  border-color: var(--xba-edge-light) var(--xba-edge-light) var(--xba-edge-dim) var(--xba-edge-dim);
+  border-radius: var(--xba-radius-card);
+  box-shadow: var(--xba-shadow-card), var(--xba-inner-light);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .xba-glass {
+    background: var(--xba-glass-fill);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);   /* نفس --xba-glass-filter، مكتوبة صريحة لسفاري القديم */
+    backdrop-filter: var(--xba-glass-filter);
+  }
+}
+
+/* ---- الرأس: الشعار + XBA AI + الحساب ---- */
+.xba-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 22px;
+}
+.xba-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: var(--xba-navy);
+  background-image: linear-gradient(var(--xba-light-angle), rgba(255, 255, 255, .17), rgba(255, 255, 255, 0) 55%);
+  box-shadow: -5px 7px 14px -6px rgba(var(--xba-navy-rgb), .72), inset -1px 1px 0 rgba(255, 255, 255, .24);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.xba-logo img { display: block; width: 34px; height: 34px; }
+.xba-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin-right: 12px;
+  line-height: 1.3;
+}
+.xba-brand-name { font-size: 1.0625rem; font-weight: var(--xba-fw-bold); letter-spacing: .06em; }
+.xba-brand-handle {
+  display: inline-block;
+  padding: 4px 0;
+  margin-block: -3px;
+  font-size: .8125rem;
+  color: var(--xba-text-soft);
+  text-decoration: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.xba-tool-no {
+  margin-right: auto;
+  padding: 5px 12px;
+  border: 1px solid rgba(var(--tool-deep-rgb), .2);
+  border-radius: var(--xba-radius-pill);
+  background: rgba(var(--tool-rgb), .3);
+  font-size: .8125rem;
+  font-weight: var(--xba-fw-bold);
+  line-height: 1.5;
+  color: var(--tool-deep);
+  white-space: nowrap;
+}
+
+/* ---- مقدمة الأداة ---- */
+.xba-hero { padding: 16px 6px 4px; }
+.xba-title {
+  margin: 0;
+  font-size: var(--xba-fs-title);
+  font-weight: var(--xba-fw-bold);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.xba-title--sm { font-size: 1.875rem; }
+.xba-bracket { padding: 0 .05em; font-weight: var(--xba-fw-regular); color: var(--tool-deep); }
+.xba-lead {
+  max-width: 30em;
+  margin: 8px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: var(--xba-text-soft);
+}
+.xba-offline {
+  display: inline-flex;
+  align-items: center;
+  margin: 16px 0 0;
+  padding: 8px 14px;
+  border: 1px solid;
+  border-color: var(--xba-edge-light) var(--xba-edge-light) rgba(var(--tool-deep-rgb), .16) rgba(var(--tool-deep-rgb), .16);
+  border-radius: var(--xba-radius-pill);
+  background: linear-gradient(var(--xba-light-angle), rgba(var(--xba-surface-rgb), .9), rgba(var(--xba-surface-rgb), .5));
+  box-shadow: var(--xba-shadow-soft);
+  font-size: .9375rem;
+  font-weight: var(--xba-fw-bold);
+  line-height: 1.6;
+  color: var(--tool-deep);
+}
+.xba-offline svg { flex: none; margin-left: 8px; }
+.xba-offline span { text-wrap: balance; }
+
+/* ---- البطاقة ---- */
+.xba-card { display: grid; gap: var(--xba-gap); padding: var(--xba-pad-card) 18px 22px; min-width: 0; }
+.xba-card--quiet { padding: 18px; box-shadow: var(--xba-shadow-soft), var(--xba-inner-light); }
+.xba-card-head { display: flex; align-items: flex-start; }
+.xba-step {
+  flex: none;
+  margin-left: 10px;
+  font-size: var(--xba-fs-h2);
+  font-weight: var(--xba-fw-bold);
+  line-height: 1.5;
+  color: var(--tool-deep);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.xba-card-title { margin: 0; font-size: var(--xba-fs-h2); font-weight: var(--xba-fw-bold); line-height: 1.5; }
+.xba-card-title--sm { font-size: 1.0625rem; }
+.xba-card-sub { margin: 0; font-size: .9375rem; line-height: 1.6; color: var(--xba-text-soft); }
+
+/* ---- الخانات ---- */
+.xba-group { display: grid; gap: 8px; min-width: 0; }
+.xba-label-row { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.xba-label { font-size: .9375rem; font-weight: var(--xba-fw-bold); }
+.xba-optional { margin-right: 6px; font-size: .8125rem; font-weight: var(--xba-fw-regular); color: var(--xba-text-soft); }
+.xba-hint { margin: 0; font-size: var(--xba-fs-small); line-height: 1.7; color: var(--xba-text-soft); }
+.xba-hint--strong { font-weight: var(--xba-fw-bold); color: var(--xba-text); }
+
+.xba-field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 13px 16px;
+  border: 1px solid;
+  /* خانة غاطسة: الظل داخلها من فوق واليمين */
+  border-color: rgba(var(--xba-navy-rgb), .16) rgba(var(--xba-navy-rgb), .16) rgba(255, 255, 255, .95) rgba(255, 255, 255, .95);
+  border-radius: var(--xba-radius-field);
+  background: rgba(var(--xba-surface-rgb), .66);
+  box-shadow: inset -2px 3px 7px rgba(var(--xba-navy-rgb), .09);
+  font: inherit;
+  font-size: 1rem;                   /* 16 وأكثر: الآيفون ما يكبّر الصفحة عند الكتابة */
+  line-height: 1.8;
+  color: var(--xba-text);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+textarea.xba-field { min-height: 132px; resize: vertical; }
+.xba-field::placeholder { color: var(--xba-placeholder); opacity: 1; }
+.xba-field:focus {
+  border-color: rgba(var(--tool-deep-rgb), .6);
+  background: rgba(var(--xba-surface-rgb), .86);
+  box-shadow: inset -2px 3px 7px rgba(var(--xba-navy-rgb), .06), 0 0 0 3px rgba(var(--tool-rgb), .6);
+}
+.xba-field[readonly] { background: rgba(var(--tool-rgb), .17); }
+.xba-field.is-fresh { animation: xba-defrost .55s ease both; }
+
+/* ---- الأزرار ---- */
+.xba-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--xba-tap);
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--xba-radius-field);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: var(--xba-fw-bold);
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform .12s ease, box-shadow .18s ease, opacity .18s ease;
+}
+.xba-btn--primary {
+  color: #fff;
+  background-color: var(--tool-fill, var(--tool-deep));
+  background-image: linear-gradient(var(--xba-light-angle),
+      rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .16) 100%);
+  border-color: rgba(255, 255, 255, .4) rgba(255, 255, 255, .4) rgba(0, 0, 0, .14) rgba(0, 0, 0, .14);
+  box-shadow: -8px 12px 24px -10px rgba(var(--tool-deep-rgb), .8), inset -1px 1px 0 rgba(255, 255, 255, .26);
+}
+.xba-btn--soft {
+  color: var(--tool-deep);
+  background-color: rgba(var(--tool-rgb), .3);
+  background-image: linear-gradient(var(--xba-light-angle), rgba(var(--xba-surface-rgb), .78), rgba(var(--xba-surface-rgb), .16));
+  border-color: var(--xba-edge-light) var(--xba-edge-light) rgba(var(--tool-deep-rgb), .2) rgba(var(--tool-deep-rgb), .2);
+  box-shadow: var(--xba-shadow-soft);
+}
+.xba-btn:active { transform: translate(-1px, 2px); }
+.xba-btn:focus-visible { outline: 3px solid rgba(var(--tool-deep-rgb), .6); outline-offset: 3px; }
+.xba-btn:disabled { opacity: .5; cursor: default; box-shadow: none; transform: none; }
+.xba-btn.is-done { color: var(--xba-text); background-color: rgba(var(--xba-ok-rgb), .5); }
+
+.xba-link-btn {
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--xba-fs-small);
+  font-weight: var(--xba-fw-bold);
+  color: var(--tool-deep);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.xba-link-btn:focus-visible { outline: 3px solid rgba(var(--tool-deep-rgb), .6); outline-offset: 2px; border-radius: 6px; }
+
+/* ---- الرسائل ---- */
+.xba-notes { display: grid; gap: 10px; scroll-margin: 16px; }
+.xba-note {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: var(--xba-radius-field);
+  font-size: .9375rem;
+  line-height: 1.7;
+  animation: xba-rise .28s ease both;
+}
+.xba-note p { margin: 0; }
+.xba-note-head { display: flex; align-items: flex-start; font-weight: var(--xba-fw-bold); }
+.xba-note-icon { flex: none; width: 20px; height: 20px; margin: 3px 0 0 8px; }
+.xba-note-icon svg { display: block; }
+.xba-note--ok { background: rgba(var(--xba-ok-rgb), .24); border-color: rgba(var(--xba-ok-rgb), .85); }
+.xba-note--warn { background: rgba(var(--xba-warn-rgb), .2); border-color: rgba(var(--xba-warn-rgb), .9); }
+.xba-note--info { background: rgba(var(--xba-surface-rgb), .6); border-color: rgba(var(--xba-navy-rgb), .16); }
+
+.xba-chips { display: flex; flex-wrap: wrap; margin: -3px !important; }
+.xba-chip {
+  margin: 3px;
+  padding: 2px 11px;
+  border: 1px solid rgba(var(--tool-deep-rgb), .24);
+  border-radius: var(--xba-radius-pill);
+  background: rgba(var(--xba-surface-rgb), .78);
+  font-size: var(--xba-fs-small);
+  font-weight: var(--xba-fw-bold);
+  line-height: 1.7;
+  color: var(--tool-deep);
+  white-space: nowrap;
+}
+.xba-chip b { font-weight: var(--xba-fw-bold); color: var(--xba-text); }
+
+/* ---- القائمة ---- */
+.xba-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.xba-list li { position: relative; padding-right: 20px; font-size: .9375rem; line-height: 1.75; }
+.xba-list li::before {
+  content: "";
+  position: absolute;
+  top: .82em;
+  right: 2px;
+  width: 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tool-deep);
+}
+
+/* ---- التذييل ---- */
+.xba-footer { padding: 10px 16px 34px; text-align: center; }
+.xba-slogan { margin: 0; font-size: 1.125rem; font-weight: var(--xba-fw-bold); line-height: 1.6; }
+.xba-footer-meta {
+  margin: 2px 0 0;
+  font-size: .8125rem;
+  letter-spacing: .05em;
+  color: var(--xba-text-soft);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ---- الحركة ---- */
+@keyframes xba-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes xba-defrost { from { opacity: .35; filter: blur(7px); } to { opacity: 1; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .xba-note, .xba-field.is-fresh { animation: none; }
+  .xba-btn, .xba-field { transition: none; }
+}
+
+/* ==========================================================================
+   4) صفحة الاختبارات
+   ========================================================================== */
+.xba-test-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: var(--xba-radius-field);
+  font-size: 1.0625rem;
+  font-weight: var(--xba-fw-bold);
+}
+.xba-test-summary.is-pass { background: rgba(var(--xba-ok-rgb), .26); border-color: rgba(var(--xba-ok-rgb), .9); }
+.xba-test-summary.is-fail { background: rgba(var(--xba-bad-rgb), .14); border-color: rgba(var(--xba-bad-rgb), .8); }
+.xba-test-score { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.xba-tests { display: grid; gap: 8px; min-width: 0; }
+.xba-test {
+  min-width: 0;
+  border: 1px solid rgba(var(--xba-navy-rgb), .12);
+  border-radius: 14px;
+  background: rgba(var(--xba-surface-rgb), .6);
+}
+.xba-test.is-fail { border-color: rgba(var(--xba-bad-rgb), .8); }
+.xba-test > summary {
+  display: block;
+  padding: 10px 14px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.xba-test > summary::-webkit-details-marker { display: none; }
+.xba-test > summary:focus-visible { outline: 3px solid rgba(var(--tool-deep-rgb), .6); outline-offset: 2px; border-radius: 14px; }
+.xba-test-line { display: flex; align-items: center; min-height: 28px; }
+.xba-test-no {
+  flex: none;
+  width: 2.1em;
+  font-size: var(--xba-fs-small);
+  font-weight: var(--xba-fw-bold);
+  color: var(--tool-deep);
+  font-variant-numeric: tabular-nums;
+}
+.xba-test-title { flex: 1; min-width: 0; font-size: .9375rem; font-weight: var(--xba-fw-bold); line-height: 1.6; }
+.xba-test-badge {
+  flex: none;
+  margin-right: 10px;
+  padding: 1px 10px;
+  border-radius: var(--xba-radius-pill);
+  font-size: .8125rem;
+  font-weight: var(--xba-fw-bold);
+  white-space: nowrap;
+}
+.is-pass .xba-test-badge { background: rgba(var(--xba-ok-rgb), .42); }
+.is-fail .xba-test-badge { background: rgb(var(--xba-bad-rgb)); color: #fff; }
+.xba-test-body { display: grid; gap: 10px; padding: 2px 14px 14px; min-width: 0; }
+.xba-test-row { display: grid; gap: 3px; min-width: 0; }
+.xba-test-key { font-size: .8125rem; font-weight: var(--xba-fw-bold); color: var(--xba-text-soft); }
+.xba-test-val {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(var(--tool-rgb), .18);
+  font: inherit;
+  font-size: var(--xba-fs-small);
+  line-height: 1.85;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* كيف تشتغل */
+.xba-how { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.xba-how li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 10px 6px; border-radius: 16px;
+  background: var(--xba-glass-fill); border: 1px solid var(--xba-edge-light); box-shadow: var(--xba-shadow-soft); font-size: var(--xba-fs-small); line-height: 1.5; }
+.xba-how b { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--tool); color: var(--tool-deep); font-weight: 700; }
+/* خيارات متقدمة */
+.xba-adv > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.xba-adv > summary::-webkit-details-marker { display: none; }
+.xba-adv > summary::after { content: "اضغط للفتح"; font-size: var(--xba-fs-small); color: var(--tool-deep); font-weight: 600; margin-top: 4px; }
+.xba-adv[open] > summary::after { content: "اضغط للإغلاق"; }
+.xba-adv-sec { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(var(--xba-navy-rgb), .12); }
+
+/* أرقام الخطوات: دوائر مثل شريط «كيف تشتغل» */
+.xba-step { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--tool); color: var(--tool-deep); font-size: 1.05rem; font-weight: 700; line-height: 1; margin-top: 2px; }
+/* زر الملف المثال */
+.xba-example-btn { width: 100%; margin: 4px 0 2px; }
+.xba-or { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; color: var(--xba-text-soft); font-size: var(--xba-fs-small); }
+.xba-or::before, .xba-or::after { content: ""; flex: 1; height: 1px; background: rgba(var(--xba-navy-rgb), .14); }
+/* أعطه للذكاء الاصطناعي */
+.xba-give { margin-top: 14px; padding: 16px; border-radius: 20px; background: rgba(var(--tool-rgb), .22); border: 1px solid rgba(var(--tool-deep-rgb), .22); display: flex; flex-direction: column; gap: 10px; }
+.xba-give-title { margin: 0; font-weight: 700; font-size: 1.05rem; color: var(--tool-deep); }
+.xba-give-sub { margin: 0; font-size: var(--xba-fs-small); color: var(--xba-text-soft); line-height: 1.6; }
+/* البطاقات قبل ما يوصل لها المستخدم */
+#card-cols:has(#cols-body[hidden]):has(#clean-box[hidden]) { opacity: .62; }
+.xba-later-note { display: none; margin: 8px 0 0; font-size: var(--xba-fs-small); color: var(--xba-text-soft); }
+.xba-card--later { opacity: .72; }
+.xba-card--later > :not(.xba-card-head):not(.xba-later-note) { display: none !important; }
+.xba-card--later > .xba-later-note { display: block; }
+
+/* قائمة الأعمدة: سطر لكل عمود مع مفتاح */
+.xba-cols { display: flex !important; flex-direction: column; gap: 0 !important; border-radius: 18px; overflow: hidden;
+  background: rgba(var(--xba-surface-rgb), .55); border: 1px solid rgba(var(--xba-navy-rgb), .10); }
+.xba-col { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 14px !important; margin: 0 !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; border-bottom: 1px solid rgba(var(--xba-navy-rgb), .08) !important; }
+.xba-col:last-child { border-bottom: 0 !important; }
+.xba-col.is-hide { background: rgba(var(--tool-rgb), .20) !important; }
+.xba-col-txt { flex: 1 1 0; min-width: 0; }
+.xba-col-why { margin-top: 2px; }
+.xba-col-sub { flex-basis: 100%; margin: 2px 0 0; font-size: .8125rem; }
+.xba-switch { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; min-height: 36px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(var(--xba-navy-rgb), .18); background: rgba(var(--xba-surface-rgb), .9); color: var(--xba-text-soft); font: inherit; font-size: .8125rem; font-weight: 700; }
+.xba-switch-knob { width: 28px; height: 28px; border-radius: 50%; background: rgba(var(--xba-navy-rgb), .22); transition: background .2s; }
+.xba-switch[aria-checked="true"] { background: var(--tool-fill, var(--tool-deep)); border-color: var(--tool-deep); color: #fff; flex-direction: row-reverse; padding: 4px 12px 4px 4px; }
+.xba-switch[aria-checked="true"] .xba-switch-knob { background: #fff; }
+.xba-switch:focus-visible { outline: 3px solid rgba(var(--tool-deep-rgb), .5); outline-offset: 2px; }
+
+.find-tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px }
+.find-tools input,.find-tools select { font:inherit; color:inherit; background:rgba(var(--xba-surface-rgb), .682); border:1px solid #20395638; border-radius:16px; padding:12px; min-width:0 }
+.find-tools input { flex:2 1 230px }
+.find-tools select { flex:1 1 150px }
+.tool-row { position:relative }
+.tool-row[hidden],#forget[hidden] { display:none!important }
+.tool-row .hub-card { padding-inline-end:54px; margin:0 }
+.tool-row .hub-go { display:none }
+.star { position:absolute; inset-inline-end:6px; top:calc(50% - 22px); width:44px; height:44px; background:transparent; border:0; font-size:27px; cursor:pointer; color:#29465e }
+.star[aria-pressed=true] { color:#965400 }
+#count,#storage-note { font-size:.88rem; margin:6px 0 }
+#forget { font:inherit; border:0; background:transparent; text-decoration:underline; cursor:pointer; color:inherit }
+.hub-ico { font-weight:700; font-size:1.2rem }
+
+#guides summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:1.1rem;font-weight:700;list-style:none;min-height:44px}
+#guides summary::-webkit-details-marker{display:none}
+#guides summary::after{content:"+";margin-inline-start:auto;font-size:1.6rem;color:#4b3f7e}
+#guides[open] summary::after{content:"−"}
+#guideCount{font-size:.9rem;padding:2px 11px;background:#e4dff6;border-radius:30px;color:#4b3f7e}
+.guide-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:9px;list-style:none;padding:4px;margin:12px 0 0;max-height:45vh;overflow:auto}
+.guide-links a,.guide-links a:visited{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:8px 14px;border:1px solid #d6dfea;border-radius:14px;background:rgba(var(--xba-surface-rgb), .722);color:#172e48;text-decoration:none;font-weight:600}
+.guide-links a::after{content:"←";color:#4b3f7e}
+.guide-links a:hover,.guide-links a:focus-visible{background:#e9e5fa}
+#guides[hidden],.guide-links li[hidden]{display:none}
+#offline-status{margin:0 auto 16px;padding:12px 18px;border-radius:18px;line-height:1.7}
+#offline-status p{margin:0}
+#offline-status summary{cursor:pointer;color:#1f5866;font-weight:600;padding-top:6px}
+#offline-status ul{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:8px 0}
+#offline-status li{background:rgba(var(--xba-surface-rgb), .6);padding:4px 10px;border-radius:12px}
+</style>
+
+<!-- الخط مضمّن داخل الملف عشان يشتغل بدون إنترنت. إذا ما اشتغل، المتصفح ياخذ أقرب خط عربي في الجهاز. -->
+<!-- IBM Plex Sans Arabic © IBM Corp. · SIL Open Font License 1.1 -->
+<style id="xba-fonts">
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(/guides/assets/plex-42848.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(/guides/assets/plex-19164.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(/guides/assets/plex-45688.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1;}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(/guides/assets/plex-20500.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+</style>
+
+<style>
+/* ==========================================================================
+   5) خاص بهذي الأداة: «نظّف جدولك»
+   المكاتب تشتغل على الكمبيوتر، فالعمود يتوسع على الشاشات الكبيرة عشان الجداول.
+   ========================================================================== */
+@media (min-width: 900px) {
+  :root { --xba-maxw: 1040px; }
+  .xba-lead { max-width: 36em; }
+  .xba-card { padding: 24px 24px 26px; }
+}
+
+/* ---- من قالب الأداة 01: الباركود، كارت المتابعة، شريط التقدّم ---- */
+.xba-qr{display:none;margin-right:10px;padding:4px;border-radius:10px;background:#fff;line-height:0;box-shadow:0 2px 8px rgba(20,44,69,.15)}
+.xba-qr svg{display:block;width:56px;height:56px}
+@media (min-width:760px) and (hover:hover){.xba-qr{display:block}}
+.xba-follow-text{margin:6px 0 14px;color:var(--xba-text-soft);line-height:1.8}
+.xba-follow-btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.xba-label-actions{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.xba-label-row{flex-wrap:wrap;gap:4px 12px}
+
+.xba-prog{display:grid;gap:6px;padding:12px 14px;border:1px solid rgba(var(--xba-navy-rgb),.14);border-radius:var(--xba-radius-field);background:rgba(var(--xba-surface-rgb), .62)}
+.xba-prog-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:.9375rem;font-weight:var(--xba-fw-bold);line-height:1.6}
+.xba-prog-pct{flex:none;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;color:var(--tool-deep)}
+.xba-progress{height:8px;border-radius:6px;background:rgba(var(--xba-navy-rgb),.12);overflow:hidden}
+.xba-progress > i{display:block;height:100%;width:0;border-radius:6px;background:var(--tool-deep);transition:width .25s linear}
+
+/* ---- منطقة السحب ---- */
+.xba-drop{
+  display:grid;justify-items:center;gap:2px;padding:26px 16px;text-align:center;cursor:pointer;
+  border:2px dashed rgba(var(--tool-deep-rgb),.5);border-radius:var(--xba-radius-field);
+  background:rgba(var(--xba-surface-rgb), .52);color:var(--tool-deep);
+  transition:background-color .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent;
+}
+.xba-drop b{font-size:1.0625rem;font-weight:var(--xba-fw-bold);color:var(--xba-text);line-height:1.7}
+.xba-drop span{font-size:var(--xba-fs-small);color:var(--xba-text-soft);line-height:1.6}
+.xba-drop--sm{padding:16px 14px}
+.xba-drop:hover,.xba-drop.is-over{background:rgba(var(--tool-rgb),.38);border-color:var(--tool-deep)}
+.xba-drop:focus-visible{outline:3px solid rgba(var(--tool-deep-rgb),.6);outline-offset:3px}
+.xba-drop.is-busy{opacity:.55;pointer-events:none}
+
+/* ---- بيانات الملف والأوراق ---- */
+.xba-file-meta{margin:0;font-size:.9375rem;font-weight:var(--xba-fw-bold);line-height:1.7;overflow-wrap:anywhere}
+.xba-file-meta span{font-weight:var(--xba-fw-regular);color:var(--xba-text-soft)}
+.xba-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.xba-tab{
+  min-height:40px;margin:0;padding:6px 14px;border:1px solid rgba(var(--tool-deep-rgb),.28);border-radius:var(--xba-radius-pill);
+  background:rgba(var(--xba-surface-rgb), .7);font:inherit;font-size:.9375rem;font-weight:var(--xba-fw-bold);color:var(--tool-deep);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.xba-tab small{font-size:.75rem;font-weight:var(--xba-fw-regular);opacity:.8;margin-inline-start:6px}
+.xba-tab[aria-selected="true"]{background:var(--tool-fill, var(--tool-deep));border-color:transparent;color:#fff}
+.xba-tab.is-off{text-decoration:line-through;opacity:.7}
+.xba-tab:focus-visible{outline:3px solid rgba(var(--tool-deep-rgb),.6);outline-offset:2px}
+.xba-sheet-opts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.xba-inline-label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;max-width:100%;font-size:.9375rem;font-weight:var(--xba-fw-bold)}
+.xba-sheet-opts > *{min-width:0;max-width:100%}
+.xba-select{
+  width:min(100%,22rem);min-width:0;min-height:44px;text-overflow:ellipsis;margin:0;padding:6px 12px;border:1px solid rgba(var(--xba-navy-rgb),.2);border-radius:12px;
+  background:rgba(var(--xba-surface-rgb), .8);font:inherit;font-size:1rem;font-weight:var(--xba-fw-regular);color:var(--xba-text);
+}
+.xba-select:focus-visible{outline:3px solid rgba(var(--tool-deep-rgb),.6);outline-offset:2px}
+
+.xba-check{display:flex;align-items:flex-start;gap:10px;font-size:.9375rem;line-height:1.7;cursor:pointer}
+.xba-check input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--tool-deep)}
+.xba-check--sub{margin-inline-start:30px;color:var(--xba-text-soft)}
+.xba-opts{display:grid;gap:10px}
+
+/* ---- الجدول ---- */
+.xba-table-wrap{
+  overflow:auto;max-height:430px;border:1px solid rgba(var(--xba-navy-rgb),.14);border-radius:14px;background:rgba(var(--xba-surface-rgb), .74);
+  -webkit-overflow-scrolling:touch;
+}
+.xba-table-wrap:focus-visible{outline:3px solid rgba(var(--tool-deep-rgb),.6);outline-offset:2px}
+.xba-table{border-collapse:separate;border-spacing:0;min-width:100%;font-size:var(--xba-fs-small);line-height:1.6}
+.xba-table th,.xba-table td{
+  padding:7px 12px;text-align:start;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;
+  border-bottom:1px solid rgba(var(--xba-navy-rgb),.08);border-inline-end:1px solid rgba(var(--xba-navy-rgb),.06);
+}
+.xba-table th{position:sticky;top:0;z-index:1;background:#EDF3F0;font-weight:var(--xba-fw-bold)}
+.xba-table tr:last-child td{border-bottom:0}
+.xba-table .is-hide{background:rgba(var(--tool-rgb),.32)}
+.xba-table th.is-hide{background:#CFE6DA}
+.xba-table .is-noname{font-weight:var(--xba-fw-regular);color:var(--xba-text-soft)}
+.xba-th-tag{display:inline-block;margin-inline-start:6px;padding:0 8px;border-radius:var(--xba-radius-pill);background:var(--tool-fill, var(--tool-deep));color:#fff;font-size:.75rem;font-weight:var(--xba-fw-bold);line-height:1.7}
+.xba-table-empty{padding:14px;font-size:.9375rem;color:var(--xba-text-soft)}
+
+/* ---- الأعمدة ---- */
+.xba-cols{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.xba-col{
+  display:grid;gap:8px;align-content:start;min-width:0;padding:12px;border:1px solid rgba(var(--xba-navy-rgb),.13);border-radius:16px;
+  background:rgba(var(--xba-surface-rgb), .62);
+}
+.xba-col.is-hide{border-color:rgba(var(--tool-deep-rgb),.6);background:rgba(var(--tool-rgb),.26)}
+.xba-col-name{font-weight:var(--xba-fw-bold);line-height:1.5;overflow-wrap:anywhere}
+.xba-col-name.is-noname{font-weight:var(--xba-fw-regular);color:var(--xba-text-soft)}
+.xba-col-why{font-size:.8125rem;line-height:1.6;color:var(--xba-text-soft)}
+.xba-col-ex{font-size:.8125rem;line-height:1.6;font-weight:var(--xba-fw-bold);color:var(--tool-deep)}
+.xba-col .xba-check{font-size:.8125rem}
+.xba-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.xba-seg button{
+  min-height:46px;margin:0;padding:6px 10px;border:1px solid rgba(var(--xba-navy-rgb),.2);border-radius:12px;background:rgba(var(--xba-surface-rgb), .78);
+  font:inherit;font-size:1rem;font-weight:var(--xba-fw-bold);color:var(--xba-text);cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.xba-seg button[aria-pressed="true"]{background:var(--tool-fill, var(--tool-deep));border-color:transparent;color:#fff}
+.xba-seg button.is-keep[aria-pressed="true"]{background:var(--xba-navy)}
+.xba-seg button:focus-visible{outline:3px solid rgba(var(--tool-deep-rgb),.6);outline-offset:2px}
+
+/* ---- متفرقات ---- */
+.xba-row{display:grid;gap:10px;grid-template-columns:1fr;min-width:0}
+@media (min-width:640px){.xba-row--2{grid-template-columns:1fr 1fr}}
+.xba-copy-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.xba-copy-row .xba-btn{flex:1 1 240px;width:auto}
+.xba-copy-row .xba-select{width:auto;max-width:100%}
+.xba-divider{height:1px;margin:2px 0;background:rgba(var(--xba-navy-rgb),.12)}
+.xba-sub{margin:0;font-size:1.0625rem;font-weight:var(--xba-fw-bold);line-height:1.6}
+textarea.xba-out{min-height:200px;font-size:.9375rem}
+
+.xba-key{border:1px solid rgba(var(--xba-navy-rgb),.14);border-radius:16px;background:rgba(var(--xba-surface-rgb), .5);padding:2px 14px}
+.xba-key > summary{display:grid;gap:0;padding:11px 0;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xba-key > summary::-webkit-details-marker{display:none}
+.xba-key > summary:focus-visible{outline:3px solid rgba(var(--tool-deep-rgb),.6);outline-offset:2px;border-radius:10px}
+.xba-key-title{font-weight:var(--xba-fw-bold);color:var(--tool-deep)}
+.xba-key-title::before{content:"+ ";font-weight:var(--xba-fw-bold)}
+.xba-key[open] .xba-key-title::before{content:"− "}
+.xba-key-sub{font-size:var(--xba-fs-small);color:var(--xba-text-soft)}
+.xba-key-body{display:grid;gap:16px;padding:4px 0 14px;min-width:0}
+
+.xba-prompts{display:grid;gap:10px}
+.xba-prompt{display:grid;gap:8px;padding:12px;border:1px solid rgba(var(--xba-navy-rgb),.13);border-radius:16px;background:rgba(var(--xba-surface-rgb), .62)}
+.xba-prompt p{margin:0;font-weight:var(--xba-fw-bold);line-height:1.7}
+@media (min-width:640px){.xba-prompt{grid-template-columns:1fr auto;align-items:center}.xba-prompt .xba-btn{width:auto;min-width:11rem}}
+
+.xba-test-meta{font-size:.8125rem;color:var(--xba-text-soft);margin-inline-start:8px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion: reduce){.xba-progress > i,.xba-drop{transition:none}}
+
+/* عمود واحد ما يتمدد أعرض من البطاقة مهما كان اللي داخله (جداول، أسماء أعمدة طويلة) */
+.xba-card,.xba-group,.xba-key-body,.xba-opts,.xba-prompts{grid-template-columns:minmax(0,1fr)}
+
+</style>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+.hub-list{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.hub-card{display:flex !important;align-items:center;gap:14px;text-decoration:none;color:inherit;padding:18px}
+.hub-ico{flex:none;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--c-deep)}
+.hub-card{background:linear-gradient(225deg,rgba(var(--c-rgb),.30),rgba(255,255,255,.55)) !important;border-color:rgba(var(--c-rgb),.9) !important}
+.hub-card .hub-name{color:var(--c-deep)}
+.hub-txt{flex:1;min-width:0}
+.hub-name{font-weight:700;font-size:1.15rem;margin:0}
+.hub-desc{margin:4px 0 0;font-size:.9375rem;line-height:1.6;color:var(--xba-text-soft)}
+.hub-go{flex:none;color:var(--c-deep);font-weight:700;font-size:.875rem}
+.hub-soon{opacity:.6}
+.hub-tag{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(var(--xba-navy-rgb),.08);margin-inline-start:6px;vertical-align:middle}
+.hub-why{margin:0;padding:0 18px 0 0;line-height:2;font-size:.9375rem}
+</style>
+<style>
+#view-tool [hidden] { display:none!important }
+.xba-shell { max-width:1120px }
+#view-tool > :not(.launcher) { width:100%; max-width:760px; margin-inline:auto }
+.launcher,.launcher-info { min-width:0 }
+.launcher-info { width:100%; max-width:760px; margin:auto }
+.dial-actions { display:flex; align-items:center; gap:20px; flex-wrap:wrap }
+.dial-actions button { font:inherit; font-weight:700; color:#1f5866; border:none; background:transparent; cursor:pointer; min-height:44px; padding:0 5px }
+#layout::before { content:'☷'; margin-inline-end:8px; font-size:1.3em; vertical-align:middle }
+#home-tools::before { content:'→'; margin-inline-end:8px }
+#wheel { width:100%; display:block; max-width:555px; margin:auto; overflow:visible; color:#142c45 }
+#wheel a { color:var(--ink,#1f5866); cursor:pointer; outline:none }
+#wheel .segment { stroke:#ffffffd9; stroke-width:1.5; fill:color-mix(in srgb,var(--tint) 53%,white); transition:fill .16s }
+#wheel circle { fill:#ffffffd9 }
+#wheel text { text-anchor:middle; fill:currentColor; font-weight:700; pointer-events:none }
+#wheel g { pointer-events:none }
+.dial-icon { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+#wheel a:is(:hover,:focus-visible,:active) :is(.segment,circle) { fill:var(--ink,#1f5866) }
+#wheel a:is(:hover,:focus-visible,:active) g { color:white }
+#wheel a:focus-visible .segment { stroke:#142c45; stroke-width:2 }
+.dial-open .launcher { display:grid; align-items:center; grid-template-columns:1.2fr 1fr; gap:5%; padding:24px 0 }
+.dial-open .xba-title { font-size:clamp(32px,4vw,50px) }
+.dial-open .find-tools { margin-top:24px }
+.dial-open .find-tools input,.dial-open .find-tools select { flex-basis:100% }
+.dial-open .xba-offline { display:none }
+.dial-open #storage-note { text-align:center }
+@media(max-width:760px) {
+  .dial-open .launcher { grid-template-columns:100%; gap:12px; padding:0 }
+  .dial-open .launcher-info { display:contents }
+  .dial-open .xba-hero { grid-row:1; padding:0; text-align:center }
+  .dial-open .xba-lead { display:none }
+  .dial-open .find-tools { grid-row:2; margin:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,38%); gap:7px }
+  .dial-open .find-tools :is(input,select) { padding:10px; font-size:16px; width:100% }
+  .dial-open .dial-actions { justify-content:center }
+  #wheel { max-width:440px }
+}
+@media(prefers-reduced-motion:reduce){ #wheel .segment { transition:none } }
+</style>
+<link rel="stylesheet" href="/assets/life/life.css">
+<link rel="stylesheet" href="/assets/theme.css"><style>
+.results-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.results-line:has(#count[hidden]){display:none}
+#clear-query{flex:none;min-height:44px;background:none;color:#1f5866;border:0;font:inherit;font-weight:700;cursor:pointer;padding:4px 8px}
+#clear-query:hover{text-decoration:underline}
+.searching #view-tool{row-gap:6px}
+.searching #search::-webkit-search-cancel-button{display:none}
+.searching #tool-results{margin-top:0}
+#search::placeholder{color:#435669;opacity:1}
+#view-tool :is(button,summary,.hub-card,.guide-links a,input,select):focus-visible{outline:3px solid #1f5866;outline-offset:3px}
+#view-tool :is(button,.hub-card,#search,select){scroll-margin-block:14px}
+#forget,#saved-order summary,.switches button{min-height:44px}
+.searching .dial-actions,.searching .xba-lead,.searching .xba-offline{display:none}
+.searching .xba-hero{padding-block:0}
+.searching #saved-order{display:none}
+#view-tool #search-all:not([hidden]){width:fit-content;max-width:100%;margin-block:4px 10px;padding:8px 14px;min-height:44px}
+@media(max-width:760px){
+  .searching .xba-hero{text-align:center;padding:0}
+  .searching .xba-title{font-size:32px}
+  .searching .find-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:7px;margin:12px 0 0}
+  .searching .find-tools :is(input,select){width:100%;padding:10px;font-size:16px}
+  .searching #count{margin-block:0}
+  .searching .hub-card{padding:13px 12px 13px 54px;gap:10px}
+  .searching .hub-ico{width:42px;height:42px}
+}
+@media(max-width:360px){
+  .tool-row .hub-card{gap:8px;padding-inline-start:10px;padding-inline-end:50px}
+  .tool-row .hub-ico{width:38px;height:38px}
+}
+.find-tools select,.dial-open .find-tools select,.searching .find-tools select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231f5866' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;background-size:12px 8px;padding-inline-end:38px}
+.hub-why a,.hub-why a:visited{color:var(--tool-deep);text-decoration-thickness:1px;text-underline-offset:.25em}
+#guides:not([open]){gap:0}
+</style>
+<meta property="og:url" content="https://xba-ai.github.io/">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "أدوات XBA", "alternateName": "XBA", "url": "https://xba-ai.github.io/", "inLanguage": "ar"}</script>
+</head>
+
+<body class="guide-clean">
+<div class="xba-bg" aria-hidden="true"></div>
+
+<div class="xba-shell">
+
+  <!-- ===== رأس القالب: ثابت في كل الأدوات ===== -->
+  <header class="xba-header xba-glass">
+    <div class="xba-logo" id="xba-logo">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAMAAACahl6sAAABgFBMVEUAAACwuMTt6N3+/v789uu7w9Cwt8Sqqqqytse8vb7t6N2xucXt6N2wuMSwuMTy7OGwuMSvuMN/f3//f3/t593//7js59uqqv+q///q59nt59zy7eJ////y7eLt6N1/f//x7OHy7eLx7OGZmcx/v7+stL705+QAAP/y7eHLy8wA//+ZmZn/v7+wxMj/qqrq19P//3///9CZuLj28ub08OSqqszBytfZ2dn08OWZzMyorry/v//48uabm7Sstb+t1dXV1bhVVap/f7+ZrLTyzMxVVVV//3+Njaq/v3+stL+5wdDk3tf//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKYvpGAAAAgHRSTlMA/P0C/v42AxEGa8/Gj3D5r08CAlIDLgMDFZHMAq60AlOQLgUEKRIBbgYBBQQNAxACBQhO2wn/By4FKARuClMGCQMEDgcDAgkEYCEnAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANKLtDgAABM/SURBVHjazV2JduK4EpUjbFkRXicJpCEJIfvW3dPL9Myb9e3r/3/PK8m2VLKNMdhgdOZ0ZzqAdalNKlVdEdLfoIxPsp/8tzdC5uYXX2PHcYSIgzDxPD/7xwlnlBzgmHOm/vKTMBDCceKEFPOckMR15HBhSEQSj/ol4/ODAgGikH9xL4xFMVvXDQsknIQZkHyoV4g4zGRzOILJUAAIOUU834Sw7AXEc/VAcEBsoZdhGR5FKlH4SSBsEGqmcQ4EJJMEcQAjjkFkSiQajAg8+RE8HVYYoBWpJ1E4NUPwuvdw3wNYBrjCAp/DBhML5UqjVqCQw9f2zvgth3HLCuOW9oSxKB27pQPB+EsSr0ZRAPlIT2k+Tl8pZfAfz4wCNBJhiRPQLr5vKHQK8whF1S6k1tdIxH7z6SlLqQLjm6/CdUXI9gxFSsMPysLI3FDiP/lx/htOKCVnvxzrcbJYLmk2UwZyYlOpnOaDXCf09wmlDoar9NzPfZSrJULJ8cgaR0fji+vH5b2SDKUTan2Y6wTwGdP9eKoqDEARhxkIzlJGPccCcmSNSMKJoovHH+XrKb3iZalwQnbvwVJKPoUlGGCnfgaCZhJpBKLhRLMCi4QiXPN54Qth6c61KhFW+HYzz8lMRGNtgMgBWC4WCnkKyoS+Hlck6lG71CovdkvCYNKHUetVLYEoLLPFk3wVCPMOfUNu7BFKdyeOF0urwDK9mtXFKiDK1qM6KFK/4NPTACFxwl0JZU6xIhcOpmZhUQ8kisYwcjyRDeXijJBT+doES1uAUNJdiINhX5X7ybRWAeuAjE6kpnxPfzx5vJ5Fyg8bKNH1H4AEnuE5OxYKndgqrGCsiFy1QEZjgpT+/rMCg6B8OcvU684SenxH+EOvOCynokxxdQCuB3KpYKgV16l65/J6hqCMRo/yMZxwW31hn3nVH45b8k9sh8o50gbfVi8R9A5AA39+W1xgKBd/wEsmNhLHDV7IpD/zsMJV8CthV41Ouh7IdyUpv0qxICij2TkgYYTZSMSf+jIUDs7Exb5kzQKiJRClZ4SczLQPG335Lzxsot9u1Iv3klgA8zAjTNeaX2sg2RaTP0Y60kRnyk7uSpuDkHRPUMDaKrDEsT7ebgJE+ZGzGUbynryUsi5gKJ0jCiW3Zk3iBqyNkDcDIp/BrkeWnXASl5DEjFx1w/FX9JFhu+X1pkDki04KQxmNpYdmXJQzMpzQLotEX3sQqVbt9m4bA8mQ5EIZvYMYz0oGLx/Ptt+kMOTT5VfC275tUyCEPJGzwuRHx0q5gvJGGpJLbFu9Mh7dDdLWH7MNEHjYWa5dUbSEt82Z41SRbKVdV+SvCMcGK4WtgBBjJ9JMKvni7ZGk9JPBEZIpJbsFAtp1jJWLTkQNks29MGXM+KvNQuuWQADJu2Lrcg5pL52LsXzXxttG7Mp/IzdkD0DA7Y5HheeCfTwTThXJpst67DWSzXBsDQTc7lkhkjOZWgmr6VgwVr4ZjnBrHNsDASTvjEjog29nMQtz5dtMRZ7W3JB9AaH0PlKeKzqiMi+rtUKEgWO+2El7x6u/C/gCbsjegJBXvcM/lstuz2TDkYp4bZ0wZT8Xng9U8obsEQiI5CjKXi7PIlJRmPhXppG44lPLRb0RqXQSZJ9AkJXAel5PRHwi9MXMqqXB68NkuVDbZkPTBQisVCJt7uaD5DaITbWe/LuNcl2hhadP5mS/QGCGlyO9nCccuarUWG4rM5lSvTTwtltudgNCi8ykSnRlUTlTcaa3wK6YTJ5bR5DNPHZfQL4j57m5n5DTwkhcoSSA5rbWTMwktjP0zkBgxtk6RRrJLT77stcb67SFacUS/rZp/a5A3umMHkXWPleBwReFcv3U6IemJu54W+8suwE5hX1JFtzvAZRvV4MghQmbThqvqL/l4qw/IIws8zyEzHEVIbHYSKBFoEebsrb52t0VP2+fEuuqWrm1g9s6TUmm6drxPEwK3TeVLnUzSLorVncg33K3tZAhMfe/WkGQciUr50ifRHfF6goERu62Tgi/rQBBngs2vs9rQojglA4GRPvfYxRIDBDKfhfNgY6m/nqhDQ8EG0B9hNACaTKjAwCCXFKtBaTa9Xay9B5shBobmVZtRC7HzIarJj2kjQjeNCHDAaHkXi+2arxWFraD1SKhRiB+x7OIbkDSAghkTt/TchwpK091rsZCgq4HXd2AvM9zQtkS5aUU2avaw8sCeStAvnU9HOqqWvkbjj4QvbMqmS1SH/5MdyWQzovGfPV7ae9103qDLscSOhU9WUhniVCzHzH536/23tZYibAPn6a6ej3oXofXcc9eZB/A+6IdYlp+WSGSxJqwjjGO90AHBnKc2/q5fLNwV9h08Qw7eusERdeg3h1IWsT1sTyR5k6d07K/+jskLWPqSQ+FH50SdLTQrGNsIl4lL2VaObC50+IoQvRRc9stQVcc9ixRFruuyN7M2WwB9ZO3zgD1l/s9jyKTenhq2B6ZTYeJMWav4pN0UCBcp35Bs6bPibvKRLBdI5i/66w3JUMCoYWFgM+i1NhzbY19kYZ0xNeKZvVTT7Q9kNc88av2IutcKXYFrKJZg0rkNU9pyQMrdIYI3+9trV8o6xadi/6CSJdTXZJbuhQIZA24XhiuSV6JK/X9z3vWrG2BgFEUp9Pjb1ggq5ax5TBj/FgvPqtD5cO7ovIB9oY0fTOnNOmKRYBvRQ29nRT94NgSyPemguMSlweBQNjK5YxwjU3QEq6BgEgcuYFE4HrnJsGwehmLdYkSvHlhQwFRL8tDCByDnpoKkuYUL566DWsYIFZPw7HCYbLQdL7azWFlmphzOkqGAQIabaozZT3NlXa9zbkpdMYIu6u8DrI3E9kUCFSXn19oHJfqMNeUJjWem2ltElL9vF4SvlsDgcLyhalgnt3DO25MbUDzpBg6YyTo53TvQOTXfX5taspnMgX0Qn4zlRe3zWsBczSnq1VE2l8nVtvaeJDGN1NQDv0KT6WK8nUHsg8POhNJjL2wvQJRFf7fFqbE/2h0nSocntM6m85NbpisTFSQ7cu3WwBRXTGPqBVmJPdSEsefnPY1ZoW1w6rEaBm9oX2N9UDgpPDzBW5OGkVygQV2jkqwfWhNbh4/08LC39B2/bkvIyn36laBwGH6F9z7Fo0uPmTdYrjjIt3gUZ7umBOe388ABgHhoO7pAgj9aGXh7K63heoPZXb/XuAzDh/HYJSfoQb8oB/l1ZVy9jZKPVbQk/9RaUSxE9TNex/kC6ekzNbR/kngf3cJhFl9iEYfllGEYMh2SlWL+TXeei5gGbsF8ow7Qy8vL8fqj6MItR0viwbFxNl+KuB0k53BUKGp3KuLG3ahTfdaNrdSFaMDt9uzuNiVSFTGv6F7GrqN7wtppH78Q6eHCWK1x/Y5fggIJY1AIAK+Unv7vfWXJvfpd2WunF6GCEn60AQEehJMyvyKxd1mEMqyUgLcMUAX1e9ghOKDmxquBLkVRKPb4/JWw12MiYl9taOEo+PIVgEp631cPeszwc8n9pAEKYsfz8s7a9rlcWlxSKr+r5cFY/bB+mi4Bogcix//qKQI5h2emhaUTPtXrS8nvZKfKAdJ/uP1P/68xthHMjFKerN2tYEXuwgj4H7npNH9HiH3S9Kf4k6PC+SKc8CASDUnmtdxFpWm2F6XKJPmJcrn83zvLstkRLc1CgncHS4aaf2i0ax9ryV7EM9Xjd2ACGd3g1cIXrKhl/Gwa589nisotMxKdEhALIKXhfFPZ3hjNZr9cq92VlPya9Bh9Ss231duudX9n6ais7e60Sh6VBU0rLK5Wj8p3eCn08Ww02e8l9yDyQjYBC+nVqFGZEGZncgUCmx3eWwx1Xg8+8iap/hcpiQCbY9FuUefQT1xq1mUSxz+3pfSQRkRkiwHsiidnBY5Q1FsdYtUHWV9ped4bYLOAgI/f1hc2OxBkeLcuUpxFsFftwAsmhcg+ZAUZ9Vk10lsWkmZSiwRStKdZ9mUxGnfHnWly1A9p9+Dt5ZA8kC4vI5G1vILEvQ35Le26V9wEDpB1/dR6GogH2spdzCUPJH9E0rtNJ/04Cast37LHjY8sZJQzjAR0nWORNuJn6ZNNFMmid3/scJmR2/fcUWEVEYStmoXRmWopPhx3wc9llT+ho7f3hH7GDFsONdl+KCnOHr7BxkIiHJhJxE6oH6F9cpcL7yalGuuj6Rx9ErJgJUPH2bWUftcp+wadCW1DkP9YY+ntbY/XVjFD7fmbHflzOzjaTZwwYARSlHmJMtRcH2QmNMWBQMHUMJRQTKKIMFjeitWhgZUwnF7EEU1VSSXkuhQK464SdcX1RxEmZOuSrnE9EGMCLdJJPbUD6TwLJfJ67jYGN+npg8G1ubp2sKzQykFLBeaXiqRxG6DttilgAgXH7Q4M/+Si12w9FysvktE4+CWLh1KuWypXUGJhDZVlVe6MujVYRQw2/RBSiS8tkukUsCcn/CYknI+cJG/pVwgEkafff0lpxXZ8VJJ+eEU+ef8GWPDjNLQEVIt8ifk64G0XWhWPc3Y2NCjY9ouGDm4Rhg1PuY18qOj7yXP4QoDrmuEOZzWpLwGymRZkW79vr41CTVe3dLhgYDXzRvB30kubmMJdj5pUm0WO6D2vQqjE9478bXteyZGDt5QmTUjFuH9bGV3KG7ASmtbXAkdHEiKGJ1Mv67lUle0uCJBDd10XGF0ssvG1zUdG9Nx+MBt4Baj06WMJEk1qbuyDfyAGvMtloExJWVqqnWN+YYqgXe9LqMPICemF1znhUy8sJg26IGSV+Du/AzIkyiHhgbyisOhE7GI6I6WUgplJo5GOhEL5XRwiSCOrSo3SiPBi0W580yHBkIbgCDKnVoXa0QyLAnSWomsIUGCM1V2ELRUFu3OWdVGEC3VW30VIyIKe2N0YK91ZAj1mMAxnLJPa4jCyMOhULehOEJRHEny7NVa6rbDINPDW6vRmFkBkbYk08P0hmzyfBBrLWp9Wkt6Q2JafbtsersD+Ujq+IM4sQj+75qWUgdAAYq9r0VDJ1PTbSlA5UVhhpSV0aGA0IXJbGH2NkzKuobac3iaXMSOMhpDPoj8WoggfXlqT5M7OHGxRad3iZhyVTwMN+D3nswHpZJGRLkyr8VRlPb1XrENlTTakcmJXA0ikTGm2DIldWIjcm/Dfibv+9g33brCsTQXLNS2+rRNtg9JgI/Sc/kBSbUrr/UCSvK3DnQlgZWMlzfcFMeEVjtV68BATcfsni+JkDHkaaw7MF/ZQ03F+wY5xAkqK9zntR24u0E1905qKt43Sk8PdJFKdimMpjekaPvtbLkIHORqG2me+pqeseJsqVzLtelO6QFfNpTs57Ih7LEieQ1fVSCbXzYEM+D7vv7JIkKSxWe3ZYFsc/2T7ITb74VcFo4x3BReubluqwu5yle97fyKNEL+pi9Ji9RNlRNqx5CtL3tjFpK/7PbSOvtSxGNVrhX2g6OEJGa7vEYQE1NlBlJWrA7XCJaQwMWOU7orIKf4us2L/JJKt6+LHeWcft3DVZuy7fnsAl0bCiZ9Y3usjldtSot/wZefftrJ5aenVv2yuv70xjaQzpef7uE6WvlFA7+WTej0s01F0cN1tNULgv9M+HO/3Qp/WIROH9TSxOv9guBdXtmseKm4Tej0L2IRIfV4ZbNCcmddos2ao2PrS7SlUtmETo9ShV5sHP1doi37TV7K15pPaRcgadbLJ7t5UGfSlyqhU7/Xmvdy0fyYvlfNSKxY9y0fZ5FN6HQO4QT3ivV/0bwkyMd3tEv98ldCWSURFAjuF9ezyCZ0+rJQZ4cUuxY3vtt42d7CUP5uCcUJQHOnaVsgkG2D135Pl8vF8cXsaGShkIRO5xnfGdJhV0ZgTnof0PuAhZJLhbGWQFT3dNYwbfWEZoROy5xfC3sVGbRSsosBldpYKBKKJFbhaRsgWT97VEP0kvFSSXEgQ9yVOLTN31nUOK4TJ5Kh1vJhq4DUU1hEktDpvWqdRp8trYNSsrvBy+3zritCKRZm5NIWCChZNPvlPINBsbSVg+dkpwPWXp/CctN5nMgeJ5pnitsAkZYCKJbZKoVZ9AKgVS+EpWTXA3QAushtKIAl9EkOhtEmIFHG+jC7/qxQSBJv+NuLCy4QgOGTXrlfGvWrDEViAR3zy71otMxUc3Q0Hl88fr7P1u8QH2XYTmLHxa5wSvY0aB0UxdEVhwl0/8cYyNkvx8U4WZwtz3MT5lxGeflDKGxpcEr2N+jUmgEC46LzmPr2M6lOUPii5usnQUFSJt0G2zOMQirM6MQqOhE4NC8oK05PpRCkNvFstm9JIIxOxUk6AIwCCvFCsRqLlgjnt5Lq8pbpBaDvhbFjVCrz4YPAIAWjVeoFK7CIOtZhYAhNQngHRhF4tHaxs8+RKntVWNw6nsZstxwGcRwE8EcsMkNyja8LPF6zzhlELCoGS1WxwRTlO5Ay/MHVo+TkFAseZ+QwRuZHQTBhLIrv24XMN7VokrFrA0nEedjhjJJDGvPsa73ypQWAAsWJtnQS/IAQOEIEEG2y1QyfkwMcIJh8e+37T2ZDmD5nHDxCxIDA896yf570K4r/A0YiXbN0DsrOAAAAAElFTkSuQmCC" alt="شعار XBA AI" width="34" height="34">
+    </div>
+    <div class="xba-brand">
+      <span class="xba-brand-name">XBA AI</span>
+      <a class="xba-brand-handle" href="https://x.com/_xbaai" target="_blank" rel="noopener noreferrer">@_xbaai</a>
+    </div>
+    <span class="xba-tool-no">أدوات</span>
+    <a class="xba-qr" href="https://x.com/_xbaai" target="_blank" rel="noopener noreferrer" title="صوّر الباركود بجوالك وتابع XBA AI" aria-label="تواصل مع XBA على X"><svg viewBox="0 0 27 27" width="56" height="56" shape-rendering="crispEdges" aria-hidden="true"><rect width="27" height="27" fill="#fff"/><path d="M1,1h1v1h-1zM2,1h1v1h-1zM3,1h1v1h-1zM4,1h1v1h-1zM5,1h1v1h-1zM6,1h1v1h-1zM7,1h1v1h-1zM9,1h1v1h-1zM11,1h1v1h-1zM12,1h1v1h-1zM14,1h1v1h-1zM15,1h1v1h-1zM16,1h1v1h-1zM17,1h1v1h-1zM19,1h1v1h-1zM20,1h1v1h-1zM21,1h1v1h-1zM22,1h1v1h-1zM23,1h1v1h-1zM24,1h1v1h-1zM25,1h1v1h-1zM1,2h1v1h-1zM7,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM15,2h1v1h-1zM19,2h1v1h-1zM25,2h1v1h-1zM1,3h1v1h-1zM3,3h1v1h-1zM4,3h1v1h-1zM5,3h1v1h-1zM7,3h1v1h-1zM15,3h1v1h-1zM17,3h1v1h-1zM19,3h1v1h-1zM21,3h1v1h-1zM22,3h1v1h-1zM23,3h1v1h-1zM25,3h1v1h-1zM1,4h1v1h-1zM3,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM7,4h1v1h-1zM9,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM12,4h1v1h-1zM14,4h1v1h-1zM15,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM19,4h1v1h-1zM21,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM25,4h1v1h-1zM1,5h1v1h-1zM3,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM7,5h1v1h-1zM9,5h1v1h-1zM10,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM14,5h1v1h-1zM15,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM19,5h1v1h-1zM21,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM25,5h1v1h-1zM1,6h1v1h-1zM7,6h1v1h-1zM9,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM15,6h1v1h-1zM19,6h1v1h-1zM25,6h1v1h-1zM1,7h1v1h-1zM2,7h1v1h-1zM3,7h1v1h-1zM4,7h1v1h-1zM5,7h1v1h-1zM6,7h1v1h-1zM7,7h1v1h-1zM9,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM15,7h1v1h-1zM17,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM22,7h1v1h-1zM23,7h1v1h-1zM24,7h1v1h-1zM25,7h1v1h-1zM9,8h1v1h-1zM10,8h1v1h-1zM11,8h1v1h-1zM15,8h1v1h-1zM16,8h1v1h-1zM17,8h1v1h-1zM1,9h1v1h-1zM5,9h1v1h-1zM7,9h1v1h-1zM8,9h1v1h-1zM9,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM16,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM25,9h1v1h-1zM1,10h1v1h-1zM3,10h1v1h-1zM5,10h1v1h-1zM9,10h1v1h-1zM11,10h1v1h-1zM13,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM20,10h1v1h-1zM21,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM2,11h1v1h-1zM7,11h1v1h-1zM8,11h1v1h-1zM9,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM16,11h1v1h-1zM19,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM1,12h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM9,12h1v1h-1zM15,12h1v1h-1zM18,12h1v1h-1zM19,12h1v1h-1zM21,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM3,13h1v1h-1zM5,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM9,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM19,13h1v1h-1zM22,13h1v1h-1zM23,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM1,14h1v1h-1zM2,14h1v1h-1zM8,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM15,14h1v1h-1zM17,14h1v1h-1zM21,14h1v1h-1zM24,14h1v1h-1zM4,15h1v1h-1zM5,15h1v1h-1zM6,15h1v1h-1zM7,15h1v1h-1zM8,15h1v1h-1zM11,15h1v1h-1zM12,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM16,15h1v1h-1zM18,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM5,16h1v1h-1zM9,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM19,16h1v1h-1zM20,16h1v1h-1zM21,16h1v1h-1zM23,16h1v1h-1zM24,16h1v1h-1zM1,17h1v1h-1zM2,17h1v1h-1zM3,17h1v1h-1zM4,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM10,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM18,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM9,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM17,18h1v1h-1zM21,18h1v1h-1zM1,19h1v1h-1zM2,19h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM6,19h1v1h-1zM7,19h1v1h-1zM9,19h1v1h-1zM17,19h1v1h-1zM19,19h1v1h-1zM21,19h1v1h-1zM1,20h1v1h-1zM7,20h1v1h-1zM10,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM16,20h1v1h-1zM17,20h1v1h-1zM21,20h1v1h-1zM22,20h1v1h-1zM23,20h1v1h-1zM24,20h1v1h-1zM1,21h1v1h-1zM3,21h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM7,21h1v1h-1zM9,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM24,21h1v1h-1zM25,21h1v1h-1zM1,22h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM7,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM13,22h1v1h-1zM16,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM1,23h1v1h-1zM3,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM7,23h1v1h-1zM10,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM15,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM22,23h1v1h-1zM24,23h1v1h-1zM1,24h1v1h-1zM7,24h1v1h-1zM12,24h1v1h-1zM14,24h1v1h-1zM16,24h1v1h-1zM19,24h1v1h-1zM20,24h1v1h-1zM21,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM1,25h1v1h-1zM2,25h1v1h-1zM3,25h1v1h-1zM4,25h1v1h-1zM5,25h1v1h-1zM6,25h1v1h-1zM7,25h1v1h-1zM9,25h1v1h-1zM10,25h1v1h-1zM11,25h1v1h-1zM13,25h1v1h-1zM14,25h1v1h-1zM16,25h1v1h-1zM18,25h1v1h-1zM23,25h1v1h-1zM24,25h1v1h-1zM25,25h1v1h-1z" fill="#142C45"/></svg></a><button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button>
+    </header>
+
+  <!-- ▼▼▼ بداية محتوى الأداة ▼▼▼ -->
+    <main id="view-tool">
+    <aside id="offline-status" class="xba-glass" hidden>
+      <p role="status"></p>
+      <details hidden><summary>صفحات تحتاج اتصالًا</summary><ul></ul></details>
+    </aside>
+    <div class="launcher">
+    <svg id="wheel" viewBox="0 0 360 360" role="group" hidden></svg>
+    <div class="launcher-info">
+    <section class="xba-hero">
+      <h1 class="xba-title">أدوات <span class="xba-bracket">[</span>XBA<span class="xba-bracket">]</span></h1>
+      <p class="xba-lead">أدوات عربية تختصر وقتك وتحمي خصوصيتك.</p>
+      <p class="xba-offline"><span>ملفاتك تبقى على جهازك. دون تسجيل.</span></p>
+    </section>
+
+    <div class="find-tools">
+      <input type="search" id="search" enterkeyhint="search" aria-keyshortcuts="Control+k Meta+k" aria-controls="tool-results" aria-label="ابحث عن أداة" placeholder="ابحث عن أداة">
+      <select id="category" aria-label="اعرض الأدوات حسب المهمة">
+        <option value="all">كل الأدوات</option><option value="new">المضاف حديثًا</option><optgroup label="يوميات"><option value="daily">يوميات</option><option value="time">الوقت والتاريخ</option><option value="travel">السفر</option><option value="house">المنزل</option><option value="road">السيارة</option><option value="journey">تجهيز السفر</option></optgroup><optgroup label="المال"><option value="money">الميزانية</option><option value="trade">التجارة</option><option value="store">المتجر</option></optgroup><optgroup label="عمل ودراسة"><option value="work">العمل</option><option value="study-tools">الدراسة</option><option value="productivity">الإنتاجية</option><option value="freelance">العمل الحر</option><option value="practice">المراجعة</option></optgroup><optgroup label="التواصل"><option value="social">التواصل</option><option value="posts">المنشورات</option><option value="content">المحتوى</option><option value="events">المناسبات</option></optgroup><optgroup label="النصوص"><option value="texts">الكتابة</option><option value="extract">الاستخراج</option></optgroup><optgroup label="الأمان"><option value="security">الفحص</option><option value="protect">الحماية</option><option value="privacy">الخصوصية</option></optgroup><optgroup label="الملفات"><option value="pdf">PDF</option><option value="images">الصور</option><option value="other-files">ملفات أخرى</option></optgroup><optgroup label="الجداول"><option value="tables">الجداول</option><option value="sheet-tools">تنظيف وفحص</option></optgroup><option value="media">كل الملفات</option><option value="saved">المفضلة</option>
+        <optgroup label="حسب اهتمامك">
+<option value="employee">موظف</option><option value="student">طالب</option><option value="merchant">تاجر</option><option value="traveler">مسافر</option><option value="creator">صانع محتوى</option><option value="general">استخدام عام</option></optgroup>
+<option value="recent">الأخيرة</option>
+      </select>
+    </div>
+    <nav id="switches" class="switches" aria-label="الأقسام الفرعية" hidden></nav>
+    <div id="fav-pages" hidden>
+      <button id="fav-prev" type="button">السابق</button>
+      <span id="fav-position" aria-live="polite"></span>
+      <button id="fav-next" type="button">التالي</button>
+    </div>
+    <div class="dial-actions">
+      <button type="button" id="open-favorites" hidden>★ المفضلة</button>
+      <button type="button" id="smart-toggle" aria-expanded="false" aria-controls="smart">اقترح لي أداة</button>
+      <button type="button" id="layout" hidden>عرض كقائمة</button>
+      <button type="button" id="home-tools" hidden>كل الأقسام</button>
+    </div>
+    <div id="smart" hidden>
+      <label for="sample-input">الصق نصًا أو رابطًا أو رقمًا، أو اسحب صورة هنا</label>
+      <textarea id="sample-input" rows="2" autocomplete="off" spellcheck="false"></textarea>
+      <label>أو اختر صورة <input id="sample-image" type="file" accept="image/*"></label>
+      <p>نقترح الأدوات فقط. أدخل المحتوى مرة أخرى داخل الأداة التي تختارها.</p>
+      <div id="suggest" aria-live="polite"></div>
+    </div>
+    </div></div>
+    <div id="saved-order" hidden></div>
+    <div class="results-line"><p id="count" role="status"></p><button type="button" id="clear-query" hidden>مسح البحث</button></div><button type="button" id="search-all" hidden></button><button id="forget" hidden>امسح السجل</button>
+    <div class="hub-list" id="tool-results">
+      <a class="xba-glass xba-card hub-card" href="/clean/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 16 5 5M21 16l-5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">نظّف نصك</p><p class="hub-desc">أخفِ الأرقام والأسماء في أي نص أو صورة، ثم استعدها في الرد الذي يصلك</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/sheet/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">نظّف جدولك</p><p class="hub-desc">أخفِ الأسماء والجوالات والهويات من ملف إكسل، وتبقى المبالغ والتواريخ كما هي</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/tafqeet/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h10"/><path d="M16 9.5h1.5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">فقّطها</p><p class="hub-desc">اكتب المبلغ ليظهر مكتوبًا بالحروف بصيغة صحيحة، للفواتير والشيكات والعقود، أو فقّط ملف إكسل كاملًا</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/rattib/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/><path d="M13 14l2 2 3-3"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب جدولك</p><p class="hub-desc">افتح ملف إكسل لترتيب المسافات والأرقام والجوالات والمكرر والأسماء، وراجع كل تعديل قبل التنزيل</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/redact-image/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اطمس صورتك</p><p class="hub-desc">اطمس الأرقام والأسماء في لقطة الشاشة قبل إرسالها</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/redact-pdf/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اطمس ملفك PDF</p><p class="hub-desc">غطِّ البيانات الحساسة في صفحات PDF ونزّل نسخة جاهزة للمشاركة</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/redact-video/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اطمس فيديوك</p><p class="hub-desc">غطِّ التفاصيل في الفيديو بطمس أسود أو تغبيش بدرجات</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/screen-guide/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 9.5l3.5 2.5-3.5 2.5zM15 9h3m-3 3h3m-3 3h3"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">حوّل شرحك</p><p class="hub-desc">حوّل تسجيل الشاشة إلى خطوات مصوّرة يمكنك ترتيبها وتعديلها وتنزيلها</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/check/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true">✓</span>
+        <span class="hub-txt"><p class="hub-name">افحص جدولك</p><p class="hub-desc">افحص صيغة الآيبان السعودي والهوية والإقامة والجوال والرقم الضريبي دفعة واحدة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/restore/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true">↵</span>
+        <span class="hub-txt"><p class="hub-name">استرجع جدولك</p><p class="hub-desc">حوّل جدولًا من رد ChatGPT أو Claude إلى ملف إكسل عربي.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/names/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true">أ ب</span>
+        <span class="hub-txt"><p class="hub-name">فصّل الاسم</p><p class="hub-desc">قسّم الأسماء العربية إلى الاسم الأول والأسماء الوسطى والعائلة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/metadata/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">◩</span>
+        <span class="hub-txt"><p class="hub-name">امسح أثر صورتك</p><p class="hub-desc">أنشئ نسخة PNG من بكسلات صورة JPG أو PNG دون نقل بيانات الموقع والكاميرا الأصلية.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/document/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">¶</span>
+        <span class="hub-txt"><p class="hub-name">نظّف مستندك</p><p class="hub-desc">استخرج النص من Word وأخفِ الأرقام الطويلة والبريد والعبارات التي تحددها.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/compare/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true">⇄</span>
+        <span class="hub-txt"><p class="hub-name">قارن جدولين</p><p class="hub-desc">اكتشف الصفوف المضافة والمحذوفة والخلايا المعدّلة بين نسختين.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/dates/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true">◷</span>
+        <span class="hub-txt"><p class="hub-name">حوّل تاريخك</p><p class="hub-desc">حوّل مجموعة تواريخ بين الميلادي والهجري حسب تقويم أم القرى في متصفحك.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/rename/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true">A–Z</span>
+        <span class="hub-txt"><p class="hub-name">رتّب ملفاتك</p><p class="hub-desc">أعد تسمية مجموعة ملفات بالتسلسل ونزّل نسخها في ملف ZIP.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/invoice/" style="--c:#F5CC91;--c-rgb:245,204,145;--c-deep:#71421C">
+        <span class="hub-ico" aria-hidden="true">▦</span>
+        <span class="hub-txt"><p class="hub-name">اقرأ فاتورتك</p><p class="hub-desc">استخرج بيانات البائع والضريبة والإجمالي من رمز QR للفاتورة الإلكترونية السعودية.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/prompt/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true">✦</span>
+        <span class="hub-txt"><p class="hub-name">جهّز أمرك</p><p class="hub-desc">اكتب طلبًا واضحًا للذكاء الاصطناعي وحدّد شكل الإجابة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/merge/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true">⊞</span>
+        <span class="hub-txt"><p class="hub-name">ادمج جدولين</p><p class="hub-desc">اجمع جدولين في ملف إكسل واحد حتى لو تغيّر ترتيب الأعمدة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/lists/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true">⇆</span>
+        <span class="hub-txt"><p class="hub-name">قارن قائمتين</p><p class="hub-desc">اعرف العناصر المشتركة والناقصة وعدد مرات تكرار كل عنصر.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/emails/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true">@</span>
+        <span class="hub-txt"><p class="hub-name">استخرج البريد</p><p class="hub-desc">اجمع عناوين البريد الإلكتروني من نص طويل وصدّرها دون تكرار.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/count/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true">أ ب</span>
+        <span class="hub-txt"><p class="hub-name">احسب كلماتك</p><p class="hub-desc">اعرف عدد الكلمات والحروف والأرقام والأسطر في نص عربي أو إنجليزي.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/digits/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true">١٢</span>
+        <span class="hub-txt"><p class="hub-name">حوّل الأرقام</p><p class="hub-desc">بدّل شكل الأرقام بين ١٢٣ و123 في كامل النص مع حفظ الأصفار الأولى.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/merge-pdf/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">⊕</span>
+        <span class="hub-txt"><p class="hub-name">ادمج ملفات PDF</p><p class="hub-desc">اجمع عدة ملفات في مستند واحد ورتّبها قبل التنزيل.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/split-pdf/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">◫</span>
+        <span class="hub-txt"><p class="hub-name">قسّم ملف PDF</p><p class="hub-desc">استخرج صفحات محدّدة أو احفظ كل صفحة في ملف مستقل.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/compress-pdf/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">⇲</span>
+        <span class="hub-txt"><p class="hub-name">اضغط ملف PDF</p><p class="hub-desc">خفّض حجم المستندات المصوّرة باختيار دقة الصفحات وجودتها.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/pdf-images/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">▧</span>
+        <span class="hub-txt"><p class="hub-name">حوّل PDF إلى صور</p><p class="hub-desc">احفظ كل صفحة كصورة JPG أو PNG بالدقة المناسبة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/images-pdf/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">▤</span>
+        <span class="hub-txt"><p class="hub-name">حوّل الصور إلى PDF</p><p class="hub-desc">رتّب صورك واجمعها في مستند PDF، صورة لكل صفحة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/join-images/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">⊞</span>
+        <span class="hub-txt"><p class="hub-name">ادمج صورك</p><p class="hub-desc">اجمع لقطات الشاشة والصور أفقيًا أو عموديًا في صورة PNG واحدة.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/split-image/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">⊟</span>
+        <span class="hub-txt"><p class="hub-name">قسّم صورتك</p><p class="hub-desc">قطّع صورة طويلة أو عريضة إلى أجزاء متساوية قدر الإمكان.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/compress-images/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">↘</span>
+        <span class="hub-txt"><p class="hub-name">اضغط صورك</p><p class="hub-desc">قلّل حجم مجموعة صور بتحكّم في الجودة والأبعاد.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/convert-images/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">⇄</span>
+        <span class="hub-txt"><p class="hub-name">حوّل صيغة الصور</p><p class="hub-desc">حوّل صورة أو مجموعة صور بين JPG وPNG وWebP.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/zip-files/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true">ZIP</span>
+        <span class="hub-txt"><p class="hub-name">اضغط ملفاتك ZIP</p><p class="hub-desc">اجمع ملفات مختلفة في أرشيف ZIP واحد مع ضغط المحتوى.</p></span>
+        <span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/password/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">ولّد كلمة مرور</p><p class="hub-desc">أنشئ كلمة مرور عشوائية من حروف وأرقام ورموز.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/clean-link/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 14l11-11 7 7-10 11H9z M8 9l7 7 M10 21h11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">نظّف الرابط</p><p class="hub-desc">احذف معرّفات الحملات والتتبّع الشائعة من رابط المشاركة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/uuid/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">ولّد معرّفات UUID</p><p class="hub-desc">أنشئ معرّفات عشوائية بالإصدار الرابع.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/digest/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M7 8v8 M11 8v8 M16 8v8"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">بصمة النص</p><p class="hub-desc">احسب بصمة SHA-256 للنص محليًا.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/age/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب عمرك</p><p class="hub-desc">اعرف العمر بالسنوات والأشهر والأيام الميلادية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/duration/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب ساعات العمل</p><p class="hub-desc">احسب الوقت بين ساعتين بعد خصم الاستراحة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/units/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">حوّل الوحدات</p><p class="hub-desc">حوّل الطول والوزن والحجم ودرجة الحرارة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/colors/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اختبر تباين اللون</p><p class="hub-desc">اعرض HEX وRGB وقارن تباين النص الأبيض والأسود.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/draw/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اسحب قرعة</p><p class="hub-desc">اختر أسماء عشوائيًا دون تكرار.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/percent/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب النسبة والخصم</p><p class="hub-desc">اعرف قيمة النسبة والمبلغ بعد الخصم أو الإضافة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/split-sheet/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M6 14a3.5 3.5 0 1 0 .01 0 M18 14a3.5 3.5 0 1 0 .01 0 M8 15L20 3 M16 15L4 3"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم جدولك حسب عمود</p><p class="hub-desc">جهّز ملف Excel لكل فرع أو مجموعة داخل ZIP.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/csv-ar/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">افتح CSV بالعربي</p><p class="hub-desc">حوّل جدول CSV إلى Excel مع حفظ الأصفار والأرقام الطويلة كنص.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/inspect/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">افحص خصوصية Excel</p><p class="hub-desc">راجع الخصائص والتعليقات والأوراق والصفوف والأعمدة المخفية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/organize-pdf/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h12 M3 11h9 M3 17h6 M18 6v14l-4-4 M18 20l4-4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب صفحات PDF</p><p class="hub-desc">اسحب الصفحات أو استخدم الأزرار لتغيير الترتيب والتدوير والحذف.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/ocr-pdf/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M7 8v8 M11 8v8 M16 8v8"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">استخرج نص PDF المصوّر</p><p class="hub-desc">اقرأ الصفحات المصوّرة بالعربية والإنجليزية وراجع النص بجانب الأصل.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/bill/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم الفاتورة</p><p class="hub-desc">اكتب اسم كل شخص ومبلغ طلبه مفصولين بفاصلة. تتوزع الإضافات حسب الطلب.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/countdown/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">كم باقي؟</p><p class="hub-desc">اختر تاريخ الراتب أو أي مناسبة حسب توقيت جهازك.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/fuel/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب تكلفة البنزين</p><p class="hub-desc">أدخل المسافة الكاملة بما فيها العودة إن وجدت.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/prices/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h12 M3 11h9 M3 17h6 M18 6v14l-4-4 M18 20l4-4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن أسعار المنتجات</p><p class="hub-desc">وحّد وحدة الكمية لكل المنتجات قبل المقارنة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/choose/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اختر لي</p><p class="hub-desc">أضف خيارًا في كل سطر ثم أدر العجلة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/trip/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم مصاريف الرحلة</p><p class="hub-desc">أدخل كل مسافر وما دفعه ولو صفرًا لمعرفة من يحوّل لمن بالتساوي.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/focus/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">مؤقت التركيز</p><p class="hub-desc">ابدأ جلسة عمل تتبعها استراحة. أبق الصفحة مفتوحة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/zones/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن توقيت المدن</p><p class="hub-desc">أدخل الموعد بتوقيت جهازك لعرضه في المدن المحددة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/shopping/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قائمة المشتريات</p><p class="hub-desc">حدّد المشتريات أثناء التسوق لمتابعة ما تبقى.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/sleep/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب ساعات النوم</p><p class="hub-desc">احسب الفترة بين النوم والاستيقاظ وموعد الاستيقاظ للمدة المطلوبة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/wa/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 5h20v14H2z M2 5l10 8L22 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">واتساب بدون حفظ</p><p class="hub-desc">اكتب رقمًا سعوديًا أو دوليًا بمفتاح الدولة. تفتح المحادثة فقط عند ضغط الرابط.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/wa-link/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 5h20v14H2z M2 5l10 8L22 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أنشئ رابط واتساب</p><p class="hub-desc">جهّز رابطًا برسالة يمكن تعديلها قبل الإرسال.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/qr/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M7 8v8 M11 8v8 M16 8v8"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أنشئ رمز QR</p><p class="hub-desc">اختر النوع واحفظ الرمز كصورة. يستطيع قارئ الرمز رؤية محتواه كاملًا.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/scan-qr/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M7 8v8 M11 8v8 M16 8v8"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اقرأ رمز QR</p><p class="hub-desc">اختر صورة أو استخدم الكاميرا. لن يُفتح محتوى الرمز تلقائيًا.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/thread/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم منشورك</p><p class="hub-desc">قسّم النص إلى منشورات مرقمة بحد تقريبي محسوب بالحروف مع الترقيم.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/format-message/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">نسّق رسالة واتساب</p><p class="hub-desc">انسخ النص بعلامات تنسيق واتساب.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/bio/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">جهّز نبذتك</p><p class="hub-desc">اكتب كل جزء في سطر لمعاينة النبذة وعدد الأحرف المتبقية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/decorate/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">زخرف اسمك</p><p class="hub-desc">اختر من الأشكال الناتجة وانسخ الاسم.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/post/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 3h20v15H2z M12 18v3 M8 21h8 M10 7l5 3-5 3z"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">عاين منشورك</p><p class="hub-desc">تقدير لشكل النص على شاشة صغيرة مع عدد الأحرف.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/vcard/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">بطاقة التواصل</p><p class="hub-desc">أنشئ ملف اتصال VCF لاستيراده في الهاتف.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/vat/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب الضريبة</p><p class="hub-desc">أدخل النسبة التي تنطبق على معاملتك لإضافتها أو فصلها عن السعر.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/pricing/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">سعّر منتجك</p><p class="hub-desc">الهامش المطلوب نسبة من سعر البيع قبل الضريبة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/offers/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h12 M3 11h9 M3 17h6 M18 6v14l-4-4 M18 20l4-4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن العروض</p><p class="hub-desc">قارن التكلفة النهائية بعد الخصم والتوصيل لنفس الطلب.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/budget/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">وزّع ميزانيتك</p><p class="hub-desc">أدخل دخلك ومصروفات الفترة نفسها لرؤية الرصيد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/savings/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">خطط للادخار</p><p class="hub-desc">احسب المبلغ الشهري دون افتراض عوائد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/subs/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">تكلفة الاشتراكات</p><p class="hub-desc">وحّد التكاليف الشهرية والسنوية للمقارنة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/break-even/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب نقطة التعادل</p><p class="hub-desc">احسب أقل عدد وحدات يغطي التكاليف الثابتة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/commission/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب العمولة</p><p class="hub-desc">احسب العمولة وصافي المبلغ المتبقي.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/quote/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أنشئ عرض سعر</p><p class="hub-desc">أنشئ عرضًا قابلًا للطباعة أو الحفظ PDF من المتصفح.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/receipt/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أنشئ إيصال استلام</p><p class="hub-desc">راجع الإيصال ثم اطبعه للتوقيع.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/leave/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب إجازتك</p><p class="hub-desc">يشمل الحساب يوم البداية والنهاية ويستبعد عطلاتك.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/gpa/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب معدلك الجامعي</p><p class="hub-desc">أدخل نقاط كل مقرر حسب نظام جامعتك مع الساعات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/jobs/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن وظيفتين</p><p class="hub-desc">أدخل الدخل والبدلات والتنقل وساعات العمل على أساس شهري موحّد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/shifts/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب مناوباتك</p><p class="hub-desc">تتكرر الدورة بالتسلسل بداية من التاريخ المختار.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/lateness/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اجمع دقائق التأخير</p><p class="hub-desc">أدخل مدة التأخير بالدقائق لكل يوم.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/grades/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M7 12l3 3 7-7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">كم أحتاج في النهائي؟</p><p class="hub-desc">الدرجات المكتسبة نقاط من مجموع المقرر البالغ 100.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/assign/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">وزّع المهام</p><p class="hub-desc">وزّع قائمة المهام بالتناوب بين أعضاء الفريق.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/meeting/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">جهّز محضر الاجتماع</p><p class="hub-desc">رتّب جدول الأعمال والقرارات والمسؤوليات في محضر قابل للطباعة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/priority/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب أولوياتك</p><p class="hub-desc">صنّف كل مهمة بحسب الأهمية والاستعجال في أربعة مربعات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/study/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">خطط لمذاكرتك</p><p class="hub-desc">وزّع الدروس بالترتيب على الأيام المتاحة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/keyboard/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">صحّح لغة الكيبورد</p><p class="hub-desc">حوّل النص المكتوب بلوحة المفاتيح الخاطئة وفق توزيع العربية 101.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/diff/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن نصّين</p><p class="hub-desc">الأخضر للإضافة والأحمر المشطوب للحذف. المقارنة على مستوى الكلمات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/sa-phone/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">وحّد أرقام الجوال السعودي</p><p class="hub-desc">أدخل كل رقم في سطر لتحويله إلى الصيغة المحددة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/marks/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 14l11-11 7 7-10 11H9z M8 9l7 7 M10 21h11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أزل التشكيل</p><p class="hub-desc">احذف الحركات من نص عربي مع الحفاظ على الحروف.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/stretch/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 14l11-11 7 7-10 11H9z M8 9l7 7 M10 21h11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أزل التطويل</p><p class="hub-desc">أزل شرطات المدّ بين الحروف العربية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/links/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">استخرج الروابط</p><p class="hub-desc">استخرج روابط HTTP وHTTPS دون تكرار.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/phones/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">استخرج أرقام الجوال</p><p class="hub-desc">استخرج أرقام الجوال السعودية ووحّدها دون تكرار.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/reading/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب وقت القراءة</p><p class="hub-desc">قدّر المدة بحسب سرعتك في القراءة أو الإلقاء.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/bullets/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">حوّل النص إلى قائمة</p><p class="hub-desc">افصل العناصر بفاصلة أو سطر جديد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/replace-all/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">استبدل عدة كلمات</p><p class="hub-desc">اكتب كل بديل في سطر بهذا الشكل قديم=جديد. يجري الاستبدال دفعة واحدة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/url-check/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">افحص الرابط</p><p class="hub-desc">فحص محلي لعلامات ظاهرية فقط. لا يزور الرابط ولا يضمن سلامته.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/scam/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">راجع رسالة مشبوهة</p><p class="hub-desc">يكشف عبارات شائعة ولا يثبت الاحتيال أو الأمان. لا تلصق رموزك الفعلية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/strength/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قيّم قوة كلمة مرور</p><p class="hub-desc">مؤشرات تقديرية محلية. جرّب مثالًا مشابهًا ولا تدخل كلمة مرور حسابك.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/domain/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M7 8v8 M11 8v8 M16 8v8"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اكشف مضيف الرابط</p><p class="hub-desc">اعرض اسم المضيف بصيغته التقنية لكشف التضليل دون تتبّع التحويلات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/encrypt/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">شفّر نصك</p><p class="hub-desc">احتفظ بعبارة قوية منفصلة. لا يمكن استرجاعها هنا. يستخدم AES-GCM وPBKDF2.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/decrypt/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">فك تشفير نصك</p><p class="hub-desc">يدعم فقط رسائل XBA1 الناتجة من أداة التشفير وبنفس العبارة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/invisible/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6 M7 8v8 M11 8v8 M16 8v8"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اكشف المحارف الخفية</p><p class="hub-desc">اعرض مواضع محارف التحكم والاتجاه والمسافات غير المرئية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/hash-match/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M7 12l3 3 7-7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن بصمتين</p><p class="hub-desc">الصق بصمتين سداسيتين وقارن بعد تجاهل حالة الأحرف والمسافات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/phrase/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">ولّد عبارة مرور</p><p class="hub-desc">عبارة عشوائية من كلمات عربية وأرقام. احفظها في مكان آمن.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/permissions/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">راجع أذونات الموقع</p><p class="hub-desc">اقرأ حالة الأذونات التي يكشفها متصفحك لهذا الموقع دون طلب تفعيلها.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/recipe/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">عدّل مقادير الوصفة</p><p class="hub-desc">غيّر عدد الحصص لتحصل على المقادير الجديدة بنفس وحداتك.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/shift-time/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أضف وقتًا أو اطرحه</p><p class="hub-desc">حدّد وقت البداية وأضف أو اطرح مدة لمعرفة الوقت واليوم الناتج.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/sum-time/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اجمع مددًا متفرقة</p><p class="hub-desc">اكتب في كل سطر ساعات ودقائق مثل 2:15 أو أضف الثواني مثل 0:10:30.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/playback/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 5h13v14H2z M15 10l7-4v12l-7-4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب وقت المشاهدة</p><p class="hub-desc">اعرف المدة الفعلية عند تغيير سرعة تشغيل الفيديو أو البودكاست.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/depart/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">متى أخرج؟</p><p class="hub-desc">حدّد موعد الوصول والمدة المتوقعة للطريق والوقت الاحتياطي. الحساب بتوقيت واحد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/parking/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب رسوم المواقف</p><p class="hub-desc">تُخصم الدقائق المجانية ثم تُحسب كل ساعة بدأتها. إذا سبقت المغادرة الدخول فهي في اليوم التالي.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/commute/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">تكلفة التنقل إلى الدوام</p><p class="hub-desc">احسب مسافة الدوام واستهلاك الوقود والتكلفة الشهرية للذهاب والعودة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/discounts/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب الخصومات المتتالية</p><p class="hub-desc">كل خصم يُطبّق على المبلغ المتبقي. اكتب النسب بالترتيب، كل نسبة في سطر.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/transfer-time/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 3h20v15H2z M12 18v3 M8 21h8 M10 7l5 3-5 3z"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قدّر وقت التحميل</p><p class="hub-desc">تقدير نظري بسرعة ثابتة. الوحدات عشرية، وكل بايت يساوي 8 بت.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/exam-time/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">وزّع وقت الاختبار</p><p class="hub-desc">خصّص وقتًا للمراجعة ووزّع الباقي بالتساوي على الأسئلة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/floor-area/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب مساحة الغرف</p><p class="hub-desc">أدخل طول وعرض كل غرفة مستطيلة بالمتر. للمساحة غير المنتظمة قسّمها إلى مستطيلات لا تتداخل.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/tiles/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M8 7V3h10l3 3v11h-4 M3 7h10l3 3v11H3z M6 14h7 M9.5 10.5v7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">كم كرتون بلاط أحتاج؟</p><p class="hub-desc">أدخل تغطية الكرتون من العبوة. يشمل التقدير نسبة الهدر التي تختارها ويقرّب لأعلى.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/paint/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب كمية الدهان</p><p class="hub-desc">احسب جدران غرفة مستطيلة دون السقف، مع خصم الأبواب والنوافذ. استخدم تغطية اللتر المذكورة على العبوة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/appliance/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">تكلفة تشغيل جهاز</p><p class="hub-desc">تقدير على أساس قدرة ثابتة وسعر موحّد تدخله بنفسك. لا يشمل الرسوم الأخرى.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/stock/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">متى ينفد المخزون؟</p><p class="hub-desc">استخدم نفس الوحدة للكمية والاستهلاك. تاريخ إعادة الطلب يأخذ مدة التوصيل بالحسبان.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/arrival/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">متى أوصل؟</p><p class="hub-desc">قدّر وقت الوصول من متوسط السرعة والتوقفات بتوقيت واحد. لا يشمل حركة المرور الحية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/mileage/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب كفاءة سيارتك</p><p class="hub-desc">أدخل قراءتي العداد بين تعبئتين كاملتين وعدد لترات التعبئة الثانية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/ride-share/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم تكلفة المشوار</p><p class="hub-desc">وزّع تكلفة الوقود والمواقف ورسوم الطريق بالتساوي. أدخل المسافة الكاملة وعدد المشاركين بمن فيهم السائق.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/transport/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h12 M3 11h9 M3 17h6 M18 6v14l-4-4 M18 20l4-4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن وسائل التنقل</p><p class="hub-desc">قارن خيارات الرحلة الكاملة بالتكلفة والوقت. أدخل إجمالي التكلفة لجميع الركاب لكل وسيلة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/service-date/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">موعد صيانة السيارة</p><p class="hub-desc">أدخل موعد الصيانة المحدد بالكيلومترات والتاريخ من جدول سيارتك. نحسب أيهما أقرب حسب معدّل قيادتك.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/order-profit/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">ربح الطلب</p><p class="hub-desc">احسب ما يبقى من طلب واحد بعد التكاليف المحددة. استخدم مبالغ على أساس ضريبي واحد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/free-shipping/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M8 7V3h10l3 3v11h-4 M3 7h10l3 3v11H3z M6 14h7 M9.5 10.5v7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">هل يوفّر لك الشحن المجاني؟</p><p class="hub-desc">قارن دفع الشحن الآن بإضافة منتجات حتى الحد المطلوب، بافتراض عدم تغيّر الرسوم الأخرى.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/reorder/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">متى أطلب بضاعة؟</p><p class="hub-desc">احسب نقطة إعادة الطلب على أساس متوسط مبيعات ثابت ومدة توريد بالأيام.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/parcel/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">الوزن الحجمي للشحنة</p><p class="hub-desc">أدخل معامل شركة الشحن. نقارن الوزن الحجمي بالفعلي قبل تقريب الوزن أو إضافة الرسوم.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/ad-return/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M10 3Q10 12 2 12Q10 12 10 21Q10 12 18 12Q10 12 10 3Z M19 2v6 M16 5h6"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">عائد الإنفاق الإعلاني</p><p class="hub-desc">قارن المبيعات المنسوبة للحملة بالإنفاق الإعلاني واحسب تكلفة الطلب. العائد هنا إيراد قبل التكاليف.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/funnel/" style="--c:#9CCFB3;--c-rgb:156,207,179;--c-deep:#1E5C45">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أين يفقد المتجر زوّاره؟</p><p class="hub-desc">أدخل عدد الزوار الفريدين الذين بلغوا كل مرحلة بالتسلسل خلال الفترة نفسها.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/campaign-link/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 5h20v14H2z M2 5l10 8L22 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">أنشئ رابط حملة</p><p class="hub-desc">أضف وسوم UTM لمصدر الزيارة والوسيط والحملة دون تغيير بقية المعاملات. تجنب الروابط الموقّعة والبيانات الشخصية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/tags/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M4 15L16 3l5 5L9 20l-6 1z M13 6l5 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب الوسوم</p><p class="hub-desc">اكتب كل عبارة في سطر أو افصلها بفاصلة. تُدمج الكلمات بشرطة سفلية ويُزال التكرار.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/publish-plan/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">تقويم النشر</p><p class="hub-desc">وزّع عناوين المحتوى على تواريخ النشر بفاصل ثابت، دون نشر تلقائي.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/chapters/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 5h13v14H2z M15 10l7-4v12l-7-4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب فصول الفيديو</p><p class="hub-desc">اكتب وقت البداية ثم العنوان في كل سطر. يقبل دقائق وثواني أو ساعات ودقائق وثواني ويبدأ من الصفر.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/aspect/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5 M15 8a1.3 1.3 0 1 0 .01 0"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">حافظ على أبعاد التصميم</p><p class="hub-desc">حدّد عرضًا أو ارتفاعًا جديدًا واحسب البعد الآخر لأقرب بكسل مع الحفاظ على النسبة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/engagement/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">نسبة التفاعل بالوصول</p><p class="hub-desc">نقسم مجموع التفاعلات على عدد الحسابات التي وصل إليها المنشور. قد يتفاعل الحساب أكثر من مرة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/hourly-rate/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">كم تساوي ساعة عملك؟</p><p class="hub-desc">احسب سعر الساعة اللازم لتغطية هدفك الشهري ومصاريفك بعد عمولة المنصة. أدخل الساعات القابلة للفوترة فقط.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/project-cost/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">سعّر مشروعك</p><p class="hub-desc">اكتب مراحل المشروع وساعات كل مرحلة. تُضاف نسبة الاحتياط إلى تكلفة الوقت فقط.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/milestones/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم دفعات المشروع</p><p class="hub-desc">وزّع قيمة المشروع على مراحل مجموع نسبها 100 بالمئة. يُوزّع فرق التقريب على الدفعات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/delivery/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">متى أسلّم المشروع؟</p><p class="hub-desc">احسب أول يوم تسليم وفق ساعات العمل وأيام الراحة الأسبوعية. يشمل يوم البداية إن كان يوم عمل ولا يستبعد الإجازات الرسمية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/client-offers/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قارن عروض المشاريع</p><p class="hub-desc">رتّب المشاريع حسب صافي الساعة بعد المصاريف والعمولة. أضف وقت الاجتماعات والتعديلات للساعات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/invitation/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 5h20v14H2z M2 5l10 8L22 5"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">جهّز دعوة مناسبة</p><p class="hub-desc">أنشئ نص دعوة قابلًا للنسخ وراجعه قبل مشاركته. لا تُرسل الدعوات تلقائيًا.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/guests/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب الحضور</p><p class="hub-desc">أدخل عدد الأشخاص في كل دعوة بمن فيهم المرافقون، وحدّد حالة الرد لحساب العدد المتوقع.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/seating/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">وزّع الضيوف على الطاولات</p><p class="hub-desc">أدخل كل ضيف في سطر. يوزّع الأسماء بالترتيب على أقل عدد من الطاولات المتساوية السعة مع موازنة الأعداد.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/event-cost/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">ميزانية المناسبة</p><p class="hub-desc">اجمع تكاليف القاعة والتجهيزات مع تكلفة الضيافة للفرد وقارنها بالميزانية.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/agenda/" style="--c:#8CC7D0;--c-rgb:140,199,208;--c-deep:#1F5866">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">رتّب برنامج المناسبة</p><p class="hub-desc">حدّد وقت البداية وأضف الفقرات بترتيبها مع مدة كل فقرة بالدقائق، بما فيها الاستراحات.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/packing/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">جهّز شنطة السفر</p><p class="hub-desc">حدّد طبيعة الرحلة وأضف أغراضك الخاصة. علّم ما جهّزته وانسخ قائمة المتبقي.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/hotel/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب ليالي الفندق</p><p class="hub-desc">احسب عدد الليالي وقيمة الإقامة لكل الغرف. أدخل إجمالي الرسوم الإضافية للحجز كاملًا.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/exchange/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h17l-4-4 M21 17H4l4 4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">حوّل بسعر صرف تحدده</p><p class="hub-desc">استخدم سعرًا تدخله بنفسك. تُخصم العمولة من المبلغ الأصلي ثم يُحوّل الباقي، دون أسعار مباشرة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/baggage/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 4h18v16H3z M3 9h18 M3 14h18 M10 9v11"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">راجع وزن الشنط</p><p class="hub-desc">أدخل الحد المسموح لكل حقيبة من حجزك. تُحسب الزيادة لكل حقيبة على حدة دون دمج الأوزان.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/travel-budget/" style="--c:#E3C58C;--c-rgb:227,197,140;--c-deep:#6B4A12">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8 M12 6v12"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">ميزانية السفر قبل الرحلة</p><p class="hub-desc">قدّر تكلفة المجموعة بعملة واحدة. أدخل الإقامة للمجموعة كاملة والتكلفة اليومية للشخص دون السكن.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/flashcards/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">بطاقات المراجعة</p><p class="hub-desc">اكتب سؤالًا وجوابه في كل سطر وبينهما علامة يساوي. اكشف الإجابة ثم قيّم نفسك وكرّر البطاقات الصعبة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/self-quiz/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M7 12l3 3 7-7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">اختبر نفسك</p><p class="hub-desc">حوّل أسئلتك إلى اختبار اختيارات. أدخل ثلاثة أزواج مختلفة على الأقل، كل سؤال وجواب في سطر.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/revision/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4 M8 15h2 M14 15h2"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">جدول المراجعة المتباعدة</p><p class="hub-desc">لكل درس، حدّد أيام المراجعة محسوبة من تاريخ دراسته. اكتب الفواصل بالأيام بحسب خطتك.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/reading-plan/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 6h1 M8 6h13 M3 12h1 M8 12h13 M3 18h1 M8 18h13"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">قسّم صفحات الكتاب</p><p class="hub-desc">حدّد أول وآخر صفحة ضمن المطلوب، ووزّع الصفحات بالتساوي على أيام القراءة.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+      <a class="xba-glass xba-card hub-card" href="/attendance/" style="--c:#C2B6E4;--c-rgb:194,182,228;--c-deep:#4B3F7E">
+        <span class="hub-ico" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M12 3a4 4 0 1 0 .01 0 M4 21q0-7 8-7t8 7"/></svg></span>
+        <span class="hub-txt"><p class="hub-name">احسب نسبة حضورك</p><p class="hub-desc">أدخل عدد المحاضرات المتساوية الوزن واحسب الحضور المطلوب للوصول إلى النسبة التي تختارها.</p></span><span class="hub-go">افتح ←</span>
+      </a>
+    </div>
+
+    <p id="storage-note">المفضلة وآخر 8 أدوات فتحتها من هنا واختيار الوضع الليلي تُحفظ في متصفحك فقط.</p>
+    <details class="xba-glass xba-card xba-card--quiet" id="guides">
+      <summary>أدلة الاستخدام <span id="guideCount"></span></summary>
+      <ul class="guide-links">
+        <li><a href="/guides/clean/">نظّف نصك</a></li>
+        <li><a href="/guides/sheet/">نظّف جدولك</a></li>
+        <li><a href="/guides/tafqeet/">فقّطها</a></li>
+        <li><a href="/guides/rattib/">رتّب جدولك</a></li>
+        <li><a href="/guides/redact-image/">اطمس صورتك</a></li>
+        <li><a href="/guides/redact-pdf/">اطمس ملفك PDF</a></li>
+        <li><a href="/guides/redact-video/">اطمس فيديوك</a></li>
+        <li><a href="/guides/screen-guide/">حوّل شرحك</a></li>
+        <li><a href="/guides/check/">افحص جدولك</a></li>
+        <li><a href="/guides/restore/">استرجع جدولك</a></li>
+        <li><a href="/guides/names/">فصّل الاسم</a></li>
+        <li><a href="/guides/metadata/">امسح أثر صورتك</a></li>
+        <li><a href="/guides/document/">نظّف مستندك</a></li>
+        <li><a href="/guides/compare/">قارن جدولين</a></li>
+        <li><a href="/guides/dates/">حوّل تاريخك</a></li>
+        <li><a href="/guides/rename/">رتّب ملفاتك</a></li>
+        <li><a href="/guides/invoice/">اقرأ فاتورتك</a></li>
+        <li><a href="/guides/prompt/">جهّز أمرك</a></li>
+        <li><a href="/guides/merge/">ادمج جدولين</a></li>
+        <li><a href="/guides/lists/">قارن قائمتين</a></li>
+        <li><a href="/guides/emails/">استخرج البريد</a></li>
+        <li><a href="/guides/count/">احسب كلماتك</a></li>
+        <li><a href="/guides/digits/">حوّل الأرقام</a></li>
+        <li><a href="/guides/merge-pdf/">ادمج ملفات PDF</a></li>
+        <li><a href="/guides/split-pdf/">قسّم ملف PDF</a></li>
+        <li><a href="/guides/compress-pdf/">اضغط ملف PDF</a></li>
+        <li><a href="/guides/pdf-images/">حوّل PDF إلى صور</a></li>
+        <li><a href="/guides/images-pdf/">حوّل الصور إلى PDF</a></li>
+        <li><a href="/guides/join-images/">ادمج صورك</a></li>
+        <li><a href="/guides/split-image/">قسّم صورتك</a></li>
+        <li><a href="/guides/compress-images/">اضغط صورك</a></li>
+        <li><a href="/guides/convert-images/">حوّل صيغة الصور</a></li>
+        <li><a href="/guides/zip-files/">اضغط ملفاتك ZIP</a></li>
+        <li><a href="/guides/password/">ولّد كلمة مرور</a></li>
+        <li><a href="/guides/clean-link/">نظّف الرابط</a></li>
+        <li><a href="/guides/uuid/">ولّد معرّفات UUID</a></li>
+        <li><a href="/guides/digest/">بصمة النص</a></li>
+        <li><a href="/guides/age/">احسب عمرك</a></li>
+        <li><a href="/guides/duration/">احسب ساعات العمل</a></li>
+        <li><a href="/guides/units/">حوّل الوحدات</a></li>
+        <li><a href="/guides/colors/">اختبر تباين اللون</a></li>
+        <li><a href="/guides/draw/">اسحب قرعة</a></li>
+        <li><a href="/guides/percent/">احسب النسبة والخصم</a></li>
+        <li><a href="/guides/split-sheet/">قسّم جدولك حسب عمود</a></li>
+        <li><a href="/guides/csv-ar/">افتح CSV بالعربي</a></li>
+        <li><a href="/guides/inspect/">افحص خصوصية Excel</a></li>
+        <li><a href="/guides/organize-pdf/">رتّب صفحات PDF</a></li>
+        <li><a href="/guides/ocr-pdf/">استخرج نص PDF المصوّر</a></li>
+        <li><a href="/guides/bill/">قسّم الفاتورة</a></li>
+        <li><a href="/guides/countdown/">كم باقي؟</a></li>
+        <li><a href="/guides/fuel/">احسب تكلفة البنزين</a></li>
+        <li><a href="/guides/prices/">قارن أسعار المنتجات</a></li>
+        <li><a href="/guides/choose/">اختر لي</a></li>
+        <li><a href="/guides/trip/">قسّم مصاريف الرحلة</a></li>
+        <li><a href="/guides/focus/">مؤقت التركيز</a></li>
+        <li><a href="/guides/zones/">قارن توقيت المدن</a></li>
+        <li><a href="/guides/shopping/">قائمة المشتريات</a></li>
+        <li><a href="/guides/sleep/">احسب ساعات النوم</a></li>
+        <li><a href="/guides/wa/">واتساب بدون حفظ</a></li>
+        <li><a href="/guides/wa-link/">أنشئ رابط واتساب</a></li>
+        <li><a href="/guides/qr/">أنشئ رمز QR</a></li>
+        <li><a href="/guides/scan-qr/">اقرأ رمز QR</a></li>
+        <li><a href="/guides/thread/">قسّم منشورك</a></li>
+        <li><a href="/guides/format-message/">نسّق رسالة واتساب</a></li>
+        <li><a href="/guides/bio/">جهّز نبذتك</a></li>
+        <li><a href="/guides/decorate/">زخرف اسمك</a></li>
+        <li><a href="/guides/post/">عاين منشورك</a></li>
+        <li><a href="/guides/vcard/">بطاقة التواصل</a></li>
+        <li><a href="/guides/vat/">احسب الضريبة</a></li>
+        <li><a href="/guides/pricing/">سعّر منتجك</a></li>
+        <li><a href="/guides/offers/">قارن العروض</a></li>
+        <li><a href="/guides/budget/">وزّع ميزانيتك</a></li>
+        <li><a href="/guides/savings/">خطط للادخار</a></li>
+        <li><a href="/guides/subs/">تكلفة الاشتراكات</a></li>
+        <li><a href="/guides/break-even/">احسب نقطة التعادل</a></li>
+        <li><a href="/guides/commission/">احسب العمولة</a></li>
+        <li><a href="/guides/quote/">أنشئ عرض سعر</a></li>
+        <li><a href="/guides/receipt/">أنشئ إيصال استلام</a></li>
+        <li><a href="/guides/leave/">احسب إجازتك</a></li>
+        <li><a href="/guides/gpa/">احسب معدلك الجامعي</a></li>
+        <li><a href="/guides/jobs/">قارن وظيفتين</a></li>
+        <li><a href="/guides/shifts/">رتّب مناوباتك</a></li>
+        <li><a href="/guides/lateness/">اجمع دقائق التأخير</a></li>
+        <li><a href="/guides/grades/">كم أحتاج في النهائي؟</a></li>
+        <li><a href="/guides/assign/">وزّع المهام</a></li>
+        <li><a href="/guides/meeting/">جهّز محضر الاجتماع</a></li>
+        <li><a href="/guides/priority/">رتّب أولوياتك</a></li>
+        <li><a href="/guides/study/">خطط لمذاكرتك</a></li>
+        <li><a href="/guides/keyboard/">صحّح لغة الكيبورد</a></li>
+        <li><a href="/guides/diff/">قارن نصّين</a></li>
+        <li><a href="/guides/sa-phone/">وحّد أرقام الجوال السعودي</a></li>
+        <li><a href="/guides/marks/">أزل التشكيل</a></li>
+        <li><a href="/guides/stretch/">أزل التطويل</a></li>
+        <li><a href="/guides/links/">استخرج الروابط</a></li>
+        <li><a href="/guides/phones/">استخرج أرقام الجوال</a></li>
+        <li><a href="/guides/reading/">احسب وقت القراءة</a></li>
+        <li><a href="/guides/bullets/">حوّل النص إلى قائمة</a></li>
+        <li><a href="/guides/replace-all/">استبدل عدة كلمات</a></li>
+        <li><a href="/guides/url-check/">افحص الرابط</a></li>
+        <li><a href="/guides/scam/">راجع رسالة مشبوهة</a></li>
+        <li><a href="/guides/strength/">قيّم قوة كلمة مرور</a></li>
+        <li><a href="/guides/domain/">اكشف مضيف الرابط</a></li>
+        <li><a href="/guides/encrypt/">شفّر نصك</a></li>
+        <li><a href="/guides/decrypt/">فك تشفير نصك</a></li>
+        <li><a href="/guides/invisible/">اكشف المحارف الخفية</a></li>
+        <li><a href="/guides/hash-match/">قارن بصمتين</a></li>
+        <li><a href="/guides/phrase/">ولّد عبارة مرور</a></li>
+        <li><a href="/guides/permissions/">راجع أذونات الموقع</a></li>
+        <li><a href="/guides/recipe/">عدّل مقادير الوصفة</a></li>
+        <li><a href="/guides/shift-time/">أضف وقتًا أو اطرحه</a></li>
+        <li><a href="/guides/sum-time/">اجمع مددًا متفرقة</a></li>
+        <li><a href="/guides/playback/">احسب وقت المشاهدة</a></li>
+        <li><a href="/guides/depart/">متى أخرج؟</a></li>
+        <li><a href="/guides/parking/">احسب رسوم المواقف</a></li>
+        <li><a href="/guides/commute/">تكلفة التنقل إلى الدوام</a></li>
+        <li><a href="/guides/discounts/">احسب الخصومات المتتالية</a></li>
+        <li><a href="/guides/transfer-time/">قدّر وقت التحميل</a></li>
+        <li><a href="/guides/exam-time/">وزّع وقت الاختبار</a></li>
+        <li><a href="/guides/floor-area/">احسب مساحة الغرف</a></li>
+        <li><a href="/guides/tiles/">كم كرتون بلاط أحتاج؟</a></li>
+        <li><a href="/guides/paint/">احسب كمية الدهان</a></li>
+        <li><a href="/guides/appliance/">تكلفة تشغيل جهاز</a></li>
+        <li><a href="/guides/stock/">متى ينفد المخزون؟</a></li>
+        <li><a href="/guides/arrival/">متى أوصل؟</a></li>
+        <li><a href="/guides/mileage/">احسب كفاءة سيارتك</a></li>
+        <li><a href="/guides/ride-share/">قسّم تكلفة المشوار</a></li>
+        <li><a href="/guides/transport/">قارن وسائل التنقل</a></li>
+        <li><a href="/guides/service-date/">موعد صيانة السيارة</a></li>
+        <li><a href="/guides/order-profit/">ربح الطلب</a></li>
+        <li><a href="/guides/free-shipping/">هل يوفّر لك الشحن المجاني؟</a></li>
+        <li><a href="/guides/reorder/">متى أطلب بضاعة؟</a></li>
+        <li><a href="/guides/parcel/">الوزن الحجمي للشحنة</a></li>
+        <li><a href="/guides/ad-return/">عائد الإنفاق الإعلاني</a></li>
+        <li><a href="/guides/funnel/">أين يفقد المتجر زوّاره؟</a></li>
+        <li><a href="/guides/campaign-link/">أنشئ رابط حملة</a></li>
+        <li><a href="/guides/tags/">رتّب الوسوم</a></li>
+        <li><a href="/guides/publish-plan/">تقويم النشر</a></li>
+        <li><a href="/guides/chapters/">رتّب فصول الفيديو</a></li>
+        <li><a href="/guides/aspect/">حافظ على أبعاد التصميم</a></li>
+        <li><a href="/guides/engagement/">نسبة التفاعل بالوصول</a></li>
+        <li><a href="/guides/hourly-rate/">كم تساوي ساعة عملك؟</a></li>
+        <li><a href="/guides/project-cost/">سعّر مشروعك</a></li>
+        <li><a href="/guides/milestones/">قسّم دفعات المشروع</a></li>
+        <li><a href="/guides/delivery/">متى أسلّم المشروع؟</a></li>
+        <li><a href="/guides/client-offers/">قارن عروض المشاريع</a></li>
+        <li><a href="/guides/invitation/">جهّز دعوة مناسبة</a></li>
+        <li><a href="/guides/guests/">احسب الحضور</a></li>
+        <li><a href="/guides/seating/">وزّع الضيوف على الطاولات</a></li>
+        <li><a href="/guides/event-cost/">ميزانية المناسبة</a></li>
+        <li><a href="/guides/agenda/">رتّب برنامج المناسبة</a></li>
+        <li><a href="/guides/packing/">جهّز شنطة السفر</a></li>
+        <li><a href="/guides/hotel/">احسب ليالي الفندق</a></li>
+        <li><a href="/guides/exchange/">حوّل بسعر صرف تحدده</a></li>
+        <li><a href="/guides/baggage/">راجع وزن الشنط</a></li>
+        <li><a href="/guides/travel-budget/">ميزانية السفر قبل الرحلة</a></li>
+        <li><a href="/guides/flashcards/">بطاقات المراجعة</a></li>
+        <li><a href="/guides/self-quiz/">اختبر نفسك</a></li>
+        <li><a href="/guides/revision/">جدول المراجعة المتباعدة</a></li>
+        <li><a href="/guides/reading-plan/">قسّم صفحات الكتاب</a></li>
+        <li><a href="/guides/attendance/">احسب نسبة حضورك</a></li>
+      </ul>
+    </details>
+
+    <section class="xba-glass xba-card xba-card--quiet" aria-labelledby="h-why">
+      <h2 class="xba-card-title xba-card-title--sm" id="h-why">لماذا تثق بهذه الأدوات؟</h2>
+      <ul class="hub-why">
+        <li>تعمل كل أداة داخل متصفحك، وبياناتك لا تغادر جهازك</li>
+        <li>تعمل الأدوات المحفوظة دون إنترنت بعد اكتمال تحميل مكوّناتها</li>
+        <li>دون تسجيل دخول، ودون إعلانات أو تتبّع</li>
+        <li><a href="https://github.com/xba-ai/xba-ai.github.io">اطّلع على كود الأدوات على GitHub</a></li>
+      </ul>
+    </section>
+
+    <section class="xba-glass xba-card xba-card--quiet" aria-labelledby="h-shortcuts">
+      <h2 class="xba-card-title xba-card-title--sm" id="h-shortcuts">اختصارات مفيدة</h2>
+      <ul class="hub-why">
+        <li><a href="/check/">افحص بيانات الجدول</a> ثم <a href="/sheet/">أخفِ البيانات الحساسة</a></li>
+        <li><a href="/clean/">نظّف النص</a> ثم <a href="/prompt/">جهّز طلبك للذكاء الاصطناعي</a></li>
+        <li><a href="/redact-image/">اطمس تفاصيل الصورة</a> أو <a href="/metadata/">احذف بيانات الكاميرا</a></li>
+      </ul>
+      <details><summary>كيف أضيف الموقع إلى الشاشة الرئيسية؟</summary><p>افتح قائمة المشاركة أو قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية» إذا ظهر الخيار.</p></details>
+    </section>
+    <section class="xba-glass xba-card xba-follow" aria-labelledby="h-follow">
+      <h2 class="xba-card-title xba-card-title--sm" id="h-follow">تابع الجديد</h2>
+      <p class="xba-follow-text">لديك فكرة أداة أو استفسار عن رعاية الموقع؟ تواصل معي على حساب XBA في منصة X.</p>
+      <a class="xba-btn xba-btn--primary xba-follow-btn" href="https://x.com/_xbaai" target="_blank" rel="noopener noreferrer">تواصل مع XBA على X</a>
+    </section>
+  </main>
+
+  <footer class="xba-footer">
+    <p class="xba-slogan">من الفضول إلى الإتقان</p>
+    <p class="xba-footer-meta">XBA AI · @_xbaai</p>
+  </footer>
+
+</div>
+<script src="/assets/tasks/wheel.js" defer></script>
+<script src="/assets/tasks/hub.js" defer></script>
+<script src="/offline.js" defer></script>
+</body>
+</html>

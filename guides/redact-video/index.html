@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="/assets/theme.js"></script>
+  <title>كيف تطمس جزءًا من فيديو؟ · دليل اطمس فيديوك | XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="دليل الطمس والتغبيش في مقاطع الفيديو وتصدير MP4 داخل المتصفح.">
+  <link rel="canonical" href="https://xba-ai.github.io/guides/redact-video/">
+  <meta property="og:title" content="كيف تطمس جزءًا من فيديو؟ · دليل اطمس فيديوك | XBA">
+  <meta property="og:image" content="https://xba-ai.github.io/assets/og/redact-video.png">
+  <link rel="icon" href="/guides/assets/xba-logo.png">
+  <link rel="stylesheet" href="/guides/assets/guide.css">
+<link rel="stylesheet" href="/assets/theme.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "ما صيغ الفيديو التي يمكنني فتحها؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تدعم الأداة صيغًا شائعة مثل MP4 وMOV وWebM وMKV وAVI وMPEG و3GP وTS وFLV وWMV وOGV. يعتمد فتح الملف أيضًا على الترميز داخل الصيغة. التنزيل بصيغة MP4."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل الطمس يتتبع الشيء إذا تحرك؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "نعم. أبقِ «تتبّع حركة المنطقة تلقائيًا» مفعّلًا وحدّد الهدف وهو واضح. إذا فقد التتبّع موقع المنطقة عند الانتقال، تحدد الأداة اللقطة للمراجعة. استخدم «صحّح هنا» لتكمل التتبّع، أو «غطّ جزءًا من هذه الفترة» وارسم مساحة تشمل كل مواضع الهدف فيها. تستخدم الأداة نوع التعديل نفسه، سواء اخترت التغبيش أو الطمس الأسود. أصلح كل الفترات المشار إليها قبل التنزيل."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ما الفرق بين الطمس والتغبيش؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "الطمس الأسود يغطي المنطقة بلون ثابت. التغبيش يخفف وضوح التفاصيل بدرجة تختارها. استخدم الطمس للبيانات الحساسة."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل يحتفظ المقطع بصوته الأصلي؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "نعم، تحتفظ الأداة بمسار الصوت الأول، ويمكنك اختيار تنزيل الفيديو دون صوت."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ما حدود حجم المقطع؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "يمكنك فتح مقطع حتى 10 دقائق و150 ميغابايت. تحتاج المقاطع الطويلة إلى وقت أطول للمعالجة، وخصوصًا على الجوال. التنزيل بدقة تصل إلى 720p وبمعدل 30 إطارًا في الثانية."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل يلزم الاتصال بالإنترنت؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "في المرة الأولى فقط، ليحمّل المتصفح ملفات محرّر الفيديو. بعد اكتمال حفظها يمكنك استخدام الأداة دون إنترنت، ويبقى ملفك على جهازك."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta property="og:description" content="دليل الطمس والتغبيش في مقاطع الفيديو وتصدير MP4 داخل المتصفح.">
+<meta property="og:url" content="https://xba-ai.github.io/guides/redact-video/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"أدوات XBA","item":"https://xba-ai.github.io/"},{"@type":"ListItem","position":2,"name":"طمس الفيديو وتغبيش الوجه مع تتبّع الحركة","item":"https://xba-ai.github.io/redact-video/"},{"@type":"ListItem","position":3,"name":"دليل الاستخدام","item":"https://xba-ai.github.io/guides/redact-video/"}]}</script>
+</head>
+<body class="guide-rattib">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/#guides">كل الأدلة</a><button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button>
+    </header>
+    <main>
+      <section class="xba-hero" aria-labelledby="guide-title">
+        <h1 class="xba-title" id="guide-title">كيف تطمس جزءًا من فيديو؟</h1>
+        <p class="xba-lead">إذا أردت مشاركة تصوير شاشة أو مقطع فيه تفاصيل خاصة، فحدّد المناطق التي تحتاج إلى طمس أو تغبيش وراجعها على طول الفيديو قبل التنزيل.</p>
+        <a class="xba-btn xba-btn--primary guide-action" href="/redact-video/">افتح «اطمس فيديوك»</a>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-steps">
+        <h2 class="xba-card-title" id="guide-steps">الخطوات</h2>
+        <ol class="guide-steps">
+          <li>اختر الطمس الأسود أو التغبيش، وافتح المقطع أو جرّب المثال.</li>
+          <li>للتعديل على جزء من المقطع، افتح «وقت التعديل للمنطقة الجديدة» وحدّد البداية والنهاية بالثواني قبل إضافة كل منطقة.</li>
+          <li>اختر «اكتشف الوجوه في اللقطة» واضغط صورة الوجه. كرّر لاختيار وجه آخر. قد يفوت الكشف الوجوه الصغيرة أو الجانبية. راجع النتيجة عند الحركة والانتقالات.</li>
+          <li>أوقف التشغيل عند لقطة واضحة واسحب على الهدف مع تفعيل التتبّع. يمكنك تحديد المنطقة بالأرقام إذا احتجت إلى دقة أكبر.</li>
+          <li>شغّل المعاينة وتأكد من التغطية. إذا خرجت المنطقة عن مكانها، أوقف الفيديو واضغط «صحّح هنا» ثم اضغط وسط الموقع الصحيح. يلغي زر التراجع آخر تصحيح أو يزيل آخر منطقة أضفتها.</li>
+          <li>لكتم الصوت، حدّد الخيار قبل التنزيل. نزّل النسخة المعدّلة بصيغة MP4.</li>
+          <li>يوضّح الشريط الملوّن أول فترة تحتاج مراجعة للمنطقة المختارة. بعد التصحيح اضغط «عاين ملف MP4 قبل التنزيل» وراجع النسخة المصدّرة.</li>
+        </ol>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-example">
+        <h2 class="xba-card-title" id="guide-example">مثال قبل وبعد</h2>
+        <dl class="guide-example">
+          <div><dt>قبل</dt><dd>تصوير شاشة يظهر فيه اسم الحساب ويتحرك مع تمرير الصفحة.</dd></div>
+          <div><dt>بعد</dt><dd>مربع أسود يغطي الاسم ويتحرك معه داخل المقطع.</dd></div>
+        </dl>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-faq">
+        <h2 class="xba-card-title" id="guide-faq">أسئلة شائعة</h2>
+        <div class="guide-faq">
+          <details><summary>ما صيغ الفيديو التي يمكنني فتحها؟</summary><p>تدعم الأداة صيغًا شائعة مثل MP4 وMOV وWebM وMKV وAVI وMPEG و3GP وTS وFLV وWMV وOGV. يعتمد فتح الملف أيضًا على الترميز داخل الصيغة. التنزيل بصيغة MP4.</p></details>
+          <details><summary>هل الطمس يتتبع الشيء إذا تحرك؟</summary><p>نعم. أبقِ «تتبّع حركة المنطقة تلقائيًا» مفعّلًا وحدّد الهدف وهو واضح. إذا فقد التتبّع موقع المنطقة عند الانتقال، تحدد الأداة اللقطة للمراجعة. استخدم «صحّح هنا» لتكمل التتبّع، أو «غطّ جزءًا من هذه الفترة» وارسم مساحة تشمل كل مواضع الهدف فيها. تستخدم الأداة نوع التعديل نفسه، سواء اخترت التغبيش أو الطمس الأسود. أصلح كل الفترات المشار إليها قبل التنزيل.</p></details>
+          <details><summary>ما الفرق بين الطمس والتغبيش؟</summary><p>الطمس الأسود يغطي المنطقة بلون ثابت. التغبيش يخفف وضوح التفاصيل بدرجة تختارها. استخدم الطمس للبيانات الحساسة.</p></details>
+          <details><summary>هل يحتفظ المقطع بصوته الأصلي؟</summary><p>نعم، تحتفظ الأداة بمسار الصوت الأول، ويمكنك اختيار تنزيل الفيديو دون صوت.</p></details>
+          <details><summary>ما حدود حجم المقطع؟</summary><p>يمكنك فتح مقطع حتى 10 دقائق و150 ميغابايت. تحتاج المقاطع الطويلة إلى وقت أطول للمعالجة، وخصوصًا على الجوال. التنزيل بدقة تصل إلى 720p وبمعدل 30 إطارًا في الثانية.</p></details>
+          <details><summary>هل يلزم الاتصال بالإنترنت؟</summary><p>في المرة الأولى فقط، ليحمّل المتصفح ملفات محرّر الفيديو. بعد اكتمال حفظها يمكنك استخدام الأداة دون إنترنت، ويبقى ملفك على جهازك.</p></details>
+        </div>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-related">
+        <h2 class="xba-card-title" id="guide-related">لديك صورة بدل مقطع فيديو؟</h2>
+        <a class="xba-btn xba-btn--soft" href="/guides/redact-image/">اقرأ دليل «اطمس صورتك»</a>
+      </section>
+    </main>
+    <footer class="xba-footer"><p class="xba-slogan">من الفضول إلى الإتقان</p></footer>
+  </div>
+  <script src="/offline.js" defer></script>
+</body>
+</html>

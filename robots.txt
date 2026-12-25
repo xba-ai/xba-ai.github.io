@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xba-ai.github.io/sitemap.xml

@@ -1,0 +1,35 @@
+{
+  "name": "أدوات XBA",
+  "short_name": "XBA",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#F1F6F9",
+  "background_color": "#F1F6F9",
+  "icons": [
+    {
+      "src": "/guides/assets/xba-logo.png",
+      "sizes": "200x200",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "المفضلة",
+      "url": "/?show=saved"
+    },
+    {
+      "name": "الأخيرة",
+      "url": "/?show=recent"
+    },
+    {
+      "name": "افحص جدولك",
+      "url": "/check/"
+    },
+    {
+      "name": "اطمس فيديوك",
+      "url": "/redact-video/"
+    }
+  ]
+}

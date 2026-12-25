@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="/assets/theme.js"></script>
+  <title>كيف تطمس البيانات من لقطة شاشة؟ · دليل اطمس صورتك | XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="دليل اطمس صورتك لإخفاء الأسماء والأرقام من لقطات الشاشة وتصدير PNG أو JPG على جهازك، مع مثال وخطوات وأسئلة شائعة.">
+  <link rel="canonical" href="https://xba-ai.github.io/guides/redact-image/">
+  <meta property="og:title" content="كيف تطمس البيانات من لقطة شاشة؟ · دليل اطمس صورتك | XBA">
+  <meta property="og:image" content="https://xba-ai.github.io/assets/og/redact-image.png">
+  <link rel="icon" href="/guides/assets/xba-logo.png">
+  <link rel="stylesheet" href="/guides/assets/guide.css">
+<link rel="stylesheet" href="/assets/theme.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "هل تُرسل الأداة الصورة إلى خادم؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لا، تفتح الأداة الصورة وتعالجها داخل المتصفح، ولا ترسلها إلى خادم."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل يمكن إزالة الطمس من الصورة التي نزّلتها؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لا، تُرسم المستطيلات السوداء فوق البكسلات في ملف الصورة الناتج. لا يحتوي الملف على طبقة طمس منفصلة أو على البكسلات الأصلية داخل المنطقة المغطاة."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل تكتشف الأداة الاسم أو الرقم تلقائيًا؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لا، أنت تحدد المناطق التي تريد طمسها. راجع الصورة كاملة، بما فيها أطراف لقطة الشاشة والمعلومات التي لم تغطّها."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ما الصور التي يمكنني فتحها؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تقبل PNG وJPEG وWebP الثابتة حتى 16 ميغابايت و12 مليون بكسل، وبحد أقصى 8192 بكسل لكل ضلع."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل تحمل الصورة الناتجة معلومات الكاميرا أو الموقع؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لا، ترسم الأداة الصورة من جديد وتصدّر PNG أو JPG، دون نسخ بيانات الصورة الأصلية مثل EXIF وموقع الالتقاط."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "متى أستخدم التمويه ومتى أستخدم الطمس؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "استخدم التمويه لتخفيف وضوح جزء من الصورة، واضبط قوته من خفيف إلى ثقيل. إذا أردت حجب اسم أو رقم قبل المشاركة، فغطِّه بالكامل بالطمس الأسود."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta property="og:description" content="دليل اطمس صورتك لإخفاء الأسماء والأرقام من لقطات الشاشة وتصدير PNG أو JPG على جهازك، مع مثال وخطوات وأسئلة شائعة.">
+<meta property="og:url" content="https://xba-ai.github.io/guides/redact-image/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"أدوات XBA","item":"https://xba-ai.github.io/"},{"@type":"ListItem","position":2,"name":"طمس الصور وتغبيش البيانات","item":"https://xba-ai.github.io/redact-image/"},{"@type":"ListItem","position":3,"name":"دليل الاستخدام","item":"https://xba-ai.github.io/guides/redact-image/"}]}</script>
+</head>
+<body class="guide-rattib">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/#guides">كل الأدلة</a><button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button>
+    </header>
+    <main>
+      <section class="xba-hero" aria-labelledby="guide-title">
+        <h1 class="xba-title" id="guide-title">كيف تطمس البيانات من لقطة شاشة؟</h1>
+        <p class="xba-lead">إذا أردت مشاركة لقطة فيها اسم أو رقم، فغطِّ المعلومات الخاصة أولًا وشارك النسخة المطموسة.</p>
+        <a class="xba-btn xba-btn--primary guide-action" href="/redact-image/">افتح «اطمس صورتك»</a>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-steps">
+        <h2 class="xba-card-title" id="guide-steps">الخطوات</h2>
+        <ol class="guide-steps">
+          <li>افتح صورة من جهازك، أو جرّب المثال ببيانات وهمية.</li>
+          <li>اختر الطمس الأسود للتفاصيل الحساسة، أو اختر التمويه واضبط درجته من خفيف إلى ثقيل. حدّد المكان بالسحب أو بالأرقام.</li>
+          <li>راجع المعاينة وتأكد من أن الطمس يغطي الحروف والأرقام بالكامل. استخدم «تراجع عن آخر تعديل» لتعيد آخر تحديد.</li>
+          <li>اختر PNG أو JPG، ثم نزّل الصورة المعدّلة وشارك النسخة الجديدة.</li>
+        </ol>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-example">
+        <h2 class="xba-card-title" id="guide-example">مثال قبل وبعد</h2>
+        <dl class="guide-example">
+          <div><dt>قبل</dt><dd>طلب صيانة فيه اسم العميل ورقم جواله وموعده.</dd></div>
+          <div><dt>بعد</dt><dd>الاسم والجوال تحت منطقتين سوداوين. بقي رقم الطلب والموعد ظاهرين.</dd></div>
+        </dl>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-faq">
+        <h2 class="xba-card-title" id="guide-faq">أسئلة شائعة</h2>
+        <div class="guide-faq">
+          <details><summary>هل تُرسل الأداة الصورة إلى خادم؟</summary><p>لا، تفتح الأداة الصورة وتعالجها داخل المتصفح، ولا ترسلها إلى خادم.</p></details>
+          <details><summary>هل يمكن إزالة الطمس من الصورة التي نزّلتها؟</summary><p>لا، تُرسم المستطيلات السوداء فوق البكسلات في ملف الصورة الناتج. لا يحتوي الملف على طبقة طمس منفصلة أو على البكسلات الأصلية داخل المنطقة المغطاة.</p></details>
+          <details><summary>هل تكتشف الأداة الاسم أو الرقم تلقائيًا؟</summary><p>لا، أنت تحدد المناطق التي تريد طمسها. راجع الصورة كاملة، بما فيها أطراف لقطة الشاشة والمعلومات التي لم تغطّها.</p></details>
+          <details><summary>ما الصور التي يمكنني فتحها؟</summary><p>تقبل PNG وJPEG وWebP الثابتة حتى 16 ميغابايت و12 مليون بكسل، وبحد أقصى 8192 بكسل لكل ضلع.</p></details>
+          <details><summary>هل تحمل الصورة الناتجة معلومات الكاميرا أو الموقع؟</summary><p>لا، ترسم الأداة الصورة من جديد وتصدّر PNG أو JPG، دون نسخ بيانات الصورة الأصلية مثل EXIF وموقع الالتقاط.</p></details>
+          <details><summary>متى أستخدم التمويه ومتى أستخدم الطمس؟</summary><p>استخدم التمويه لتخفيف وضوح جزء من الصورة، واضبط قوته من خفيف إلى ثقيل. إذا أردت حجب اسم أو رقم قبل المشاركة، فغطِّه بالكامل بالطمس الأسود.</p></details>
+        </div>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-related">
+        <h2 class="xba-card-title" id="guide-related">بياناتك في نص بدل صورة؟</h2>
+        <a class="xba-btn xba-btn--soft" href="/guides/clean/">اقرأ دليل «نظّف نصك»</a>
+      </section>
+    </main>
+    <footer class="xba-footer"><p class="xba-slogan">من الفضول إلى الإتقان</p></footer>
+  </div>
+  <script src="/offline.js" defer></script>
+</body>
+</html>

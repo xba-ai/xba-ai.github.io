@@ -1,0 +1,50 @@
+.vd-stage {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  background: #142c45;
+  direction: ltr;
+}
+.vd-stage video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(65vh, 620px);
+}
+.vd-overlay {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+  overflow: hidden;
+}
+.vd-mask { position: absolute; pointer-events: none; }
+.vd-mask--solid { background: #000; }
+.vd-mask--draft { background: rgba(var(--tool-rgb), .3); outline: 2px dashed white; box-shadow: 0 0 0 2px var(--tool-deep); }
+.vd-playback { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; }
+.vd-playback button { grid-column: 1 / -1; }
+.vd-timeline { display: grid; gap: 4px; }
+.vd-timeline input { width: 100%; margin: 0; accent-color: var(--tool-deep); }
+.vd-playback output { font-variant-numeric: tabular-nums; }
+.vd-mute { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.vd-mute input { accent-color: var(--tool-deep); }
+.vd-progress { display: grid; gap: 8px; }
+.vd-progress progress { width: 100%; accent-color: var(--tool-deep); }
+@media (min-width: 640px) {
+  .vd-playback { grid-template-columns: auto 1fr auto; }
+  .vd-playback button { grid-column: auto; }
+}
+
+.vd-correction { display: grid; gap: 8px; }
+.vd-overlay.is-correcting { outline: 3px solid var(--tool-deep); outline-offset: -3px; }
+.vd-frame-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+#rendered { width: 100%; max-height: 65vh; }
+
+#face-choices { display:flex; flex-wrap:wrap; gap:10px; }
+#face-choices:empty { display:none; }
+#face-choices button { padding:5px; border:1px solid var(--tool-deep); border-radius:14px; background:white; cursor:pointer; }
+#face-choices canvas { display:block; border-radius:10px; }
+
+#review-range { position:relative; height:6px; background:#dae1ec; border-radius:8px; overflow:hidden; }
+#review-range span { position:absolute; min-width:3px; height:100%; background:#a03c27; }

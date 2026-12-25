@@ -1,0 +1,9 @@
+.pdf-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.pdf-nav p { text-align: center; white-space: nowrap; }
+.pdf-nav button { padding-inline: 8px; }
+.pdf-nav button:disabled { opacity: .55; cursor: default; box-shadow: none; }

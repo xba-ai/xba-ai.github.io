@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script src="/assets/theme.js"></script>
+  <title>اسأل بأمان | أدوات XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="حدد الأسماء بلمسة، ونخفيها من نصك قبل إرساله إلى الذكاء الاصطناعي، ثم نعيدها في الرد.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/guides/assets/guide.css">
+<link rel="stylesheet" href="/ask/style.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="icon" href="/guides/assets/xba-logo.png">
+<script src="/offline.js" defer></script>
+<script type="module" src="/ask/app.mjs"></script>
+</head>
+<body class="guide-rattib ask">
+<div class="xba-shell">
+  <header class="ask-top">
+    <a class="ask-home" href="/" aria-label="كل الأدوات"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+    <h1>اسأل بأمان</h1>
+    <button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button>
+  </header>
+  <main>
+    <section id="write">
+      <p class="ask-lead">حدد الأسماء بلمسة، ونخفيها قبل أن ترسل نصك إلى الذكاء الاصطناعي. ثم نعيدها في الرد.</p>
+      <label for="source">النص</label>
+      <textarea class="xba-field" id="source" rows="9" dir="auto" placeholder="الصق رسالة أو عقدًا أو تقريرًا"></textarea>
+      <button class="xba-btn xba-btn--primary" id="hide" type="button">حدد الأسماء</button>
+      <button class="ask-link" id="example" type="button">جرّب بمثال</button>
+      <p class="ask-note" id="write-note" role="status"></p>
+    </section>
+
+    <section id="review" hidden>
+      <div class="ask-bar">
+        <h2 id="count" tabindex="-1"></h2>
+        <button class="ask-link" id="edit" type="button">عدّل النص</button>
+      </div>
+      <div class="ask-tabs" role="group" aria-label="طريقة العرض">
+        <button type="button" id="view-mine" aria-pressed="true">نصك</button>
+        <button type="button" id="view-safe" aria-pressed="false">النص الآمن</button>
+      </div>
+      <p class="ask-tip" id="tip">قد يفوتنا اسم. اضغط عليه لنخفيه أينما تكرر، واضغط على المخفي لإظهاره.</p>
+      <div class="ask-paper" id="paper" dir="auto" role="group" aria-label="كلمات النص"></div>
+      <div class="ask-did"><p id="did" role="status"></p><button class="ask-link" id="undo" type="button" hidden>تراجع</button></div>
+      <button class="xba-btn xba-btn--primary" id="copy" type="button">انسخ النص الآمن</button>
+      <p class="ask-note" id="copy-note" role="status"></p>
+    </section>
+
+    <section id="back" hidden>
+      <h2>استرجع الأسماء</h2>
+      <label for="reply">رد الذكاء الاصطناعي</label>
+      <textarea class="xba-field" id="reply" rows="5" dir="auto" placeholder="الصق الرد هنا"></textarea>
+      <button class="xba-btn xba-btn--primary" id="restore" type="button">استرجع</button>
+      <div id="result" hidden>
+        <div class="ask-paper" id="answer" dir="auto" tabindex="-1"></div>
+        <button class="xba-btn xba-btn--soft" id="copy-answer" type="button">انسخ الرد</button>
+      </div>
+      <p class="ask-note" id="back-note" role="status"></p>
+      <p class="ask-warn">لا تغلق هذه الصفحة قبل الاسترجاع. لا نحفظ نصك.</p>
+      <button class="ask-link" id="fresh" type="button">ابدأ من جديد</button>
+    </section>
+  </main>
+</div>
+</body></html>

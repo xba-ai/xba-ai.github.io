@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script src="/assets/theme.js"></script>
+  <title>كيف تخفي بيانات من نص ثم تسترجعها؟ · دليل نظّف نصك | XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="دليل نظّف نصك لإخفاء الأسماء والجوالات والآيبان قبل مشاركة النص واسترجاعها بعد الرد، مع مثال واضح وإجابات عن الخصوصية.">
+  <meta name="theme-color" content="#F1F6F9">
+  <link rel="canonical" href="https://xba-ai.github.io/guides/clean/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://xba-ai.github.io/guides/clean/">
+  <meta property="og:title" content="كيف تخفي بيانات من نص ثم تسترجعها؟ · دليل نظّف نصك | XBA">
+  <meta property="og:description" content="دليل نظّف نصك لإخفاء الأسماء والجوالات والآيبان قبل مشاركة النص واسترجاعها بعد الرد، مع مثال واضح وإجابات عن الخصوصية.">
+  <meta property="og:image" content="https://xba-ai.github.io/assets/og/clean.png">
+  <link rel="stylesheet" href="/guides/assets/guide.css">
+<link rel="stylesheet" href="/assets/theme.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "هل يُرسل النص أو الصورة إلى خادم؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تتم المعالجة داخل المتصفح. لا ترسل الأداة النص أو الصورة إلى خادم."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل الأداة تتعرف على كل اسم؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لا، اكتب الأسماء التي تريد إخفاءها بنفسك. راجع الناتج، فقد تبقى فيه بيانات مثل العناوين وبعض الأرقام."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ماذا يحدث إذا أغلقت الصفحة؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تبقى الرموز في ذاكرة الصفحة أثناء الجلسة. إذا كنت ستحتاج إليها لاحقًا، فنزّل المفتاح المشفّر قبل إغلاق الصفحة."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "هل تعمل على الجوال دون إنترنت؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تعمل في متصفح الجوال. بعد أول زيارة واكتمال حفظ ملفات الأداة، يمكنك استخدامها دون إنترنت، بما في ذلك قراءة الصور."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "إذا حذف الذكاء الاصطناعي رمزًا، فهل يمكنني استرجاعه؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "يعتمد الاسترجاع على بقاء الرمز في الرد. تعرض الأداة الرموز الغائبة من آخر نص نظّفته لتراجع الرد."
+      }
+    }
+  ]
+}
+  </script>
+
+<link rel="icon" href="/guides/assets/xba-logo.png">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"أدوات XBA","item":"https://xba-ai.github.io/"},{"@type":"ListItem","position":2,"name":"إخفاء البيانات الشخصية من النصوص والصور","item":"https://xba-ai.github.io/clean/"},{"@type":"ListItem","position":3,"name":"دليل الاستخدام","item":"https://xba-ai.github.io/guides/clean/"}]}</script>
+</head>
+<body class="guide-clean">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/#guides">كل الأدلة</a><button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button>
+    </header>
+    <main>
+      <section class="xba-hero" aria-labelledby="guide-title">
+        <h1 class="xba-title" id="guide-title">كيف تخفي بيانات من نص ثم تسترجعها؟</h1>
+        <p class="xba-lead">إذا أردت أن يصوغ لك الذكاء الاصطناعي رسالة فيها اسم عميل أو رقم جواله، فضع رموزًا مكان البيانات أولًا. وعندما يصلك الرد، استرجع القيم الأصلية داخل الأداة.</p>
+        <a class="xba-btn xba-btn--primary guide-action" href="/clean/">افتح «نظّف نصك»</a>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-steps">
+        <h2 class="xba-card-title" id="guide-steps">الخطوات</h2>
+        <ol class="guide-steps">
+          <li>الصق النص، أو افتح صورة فيها النص وراجع القراءة. اكتب الأسماء التي تريد إخفاءها في الخانة المخصصة.</li>
+          <li>اضغط «نظّف النص». راجع الناتج بنفسك، ثم انسخه وشارك النسخة التي تحتوي على الرموز.</li>
+          <li>إذا كنت ستعود لاحقًا، فنزّل مفتاح الاسترجاع المشفّر بكلمة مرور.</li>
+          <li>الصق الرد في «استرجع النص» واضغط «استرجع النص». انتبه للتنبيه إذا اختفت رموز من الرد.</li>
+        </ol>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-example">
+        <h2 class="xba-card-title" id="guide-example">مثال قبل وبعد</h2>
+        <dl class="guide-example">
+          <div><dt>قبل</dt><dd>تواصل مع خالد على 0500000000.</dd></div>
+          <div><dt>بعد</dt><dd>تواصل مع [اسم 1] على [رقم جوال 1].</dd></div>
+        </dl>
+        <p>اكتب «خالد» في خانة الأسماء. عندما يصلك رد فيه هذان الرمزان، تعيد الأداة الاسم والجوال مكانهما.</p>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-faq">
+        <h2 class="xba-card-title" id="guide-faq">أسئلة شائعة</h2>
+        <div class="guide-faq">
+          <details><summary>هل يُرسل النص أو الصورة إلى خادم؟</summary><p>تتم المعالجة داخل المتصفح. لا ترسل الأداة النص أو الصورة إلى خادم.</p></details>
+          <details><summary>هل الأداة تتعرف على كل اسم؟</summary><p>لا، اكتب الأسماء التي تريد إخفاءها بنفسك. راجع الناتج، فقد تبقى فيه بيانات مثل العناوين وبعض الأرقام.</p></details>
+          <details><summary>ماذا يحدث إذا أغلقت الصفحة؟</summary><p>تبقى الرموز في ذاكرة الصفحة أثناء الجلسة. إذا كنت ستحتاج إليها لاحقًا، فنزّل المفتاح المشفّر قبل إغلاق الصفحة.</p></details>
+          <details><summary>هل تعمل على الجوال دون إنترنت؟</summary><p>تعمل في متصفح الجوال. بعد أول زيارة واكتمال حفظ ملفات الأداة، يمكنك استخدامها دون إنترنت، بما في ذلك قراءة الصور.</p></details>
+          <details><summary>إذا حذف الذكاء الاصطناعي رمزًا، فهل يمكنني استرجاعه؟</summary><p>يعتمد الاسترجاع على بقاء الرمز في الرد. تعرض الأداة الرموز الغائبة من آخر نص نظّفته لتراجع الرد.</p></details>
+        </div>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="guide-related">
+        <h2 class="xba-card-title" id="guide-related">قد يفيدك «نظّف جدولك»</h2>
+        <p>إذا كانت بياناتك في أعمدة بدل فقرة، فتعرّف على طريقة إخفائها في جدول كامل.</p>
+        <a class="xba-btn xba-btn--soft" href="/guides/sheet/">اقرأ دليل «نظّف جدولك»</a>
+      </section>
+    </main>
+    <footer class="xba-footer"><p class="xba-slogan">من الفضول إلى الإتقان</p></footer>
+  </div>
+  <script src="/offline.js" defer></script>
+</body>
+</html>

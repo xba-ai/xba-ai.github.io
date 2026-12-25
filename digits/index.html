@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script src="/assets/theme.js"></script>
+  <title>تحويل الأرقام العربية والإنجليزية | أدوات XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="بدّل شكل الأرقام بين ١٢٣ و123 في كامل النص مع حفظ الأصفار الأولى.">
+<link rel="canonical" href="https://xba-ai.github.io/digits/">
+<link rel="stylesheet" href="/guides/assets/guide.css">
+<link rel="stylesheet" href="/assets/tasks/style.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/offline.js" defer></script><script type="module" src="/assets/tasks/app.mjs"></script>
+
+<link rel="icon" href="/guides/assets/xba-logo.png">
+<meta property="og:title" content="تحويل الأرقام العربية والإنجليزية | أدوات XBA">
+<meta property="og:description" content="بدّل شكل الأرقام بين ١٢٣ و123 في كامل النص مع حفظ الأصفار الأولى.">
+<meta property="og:url" content="https://xba-ai.github.io/digits/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://xba-ai.github.io/assets/og/home.png">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="module" src="/assets/share.mjs"></script>
+</head><body class="guide-rattib" data-tool="digits">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/guides/digits/">دليل الاستخدام</a>
+      <button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button><button class="xba-share" type="button" aria-label="شارك الأداة" title="شارك الأداة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg></button><span class="xba-share-note" role="status"></span>
+    </header>
+<main>
+<section class="xba-hero"><h1 class="xba-title">حوّل الأرقام</h1><p class="xba-lead">بدّل شكل الأرقام بين ١٢٣ و123 في كامل النص مع حفظ الأصفار الأولى.</p><p class="xba-offline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path></svg><span>بياناتك لا تغادر جهازك</span></p></section>
+<form id="workspace" class="xba-glass xba-card guide-section">
+<p>اختر شكل الأرقام المطلوب ثم الصق النص.</p><label>الشكل المطلوب<select id="kind"><option value="latin">123</option><option value="arabic">١٢٣</option></select></label><label>المدخلات<textarea id="data" dir="auto" rows="5" data-example="رقم الطلب ٠٠١٢٣
+المبلغ ۲۵۰.٥٠ ريال" placeholder="رقم الطلب ٠٠١٢٣"></textarea></label>
+<div class="pair"><button class="xba-btn xba-btn--primary">حوّل الأرقام</button>
+<button class="xba-btn xba-btn--soft" type="button" id="example">جرّب مثالًا</button></div>
+<button class="clear" id="clear" type="button">مسح المدخلات</button>
+<p role="alert" id="error"></p><p>نغيّر شكل الأرقام فقط، ونحافظ على الفواصل والكلمات وتنسيق الأسطر.</p></form>
+<section id="result" class="xba-glass xba-card guide-section" hidden>
+<h2 class="xba-card-title" id="summary" aria-live="polite"></h2>
+<div class="scroll"><table id="table"></table></div>
+<button id="save" class="xba-btn xba-btn--primary">نزّل TXT</button></section>
+<footer><a href="/">كل الأدوات</a> · <a href="/count/">احسب كلماتك</a></footer>
+</main></div></body></html>

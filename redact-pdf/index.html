@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script src="/assets/theme.js"></script>
+  <title>طمس البيانات في ملفات PDF | أدوات XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="غطِّ الأسماء والأرقام في صفحات PDF ونزّل نسخة جديدة من صور الصفحات. الأداة تعالج الملف داخل جهازك.">
+  <meta name="theme-color" content="#F1F6F9">
+  <link rel="canonical" href="https://xba-ai.github.io/redact-pdf/">
+  <meta property="og:title" content="طمس البيانات في ملفات PDF | أدوات XBA">
+  <meta property="og:image" content="https://xba-ai.github.io/assets/og/redact-pdf.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/guides/assets/xba-logo.png">
+  <link rel="stylesheet" href="/guides/assets/guide.css">
+  <link rel="stylesheet" href="/redact-image/redact.css">
+  <link rel="stylesheet" href="/redact-pdf/pdf.css">
+<link rel="stylesheet" href="/assets/theme.css">
+  <script src="/redact-pdf/vendor/pdflib/pdf-lib.min.js" defer></script>
+  <script src="/redact-pdf/pdf.mjs" type="module"></script>
+
+<meta property="og:description" content="غطِّ الأسماء والأرقام في صفحات PDF ونزّل نسخة جديدة من صور الصفحات. الأداة تعالج الملف داخل جهازك.">
+<meta property="og:url" content="https://xba-ai.github.io/redact-pdf/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<script type="module" src="/assets/share.mjs"></script>
+</head>
+<body class="guide-rattib">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/guides/redact-pdf/">دليل الاستخدام</a>
+      <button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button><button class="xba-share" type="button" aria-label="شارك الأداة" title="شارك الأداة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg></button><span class="xba-share-note" role="status"></span>
+    </header>
+    <main>
+      <section class="xba-hero" aria-labelledby="title">
+        <h1 class="xba-title" id="title">اطمس <span class="xba-bracket">[</span>ملفك<span class="xba-bracket">]</span> <bdi>PDF</bdi></h1>
+        <p class="xba-lead">غطِّ البيانات الحساسة في أي صفحة، وراجعها قبل تنزيل نسخة جديدة. المعالجة داخل جهازك.</p>
+      </section>
+      <section class="xba-glass xba-card guide-section" aria-labelledby="open-title">
+        <h2 class="xba-card-title" id="open-title">افتح ملف PDF</h2>
+        <div class="rd-actions">
+          <button type="button" class="xba-btn xba-btn--primary" id="pick" disabled>اختر PDF</button>
+          <button type="button" class="xba-btn xba-btn--soft" id="example" disabled>جرّب بمثال</button>
+        </div>
+        <input type="file" id="file" accept=".pdf,application/pdf" hidden>
+        <p>يدعم الملفات حتى 20 ميغابايت و30 صفحة. إذا كان الملف محميًا بكلمة مرور، فافتح نسخة غير محمية منه.</p>
+        <p id="notice" role="status">جارٍ تجهيز قارئ PDF…</p>
+        <p class="rd-error" id="pdf-error" role="alert" hidden></p>
+      </section>
+      <section class="xba-glass xba-card guide-section" id="pdf-editor" aria-labelledby="editor-title" hidden>
+        <h2 class="xba-card-title" id="editor-title">حدّد مناطق الطمس</h2>
+        <p id="pdf-help">اسحب فوق التفاصيل التي تريد تغطيتها بالأسود. تنقّل بين الصفحات لمراجعتها كلها.</p>
+        <div class="pdf-nav" aria-label="التنقّل بين الصفحات">
+          <button type="button" class="xba-btn xba-btn--soft" id="prev">السابقة</button>
+          <p id="page-number" aria-live="polite"></p>
+          <button type="button" class="xba-btn xba-btn--soft" id="next">التالية</button>
+        </div>
+        <div class="rd-preview">
+          <canvas id="pdf-preview" role="img" aria-label="معاينة صفحة PDF" aria-describedby="pdf-help">استخدم تحديد المنطقة بالأرقام لتعديل الصفحة.</canvas>
+          <div class="rd-selection" id="pdf-selection" aria-hidden="true" hidden></div>
+        </div>
+        <details class="rd-numbers">
+          <summary>حدّد المنطقة بالأرقام</summary>
+          <p id="coordinates-help">الإحداثيات بالبكسل من الزاوية العلوية اليسرى للصفحة.</p>
+          <form id="coordinates" aria-describedby="coordinates-help">
+            <div class="rd-coordinates">
+              <label>من اليسار<input type="number" id="pdf-left" min="0" step="1" value="0" inputmode="numeric" required></label>
+              <label>من الأعلى<input type="number" id="pdf-top" min="0" step="1" value="0" inputmode="numeric" required></label>
+              <label>العرض<input type="number" id="pdf-width" min="1" step="1" inputmode="numeric" required></label>
+              <label>الارتفاع<input type="number" id="pdf-height" min="1" step="1" inputmode="numeric" required></label>
+            </div>
+            <button class="xba-btn xba-btn--soft" id="add" type="submit">اطمس هذه المنطقة</button>
+          </form>
+        </details>
+        <p id="pdf-status" role="status"></p>
+        <div class="rd-actions">
+          <button type="button" class="xba-btn xba-btn--soft" id="pdf-undo">تراجع عن آخر طمس في الصفحة</button>
+          <button type="button" class="xba-btn xba-btn--primary" id="pdf-download">نزّل PDF المطموس</button>
+        </div>
+        <p>تحتوي النسخة الجديدة على صور الصفحات، والطمس جزء من البكسلات. لا ينتقل النص والروابط والنماذج التفاعلية إلى الملف الجديد.</p>
+      </section>
+    </main>
+    <footer class="xba-footer"><p class="xba-slogan">من الفضول إلى الإتقان</p></footer>
+  </div>
+</body>
+</html>

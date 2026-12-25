@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script src="/assets/theme.js"></script>
+  <title>طمس الصور وتغبيش البيانات | أدوات XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="اطمس التفاصيل أو موّهها بدرجة تختارها، وراجع المعاينة ونزّل نسخة PNG أو JPG على جهازك.">
+  <meta name="theme-color" content="#F1F6F9">
+  <link rel="canonical" href="https://xba-ai.github.io/redact-image/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="طمس الصور وتغبيش البيانات | أدوات XBA">
+  <meta property="og:description" content="اطمس التفاصيل أو موّهها بدرجة تختارها، وراجع المعاينة ونزّل نسخة PNG أو JPG على جهازك.">
+  <meta property="og:image" content="https://xba-ai.github.io/assets/og/redact-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/guides/assets/xba-logo.png">
+  <link rel="stylesheet" href="/guides/assets/guide.css">
+  <link rel="stylesheet" href="/redact-image/redact.css">
+<link rel="stylesheet" href="/assets/theme.css">
+  <script src="/offline.js" defer></script>
+  <script src="/redact-image/redact.js" defer></script>
+
+<meta property="og:url" content="https://xba-ai.github.io/redact-image/">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<script type="module" src="/assets/share.mjs"></script>
+</head>
+<body class="guide-rattib">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/guides/redact-image/">دليل الاستخدام</a>
+      <button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button><button class="xba-share" type="button" aria-label="شارك الأداة" title="شارك الأداة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg></button><span class="xba-share-note" role="status"></span>
+    </header>
+    <main>
+      <section class="xba-hero" aria-labelledby="tool-title">
+        <h1 class="xba-title" id="tool-title">اطمس <span class="xba-bracket">[</span>صورتك<span class="xba-bracket">]</span></h1>
+        <p class="xba-lead">غطِّ التفاصيل الحساسة بطمس أسود، أو موّه أجزاء من الصورة بدرجة تناسبك. الصورة تبقى على جهازك.</p>
+      </section>
+
+      <section class="xba-glass xba-card guide-section" aria-labelledby="open-title">
+        <h2 class="xba-card-title" id="open-title">اختر طريقة التعديل وافتح صورة</h2>
+        <fieldset class="rd-mode">
+          <legend>نوع التعديل</legend>
+          <div class="rd-actions">
+            <label><input type="radio" name="effect" value="solid" id="effect-solid" checked><span>طمس أسود ثابت</span></label>
+            <label><input type="radio" name="effect" value="blur" id="effect-blur"><span>تمويه</span></label>
+          </div>
+        </fieldset>
+        <div class="rd-strength" id="strength-panel" hidden>
+          <div class="rd-strength-heading">
+            <label for="strength">قوّة التمويه</label>
+            <output id="strength-value" for="strength">50%</output>
+          </div>
+          <input type="range" id="strength" min="1" max="100" value="50" dir="ltr" aria-describedby="strength-tip">
+          <div class="rd-strength-labels" dir="ltr" aria-hidden="true"><span>خفيف</span><span>ثقيل</span></div>
+          <p id="strength-tip">تضبط الدرجة للمنطقة التالية. إذا كان آخر تعديل تمويهًا، تتغيّر درجته مباشرة. للبيانات الحساسة استخدم الطمس الأسود.</p>
+        </div>
+        <div class="rd-drop" id="drop">
+          <div class="rd-actions">
+            <button type="button" class="xba-btn xba-btn--primary" id="pick">اختر صورة</button>
+            <button type="button" class="xba-btn xba-btn--soft" id="example">جرّب بمثال</button>
+          </div>
+          <p>أو اسحب الصورة هنا. الصيغ <bdi>PNG، JPEG، WebP</bdi> الثابتة حتى 16 ميغابايت و12 مليون بكسل.</p>
+          <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+        </div>
+        <p>لديك ملف آخر؟ <a href="/redact-pdf/">اطمس PDF</a> أو <a href="/redact-video/">اطمس فيديوك</a>.</p>
+        <p class="rd-error" id="error" role="alert" hidden></p>
+        <p id="image-status" role="status" hidden></p>
+      </section>
+
+      <section class="xba-glass xba-card guide-section" id="editor" aria-labelledby="editor-title" hidden>
+        <div>
+          <h2 class="xba-card-title" id="editor-title">عدّل المناطق التي تختارها</h2>
+          <p id="canvas-hint">اسحب من زاوية المنطقة إلى الزاوية المقابلة. يمكنك تغيير نوع التعديل من الخيارات أعلاه.</p>
+        </div>
+        <div class="rd-preview">
+          <canvas id="preview" role="img" aria-label="معاينة الصورة والمناطق المعدّلة" aria-describedby="canvas-hint">استعمل خيار تحديد المنطقة بالأرقام لإضافة تعديل.</canvas>
+          <div class="rd-selection" id="selection" aria-hidden="true" hidden></div>
+        </div>
+        <details class="rd-numbers">
+          <summary>حدّد المنطقة بالأرقام</summary>
+          <p id="coordinate-help">الإحداثيات بالبكسل من الزاوية العلوية اليسرى للصورة الأصلية.</p>
+          <form id="box-form" aria-describedby="coordinate-help">
+            <div class="rd-coordinates">
+              <label>من اليسار<input type="number" id="left" min="0" step="1" value="0" inputmode="numeric" required></label>
+              <label>من الأعلى<input type="number" id="top" min="0" step="1" value="0" inputmode="numeric" required></label>
+              <label>العرض<input type="number" id="width" min="1" step="1" inputmode="numeric" required></label>
+              <label>الارتفاع<input type="number" id="height" min="1" step="1" inputmode="numeric" required></label>
+            </div>
+            <button type="submit" class="xba-btn xba-btn--soft" id="add-box">طبّق على المنطقة</button>
+          </form>
+        </details>
+        <p role="status" id="mask-status"></p>
+        <label class="rd-format">صيغة التنزيل
+          <select id="output-format">
+            <option value="png">PNG · يحافظ على الشفافية</option>
+            <option value="jpg">JPG · بخلفية بيضاء إذا كانت الصورة شفافة</option>
+          </select>
+        </label>
+        <div class="rd-actions">
+          <button type="button" class="xba-btn xba-btn--soft" id="undo" disabled>تراجع عن آخر تعديل</button>
+          <button type="button" class="xba-btn xba-btn--primary" id="download" disabled>نزّل الصورة المعدّلة</button>
+        </div>
+        <p>راجع كل الجهات قبل المشاركة. التنزيل يحفظ نسخة جديدة بالأبعاد الأصلية، وتصبح التعديلات جزءًا من الصورة.</p>
+      </section>
+    </main>
+    <footer class="xba-footer"><p class="xba-slogan">من الفضول إلى الإتقان</p></footer>
+  </div>
+</body>
+</html>

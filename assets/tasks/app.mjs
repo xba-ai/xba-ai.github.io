@@ -1,0 +1,247 @@
+import { loadScript } from '../load-script.mjs';
+import { firstVisibleIndex, visibleRows, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
+import { cleanDocument, visibleWordText, redactText } from './word.mjs';
+import { mergeTables, listCounts, emailList, textStats, numberStyle, digits, check, splitName, parseTable, compare, convertDate, invoice } from './logic.mjs';
+import { makeZip } from '/screen-guide/zip.mjs';
+
+const get = id => document.getElementById(id);
+const tool = document.body.dataset.tool;
+const inputs = [...document.querySelectorAll('textarea')];
+const form = get('workspace');
+let output;
+let download;
+let revision = 0;
+function reset() {
+  revision++;
+  output = download = null;
+  get('result').hidden = true;
+  get('error').textContent = '';
+  get('table').replaceChildren();
+}
+form.addEventListener('input', event => {
+  event.target.pending = null;
+  reset();
+});
+form.addEventListener('reset', () => inputs.forEach(input => { input.pending = null; }));
+function show(rows) {
+  output = rows;
+  const table = get('table');
+  table.replaceChildren();
+  for (const [index, row] of rows.slice(0, 101).entries()) {
+    const tr = table.insertRow();
+    for (const cell of row.slice(0,30)) {
+      const item = document.createElement(index ? 'td' : 'th');
+      item.textContent = cell;
+      tr.append(item);
+    }
+  }
+  get('summary').textContent = rows.length === 1 ? 'الجدولان متطابقان' :
+    'عدد النتائج ' + (rows.length - 1) + (rows.length > 101 ? ' · المعاينة لأول 100 نتيجة' : '');
+  if(rows[0]?.length>30)get('summary').textContent+=' · المعاينة لأول 30 عمودًا، والتنزيل يشمل كل الأعمدة.';
+  get('result').hidden = false;
+  get('result').scrollIntoView({ block: 'nearest' });
+}
+function errorMessage(error) {
+  get('error').textContent = /[\u0600-\u06FF]/.test(error.message) ? error.message : 'تعذّرت قراءة المدخلات. تأكد من الصيغة وجرب مرة ثانية.';
+}
+function workbookRows(file, bytes) {
+  const csv = /\.csv$/i.test(file.name);
+  const book = csv ? XLSX.read(new TextDecoder('utf-8',{fatal:true}).decode(bytes),
+    {type:'string',raw:true,cellFormula:false}) : readExcel(XLSX,bytes,/\.xls$/i.test(file.name));
+  const sheet = book.Sheets[book.SheetNames[firstVisibleIndex(book)]];
+  const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1');
+  if (cellCount(range) > 200000) throw Error('اختر ورقة لا تتجاوز 200 ألف خلية.');
+  const values=csv?XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '', blankrows: false }):visibleRows(XLSX,sheet,range,true);
+  if(!values.length)throw Error('لا توجد بيانات ظاهرة في الورقة الأولى المتاحة.');
+  return values
+    .map(row => row.map(cell => String(cell).replace(/[\r\n\t]/g, ' ')).join('\t')).join('\n');
+}
+function wordText(bytes) {
+  const archive = XLSX.CFB.read(new Uint8Array(bytes), { type: 'array' });
+  const entry = archive.FileIndex[archive.FullPaths.findIndex(path => path.endsWith('/word/document.xml'))];
+  if (!entry) throw Error('اختر مستند Word بصيغة DOCX.');
+  const xml = new DOMParser().parseFromString(new TextDecoder().decode(entry.content), 'application/xml');
+  const styles=archive.FileIndex[archive.FullPaths.findIndex(path=>path.endsWith('/word/styles.xml'))];
+  const styleDoc=styles?new DOMParser().parseFromString(new TextDecoder().decode(styles.content),'application/xml'):null;
+  return visibleWordText(xml,styleDoc);
+}
+async function imageFrom(file) {
+  const image = await createImageBitmap(file);
+  if (image.width * image.height > 32000000) {
+    image.close();
+    throw Error('اختر صورة أصغر من 32 ميغابكسل.');
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas.getContext('2d').drawImage(image, 0, 0);
+  image.close();
+  return canvas;
+}
+for (const fileInput of form.querySelectorAll('input[type=file]:not([data-binary])')) {
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    reset();
+    const target = get(fileInput.dataset.target);
+    target.value = '';
+    const token = Symbol();
+    target.pending = token;
+    try {
+      if (file.size > 20 * 1024 ** 2) throw Error('اختر ملفًا أصغر من 20 ميغابايت.');
+      let value;
+      if (tool === 'invoice') {
+        const canvas = await imageFrom(file);
+        const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        value = jsQR(pixels.data, pixels.width, pixels.height)?.data;
+        if (!value) throw Error('تعذّرت قراءة الرمز. قصّ الصورة حوله أو الصق محتواه.');
+      } else {
+        const bytes = await file.arrayBuffer();
+        value = tool === 'document' ? wordText(bytes) : workbookRows(file, bytes);
+      }
+      if (target.pending === token) {
+        reset();
+        target.value = value;
+      }
+    } catch (error) {
+      if (target.pending === token) errorMessage(error);
+    } finally {
+      fileInput.value = '';
+    }
+  });
+}
+async function rowsFor(text, version) {
+  const lines = text.split(/\r?\n/).filter(s => s.trim());
+  if (tool === 'merge') return mergeTables(parseTable(text), parseTable(get('other').value));
+  if (tool === 'lists') return listCounts(text, get('other').value);
+  if (tool === 'emails') return emailList(text);
+  if (tool === 'count') return textStats(text);
+  if (tool === 'digits') {
+    const result = numberStyle(text, get('kind').value);
+    download = { name: 'numbers.txt', blob: new Blob([result], { type: 'text/plain;charset=utf-8' }) };
+    return [['النص بعد التحويل'], [result]];
+  }
+  if (tool === 'check') {
+    const rows = lines.map(line => line.split('\t'));
+    const column = Number(get('column').value) - 1;
+    if (!rows.some(row => row[column] !== undefined)) throw Error('اختر رقم عمود موجود في الجدول.');
+    return [['الصف', 'القيمة', 'نتيجة الفحص'], ...rows.map((row, i) =>
+      [i + 1, row[column] || '', check(row[column] || '', get('kind').value)])];
+  }
+  if (tool === 'restore') {
+    const rows = parseTable(text);
+    if (rows.length < 2 || rows[0].length < 2) throw Error('الصق جدولًا فيه عناوين وصف بيانات وعمودان على الأقل.');
+    return rows.map((row, i) => row.map(cell => {
+      const n = digits(cell);
+      return i && /^-?(0|[1-9]\d*)(\.\d+)?$/.test(n) && n.length < 15 ? Number(n) : cell;
+    }));
+  }
+  if (tool === 'names') return [['الأصل', 'الاسم', 'الأسماء الوسطى', 'العائلة'], ...lines.map(splitName)];
+  if (tool === 'compare') return compare(parseTable(text), parseTable(get('other').value));
+  if (tool === 'dates') return [['الأصل', 'التاريخ المحوّل'], ...lines.map(line => [line, convertDate(line, get('kind').value === 'h')])];
+  if (tool === 'invoice') return invoice(text);
+  if (tool === 'document') {
+    const clean=redactText(text,get('terms').value);
+    const blob = await cleanDocument(clean);
+    if (version === revision) download = { name: 'clean.docx', blob };
+    return [['النص المنقّح'], [clean]];
+  }
+  const task = get('kind').value;
+  const prompt = [task, 'المطلوب', text, 'طريقة تقديم النتيجة', get('format').value,
+    'استخدم المعلومات المرفقة فقط. وضّح أي معلومة ناقصة واسأل عنها قبل الافتراض.'].join('\n');
+  download = { name: 'prompt.txt', blob: new Blob([prompt], { type: 'text/plain;charset=utf-8' }) };
+  return [['الأمر الجاهز للنسخ'], [prompt]];
+}
+async function binaryResult() {
+  const files = Array.from(get('files').files);
+  if (!files.length) throw Error('اختر ملفًا أولًا.');
+  if (files.reduce((sum, f) => sum + f.size, 0) > 150 * 1024 ** 2) throw Error('حد الملفات 150 ميغابايت.');
+  if (tool === 'metadata') {
+    const canvas = await imageFrom(files[0]);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw Error('تعذّر إنشاء الصورة.');
+    return { name: 'clean.png', blob, rows: [['الصيغة', 'العرض', 'الارتفاع'], ['PNG', canvas.width, canvas.height]] };
+  }
+  const prefix = get('prefix').value.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
+  if (!prefix) throw Error('اكتب بداية الاسم.');
+  const entries = files.map((blob, i) => ({
+    name: prefix + '-' + String(i + 1).padStart(3, '0') + (blob.name.match(/\.[^./\\]+$/)?.[0] || ''), blob
+  }));
+  return { name: 'files.zip', blob: await makeZip(entries),
+    rows: [['الاسم الحالي', 'الاسم الجديد'], ...entries.map(e => [e.blob.name, e.name])] };
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  reset();
+  const version = revision;
+  try {
+    if (get('files')) {
+      const result = await binaryResult();
+      if (version !== revision) return;
+      download = result;
+      show(result.rows);
+    } else {
+      if (!inputs[0].value.trim()) throw Error('أدخل البيانات أولًا.');
+      const rows = await rowsFor(inputs[0].value, version);
+      if (version === revision) show(rows);
+    }
+  } catch (error) {
+    if (version === revision) errorMessage(error);
+  }
+});
+get('example').onclick = async () => {
+  reset();
+  form.reset();
+  inputs.forEach(input => { input.value = input.dataset.example || ''; });
+  if (get('files')) {
+    const transfer = new DataTransfer();
+    if (tool === 'metadata') {
+      const canvas = document.createElement('canvas');
+      const logo = document.querySelector('.xba-logo img');
+      canvas.width = canvas.height = 128;
+      canvas.getContext('2d').drawImage(logo, 0, 0, 128, 128);
+      transfer.items.add(new File([await new Promise(done => canvas.toBlob(done))], 'logo.png', {type:'image/png'}));
+    } else {
+      for (const name of ['أحمد','سارة']) transfer.items.add(new File([name], name + '.txt'));
+    }
+    get('files').files = transfer.files;
+  }
+  form.requestSubmit();
+};
+get('clear').onclick = () => { form.reset(); reset(); };
+get('save').onclick = async () => {
+  if (download) {
+    const link = document.createElement('a');
+    link.download = download.name;
+    link.href = URL.createObjectURL(download.blob);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 15000);
+  } else {
+    const version = revision;
+    const save = get('save');
+    save.disabled = true;
+    const label = save.textContent;
+    try {
+      checkExcelOutput(output);
+      if (!window.XLSX) {
+        save.textContent = 'جارٍ تجهيز Excel…';
+        await loadScript('/rattib/xlsx.full.min.js');
+        if (version !== revision) return;
+      }
+      const book = XLSX.utils.book_new();
+      book.Workbook = { Views: [{ RTL: true }] };
+      const sheet = XLSX.utils.aoa_to_sheet(output);
+      sheet['!cols'] = output[0].map(() => ({ wch: 26 }));
+      XLSX.utils.book_append_sheet(book, sheet, 'النتيجة');
+      XLSX.writeFile(book, tool + '.xlsx');
+    } catch(error) {
+      if (version === revision) {
+        errorMessage(error);
+        get('error').scrollIntoView({block:'nearest'});
+      }
+    } finally {
+      save.disabled = false;
+      save.textContent = label;
+    }
+  }
+};

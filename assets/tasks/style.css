@@ -1,0 +1,17 @@
+[hidden], #error:empty { display:none!important }
+#workspace, #result, label { display:grid; gap:14px; min-width:0 }
+label { font-weight:700; gap:6px }
+input, textarea, select { box-sizing:border-box; width:100%; min-width:0; font:inherit; font-weight:400; padding:12px; color:inherit; background:rgba(var(--xba-surface-rgb), .678); border:1px solid #25435355; border-radius:14px }
+textarea { resize:vertical; line-height:1.7 }
+input::file-selector-button { font:inherit; border:none; padding:8px; border-radius:9px; background:#dbebea; color:#183b42 }
+.pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px }
+.clear { background:none; border:0; color:inherit; font:inherit; cursor:pointer; text-decoration:underline }
+#error { color:#942525; font-weight:700 }
+.scroll { overflow:auto; max-height:55vh }
+table { border-collapse:collapse; width:100% }
+th,td { padding:10px; border-bottom:1px solid #183b4226; text-align:start; white-space:pre-wrap; overflow-wrap:anywhere; min-width:6em }
+th { background:#e6f3f2; position:sticky; top:0 }
+footer { text-align:center; padding:20px 0 }
+footer a { color:inherit }
+main,form,section { min-width:0 }
+select{-webkit-appearance:none;appearance:none;background-image:url(/assets/tasks/chevron.svg);background-repeat:no-repeat;background-position:left 14px center;background-size:12px 8px;padding-inline-end:38px}

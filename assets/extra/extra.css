@@ -1,0 +1,43 @@
+.extra{box-sizing:border-box;width:100%;max-width:820px;margin:20px auto;line-height:1.8;overflow-wrap:anywhere}
+.extra fieldset{border:0;padding:0;margin:0;min-width:0}
+.extra label,.extra textarea,.extra input:not([type=checkbox]),.extra select{display:block;width:100%;margin:8px 0 16px;font:inherit;color:inherit}
+.extra textarea,.extra input:not([type=checkbox]),.extra select,.extra article button{border:1px solid #b9c6d7;border-radius:14px;background:rgba(var(--xba-surface-rgb), .788);padding:10px;box-sizing:border-box;min-height:46px}
+.extra input[type=color]{height:70px}
+.extra .xba-btn{margin:5px 0;width:100%;cursor:pointer}
+.extra button:disabled{opacity:.5;cursor:default}
+.extra #error{color:#912736}
+.extra .scroll{overflow:auto;max-height:360px}
+.extra td{padding:6px 12px;border-bottom:1px solid #cad5df;white-space:pre}
+.extra tr:first-child{font-weight:bold;background:#e6e5f6}
+.extra #pages{display:grid;gap:12px;margin:14px 0}
+.extra article{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;background:rgba(var(--xba-surface-rgb), .651);border-radius:18px;align-items:center;min-width:0}
+.extra article button{font:inherit;color:inherit;cursor:pointer}
+.extra canvas{width:100%;min-width:0}
+[data-tool=organize-pdf] #pages{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}
+[data-tool=organize-pdf] canvas{aspect-ratio:1;object-fit:contain;grid-column:1/-1}
+.extra article span{grid-column:1/-1}
+@media(max-width:580px){[data-tool=ocr-pdf] article{grid-template-columns:1fr}}
+
+.extra input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:middle;margin:0 0 0 6px}
+.extra label:has(input[type=checkbox]){display:flex;align-items:center;gap:6px}
+.extra select{-webkit-appearance:none;appearance:none;background-image:url(/assets/tasks/chevron.svg);background-repeat:no-repeat;background-position:left 14px center;background-size:12px 8px;padding-inline-end:38px}
+/* «جرّب» و«مسح» في صف واحد حتى يبقى الزر الأساسي أوضح */
+.extra :is(form,fieldset):has(>#example.xba-btn--soft+#clear.xba-btn--soft){display:flex;flex-wrap:wrap;column-gap:10px}
+.extra :is(form,fieldset):has(>#example.xba-btn--soft+#clear.xba-btn--soft)>*{flex:1 1 100%;min-width:0}
+.extra :is(form,fieldset)>#example.xba-btn--soft:has(+#clear.xba-btn--soft),.extra :is(form,fieldset)>#example.xba-btn--soft+#clear.xba-btn--soft{flex:1 1 40%;width:auto}
+.extra :is(form,fieldset)>#example.xba-btn--soft+#clear.xba-btn--soft{background:transparent;box-shadow:none;border-color:rgba(var(--tool-deep-rgb),.28)}
+
+/* بطاقة النتيجة: الرقم الأهم كبير والتفاصيل تحته */
+.result-card{margin:2px 0 12px}
+.result-card[hidden],#visual:empty{display:none}
+.result-card dl{margin:0}
+.result-card dl>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;padding:11px 6px;border-bottom:1px solid rgba(var(--xba-navy-rgb),.13)}
+.result-card dl>div:last-child{border-bottom:0}
+.result-card dt{min-width:0;color:var(--xba-text-soft)}
+.result-card dd{min-width:0;margin:0;font-weight:var(--xba-fw-bold);font-variant-numeric:tabular-nums}
+.result-card p{margin:0;padding:11px 6px}
+.result-card .card-main{display:block;margin-bottom:6px;padding:16px 14px 18px;border:0;border-radius:var(--xba-radius-field);background:rgba(var(--tool-rgb),.34);text-align:center}
+.card-main strong{color:var(--tool-deep);font-size:clamp(2.25rem,10vw,3rem);line-height:1.3}
+.card-main strong.long{font-size:clamp(1.4rem,6.4vw,1.9rem);line-height:1.5}
+.card-main span{color:var(--tool-deep);font-size:1.125rem}
+.card-main .card-note{color:var(--xba-text-soft);font-weight:var(--xba-fw-regular)}

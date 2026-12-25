@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<script src="/assets/theme.js"></script>
+  <title>تحويل تسجيل الشاشة إلى شرح مصوّر | أدوات XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="description" content="حوّل تسجيل الشاشة إلى شرح مصوّر، وعدّل الخطوات واطمس التفاصيل قبل التنزيل.">
+  <meta name="theme-color" content="#F1F6F9">
+  <link rel="canonical" href="https://xba-ai.github.io/screen-guide/">
+  <link rel="icon" href="/guides/assets/xba-logo.png">
+  <link rel="stylesheet" href="/guides/assets/guide.css">
+  <link rel="stylesheet" href="/screen-guide/guide.css">
+  <link rel="stylesheet" href="/screen-guide/editor.css">
+<link rel="stylesheet" href="/assets/theme.css">
+  <script defer src="/redact-pdf/vendor/pdflib/pdf-lib.min.js"></script>
+  <script type="module" src="/screen-guide/app.mjs"></script>
+
+<meta property="og:title" content="تحويل تسجيل الشاشة إلى شرح مصوّر | أدوات XBA">
+<meta property="og:description" content="حوّل تسجيل الشاشة إلى شرح مصوّر، وعدّل الخطوات واطمس التفاصيل قبل التنزيل.">
+<meta property="og:url" content="https://xba-ai.github.io/screen-guide/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://xba-ai.github.io/assets/og/home.png">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="module" src="/assets/share.mjs"></script>
+</head>
+<body class="guide-rattib sg">
+  <div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell sg-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/guides/screen-guide/">دليل الاستخدام</a>
+      <button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button><button class="xba-share" type="button" aria-label="شارك الأداة" title="شارك الأداة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg></button><span class="xba-share-note" role="status"></span>
+    </header>
+    <main>
+      <section class="xba-hero" aria-labelledby="tool-title">
+        <h1 class="xba-title" id="tool-title">حوّل <span class="xba-bracket">[</span>شرحك<span class="xba-bracket">]</span></h1>
+        <p class="xba-lead">استخرج لقطات من تسجيل الشاشة، ورتّبها في شرح مصوّر قابل للمشاركة.</p>
+      </section>
+      <section class="xba-glass xba-card guide-section sg-panel" aria-labelledby="sg-open-title">
+        <h2 class="xba-card-title" id="sg-open-title">افتح تسجيل الشاشة</h2>
+        <div class="sg-drop" id="sg-drop">
+          <button type="button" class="xba-btn xba-btn--primary" id="sg-pick">اختر فيديو</button>
+          <span class="sg-drop-hint">أو اسحب تسجيلك هنا</span>
+          <small><bdi>MP4، MOV، WebM</bdi> حسب دعم متصفحك. حتى 10 دقائق و150 ميغابايت.</small>
+          <input id="sg-file" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" hidden>
+        </div>
+        <p class="sg-note">تسجيلك يبقى على جهازك. تبقى المسودة في هذه الصفحة إلى أن تغلقها أو تمسح الجلسة.</p>
+        <p class="sg-error" id="sg-error" role="alert" hidden></p>
+        <p id="sg-open-status" role="status" hidden></p>
+        <div id="sg-recording" hidden>
+          <div class="sg-heading sg-file-heading">
+            <p id="sg-file-info"></p>
+            <button type="button" class="xba-btn xba-btn--soft" id="sg-clear">امسح الجلسة</button>
+          </div>
+          <video id="sg-video" controls playsinline preload="metadata" aria-label="معاينة تسجيل الشاشة"></video>
+          <details id="sg-analysis-options">
+            <summary>نطاق التحليل ومستواه</summary>
+            <div class="sg-form-grid">
+              <label>البداية بالثواني<input type="number" id="sg-start" dir="ltr" min="0" value="0" step="any" inputmode="decimal"></label>
+              <label>النهاية بالثواني<input type="number" id="sg-end" dir="ltr" min="0" value="0" step="any" inputmode="decimal"></label>
+              <label>مستوى التحليل<select id="sg-mode"><option value="concise">مختصر</option><option value="balanced" selected>متوازن</option><option value="detailed">تفصيلي</option></select></label>
+            </div>
+          </details>
+          <div class="sg-actions">
+            <button type="button" class="xba-btn xba-btn--primary" id="sg-analyze">اقترح اللقطات</button>
+          </div>
+          <p class="sg-note">الاقتراحات مبنية على تغيّر الشاشة. راجعها وأضف وصف الإجراء بنفسك.</p>
+        </div>
+        <div class="sg-progress" id="sg-progress-block" hidden>
+          <label for="sg-progress" id="sg-progress-caption">تقدّم المعالجة</label>
+          <progress id="sg-progress" max="100" value="0"></progress>
+          <button type="button" class="xba-btn xba-btn--soft" id="sg-cancel">ألغِ العملية</button>
+        </div>
+      </section>
+      <section class="xba-glass xba-card guide-section sg-panel" id="sg-review" aria-labelledby="sg-review-title" hidden>
+        <div class="sg-heading">
+          <h2 class="xba-card-title" id="sg-review-title">راجع الخطوات</h2>
+          <p id="sg-step-count" role="status"></p>
+        </div>
+        <div class="sg-timeline">
+          <label for="sg-timeline">انتقل إلى وقت في التسجيل</label>
+          <input type="range" id="sg-timeline" min="0" max="0" step=".01" value="0" dir="ltr">
+          <div class="sg-actions sg-time">
+            <label>وقت اللقطة بالثواني<input type="number" id="sg-manual-time" min="0" max="0" value="0" step="any" inputmode="decimal" dir="ltr"></label>
+            <button type="button" class="xba-btn xba-btn--soft" id="sg-frame-back" aria-label="ارجع جزءًا من الثانية">− 0.04 ث</button>
+            <button type="button" class="xba-btn xba-btn--soft" id="sg-frame-forward" aria-label="تقدّم جزءًا من الثانية">+ 0.04 ث</button>
+            <button type="button" class="xba-btn xba-btn--soft" id="sg-frame-view">عاين اللقطة</button>
+            <button type="button" class="xba-btn xba-btn--primary" id="sg-manual-add">أضف لقطة</button>
+          </div>
+          <figure id="sg-manual-preview" hidden>
+            <img id="sg-manual-image" alt="معاينة لقطة من التسجيل">
+            <figcaption id="sg-manual-caption"></figcaption>
+          </figure>
+        </div>
+        <p id="sg-review-status" role="status"></p>
+        <ol class="sg-steps" id="sg-step-list"></ol>
+        <details id="sg-excluded" hidden>
+          <summary id="sg-excluded-title">لقطات مستبعدة</summary>
+          <p>عاين أي لقطة مستبعدة واسترجعها إذا كانت تمثّل خطوة في شرحك.</p>
+          <ul class="sg-excluded-list" id="sg-excluded-list"></ul>
+        </details>
+      </section>
+      <section class="xba-glass xba-card guide-section sg-panel" id="sg-editor" aria-label="محرر صورة الخطوة" hidden></section>
+      <section class="xba-glass xba-card guide-section sg-panel" id="sg-output" aria-labelledby="sg-output-title" hidden>
+        <h2 class="xba-card-title" id="sg-output-title">عاين الدليل ونزّله</h2>
+        <div class="sg-form-grid">
+          <label>عنوان الدليل<input type="text" id="sg-title" maxlength="140" dir="auto" placeholder="مثال: كيف تغيّر إعدادات الإشعارات؟"></label>
+          <label>القالب<select id="sg-layout"><option value="vertical">دليل عمودي</option><option value="separate">صفحة لكل خطوة</option><option value="social">منشور عمودي 4:5</option><option value="a4">مستند A4</option></select></label>
+          <label class="sg-span">وصف اختياري<textarea id="sg-description" rows="2" maxlength="440" dir="auto"></textarea></label>
+        </div>
+        <details>
+          <summary>إعدادات الدليل</summary>
+          <div class="sg-form-grid">
+            <label>موضع النص<select id="sg-text-position"><option value="below">تحت الصور</option><option value="above">فوق الصور</option></select></label>
+            <label>حجم الصور<select id="sg-image-size"><option value="fit">متوسط</option><option value="large">كبير</option></select></label>
+            <label class="sg-checkbox"><input type="checkbox" id="sg-brand">أضف اسم XBA للدليل</label>
+          </div>
+        </details>
+        <div class="sg-actions">
+          <button type="button" class="xba-btn xba-btn--soft" id="sg-preview">عاين الدليل</button>
+          <label>صيغة التنزيل<select id="sg-format"><option value="pdf">PDF متعدد الصفحات</option><option value="long">صورة PNG طويلة</option><option value="png">صور PNG مستقلة</option><option value="zip">ملف ZIP للصور</option></select></label>
+          <button type="button" class="xba-btn xba-btn--primary" id="sg-export">جهّز التنزيل</button>
+        </div>
+        <p class="sg-error" id="sg-output-error" role="alert" hidden></p>
+        <p id="sg-output-status" role="status"></p>
+        <button type="button" class="xba-btn xba-btn--soft" id="sg-cancel-output" hidden>ألغِ تجهيز الدليل</button>
+        <div class="sg-downloads" id="sg-downloads"></div>
+        <div class="sg-pages" id="sg-page-preview" aria-label="صفحات الدليل"></div>
+      </section>
+    </main>
+    <footer class="xba-footer">
+      <p class="xba-slogan">هل أفادتك الأداة؟ جرّب غيرها</p>
+      <p class="xba-footer-meta"><a href="/redact-image/">اطمس صورتك</a> · <a href="/redact-video/">اطمس فيديوك</a> · <a href="/redact-pdf/">اطمس ملفك</a> · <a href="/">كل الأدوات</a> · <a href="https://x.com/_xbaai">تابع XBA على X</a></p>
+    </footer>
+  </div>
+  <template id="sg-step-template">
+    <li class="sg-step">
+      <div class="sg-step-image"><img alt=""></div>
+      <div class="sg-step-edit">
+        <div class="sg-heading"><strong data-field="number"></strong><time data-field="time" dir="ltr"></time></div>
+        <label>العنوان<input type="text" data-field="title" maxlength="130" dir="auto"></label>
+        <label>التعليمات<textarea data-field="instructions" rows="2" maxlength="500" dir="auto"></textarea></label>
+        <div class="sg-actions sg-step-actions">
+          <button type="button" class="xba-btn xba-btn--soft" data-action="edit">حرّر الصورة</button>
+          <button type="button" class="xba-btn xba-btn--soft" data-action="replace">استبدل بالوقت المحدد</button>
+          <button type="button" class="xba-btn xba-btn--soft" data-action="up">قدّم</button>
+          <button type="button" class="xba-btn xba-btn--soft" data-action="down">أخّر</button>
+          <button type="button" class="xba-btn xba-btn--soft" data-action="duplicate">كرّر</button>
+          <button type="button" class="xba-btn xba-btn--soft" data-action="delete">احذف</button>
+        </div>
+      </div>
+    </li>
+  </template>
+  <script src="/offline.js" defer></script>
+</body>
+</html>

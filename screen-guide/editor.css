@@ -1,0 +1,165 @@
+.sg-editor {
+  scroll-margin-block-start: 1rem;
+  color: var(--xba-text, #142c45);
+}
+
+.sg-editor__heading,
+.sg-editor__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.sg-editor__heading {
+  justify-content: space-between;
+}
+
+.sg-editor__toolbar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .375rem;
+}
+
+.sg-editor__toolbar .xba-btn,
+.sg-editor__actions .xba-btn,
+.sg-editor__heading .xba-btn {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: .38rem .58rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.sg-editor__toolbar .xba-btn[aria-pressed="true"] {
+  background: var(--tool-fill, var(--tool-deep));
+  color: #fff;
+  border-color: var(--tool-deep, #1f5866);
+}
+
+.sg-editor .xba-btn:disabled {
+  cursor: default;
+  opacity: .52;
+}
+
+.sg-editor__hint,
+.sg-editor__privacy,
+.sg-editor__status,
+.sg-editor__error,
+.sg-editor__controls p {
+  margin: 0;
+  color: var(--xba-text-soft, #263e57);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.sg-editor__privacy,
+.sg-editor__error {
+  border-radius: 10px;
+  padding: .56rem .75rem;
+  color: #523421;
+  background: #fff2df;
+}
+
+.sg-editor__error {
+  color: #6a2324;
+  background: #fce9e8;
+}
+
+.sg-editor__status:empty {
+  display: none;
+}
+
+.sg-editor__board {
+  min-width: 0;
+  padding: .7rem;
+  display: grid;
+  place-items: center;
+  background: #e8eef4;
+  border: 1px solid #c2cedd;
+  border-radius: 14px;
+  direction: ltr;
+}
+
+.sg-editor__board canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(60vh, 34rem);
+  max-height: min(60svh, 34rem);
+  min-width: 1px;
+  min-height: 1px;
+  width: auto;
+  height: auto;
+  background: #fff;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sg-editor__board canvas:active {
+  cursor: grabbing;
+}
+
+.sg-editor__board .sg-editor__canvas--draw {
+  cursor: crosshair;
+}
+
+.sg-editor__board canvas:focus-visible,
+.sg-editor__controls :is(input, select, textarea):focus-visible {
+  outline: 3px solid var(--tool-deep, #1f5866);
+  outline-offset: 2px;
+}
+
+.sg-editor__controls,
+.sg-editor__controls label {
+  display: grid;
+  min-width: 0;
+  gap: .375rem;
+}
+
+.sg-editor__style,
+.sg-editor__coordinates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+}
+
+.sg-editor__style label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.sg-editor__controls :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #a8b8ca;
+  border-radius: 9px;
+  color: var(--xba-text, #142c45);
+  background: rgb(var(--xba-surface-rgb));
+  font: inherit;
+  padding: .35rem .52rem;
+}
+
+.sg-editor__controls input[type="range"] {
+  accent-color: var(--tool-deep, #1f5866);
+}
+
+.sg-editor__controls textarea {
+  resize: vertical;
+}
+
+.sg-editor__controls details > p {
+  margin-block: .45rem;
+}
+
+.sg-editor__controls summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+@media (max-width: 34rem) {
+  .sg-editor__toolbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sg-editor__board { padding: .48rem; }
+}

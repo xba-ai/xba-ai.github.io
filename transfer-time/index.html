@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script src="/assets/theme.js"></script>
+  <title>قدّر وقت التحميل | أدوات XBA</title>
+<link rel="preload" href="/guides/assets/plex-42848.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="تقدير نظري بسرعة ثابتة. الوحدات عشرية، وكل بايت يساوي 8 بت.">
+<link rel="canonical" href="https://xba-ai.github.io/transfer-time/">
+<link rel="stylesheet" href="/guides/assets/guide.css">
+<link rel="stylesheet" href="/assets/tasks/style.css">
+<link rel="stylesheet" href="/assets/extra/extra.css">
+<script defer src="/offline.js"></script><script type="module" src="/assets/life/app.mjs"></script>
+<link rel="stylesheet" href="/assets/life/life.css">
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="icon" href="/guides/assets/xba-logo.png">
+<meta property="og:title" content="قدّر وقت التحميل | أدوات XBA">
+<meta property="og:description" content="تقدير نظري بسرعة ثابتة. الوحدات عشرية، وكل بايت يساوي 8 بت.">
+<meta property="og:url" content="https://xba-ai.github.io/transfer-time/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://xba-ai.github.io/assets/og/home.png">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أدوات XBA">
+<meta name="twitter:card" content="summary_large_image">
+<script type="module" src="/assets/share.mjs"></script>
+</head><body class="guide-rattib" data-tool="transfer-time">
+<div class="xba-bg" aria-hidden="true"></div>
+  <div class="xba-shell guide-shell">
+    <header class="xba-header xba-glass">
+      <a class="xba-logo" href="/" aria-label="أدوات XBA"><img src="/guides/assets/xba-logo.png" width="34" height="34" alt=""></a>
+      <div class="xba-brand"><span class="xba-brand-name" dir="ltr">XBA AI</span></div>
+      <a class="guide-home" href="/guides/transfer-time/">دليل الاستخدام</a>
+      <button class="xba-theme" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button><button class="xba-share" type="button" aria-label="شارك الأداة" title="شارك الأداة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg></button><span class="xba-share-note" role="status"></span>
+    </header>
+<main><section class="xba-hero"><h1 class="xba-title">قدّر وقت التحميل</h1><p class="xba-lead">تقدير نظري بسرعة ثابتة. الوحدات عشرية، وكل بايت يساوي 8 بت.</p><p class="xba-offline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path></svg><span>بياناتك لا تغادر جهازك</span></p></section>
+<section class="xba-glass xba-card extra"><form id="task" autocomplete="off"><div id="fields"></div>
+<button id="run" class="xba-btn xba-btn--primary">اعرض النتيجة</button>
+<button type="button" class="xba-btn xba-btn--soft" id="example">جرّب مثالًا</button>
+<button type="button" class="xba-btn xba-btn--soft" id="clear">مسح</button></form>
+<p id="error" role="alert"></p><div id="output" hidden aria-live="polite"><div id="visual"></div>
+<textarea id="answer" dir="auto" aria-label="النتيجة" readonly></textarea>
+<button id="copy" class="xba-btn xba-btn--soft">انسخ النتيجة</button></div><nav><a href="/?show=productivity">قسم الإنتاجية</a><a href="/units/">حوّل الوحدات</a><a href="/sum-time/">اجمع مددًا متفرقة</a></nav></section></main></div></body></html>
