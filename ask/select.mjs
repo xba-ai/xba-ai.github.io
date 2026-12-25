@@ -1,7 +1,8 @@
 // اختيار الأسماء باللمس: يلمس المستخدم كلمة فتُخفى أينما وردت، وما يكتشفه المحرك اقتراح يراجعه.
 import {detect,tokensIn,keyOf,light,latinDigits,isName,isPlain} from './engine.mjs'
 
-const WORD=/[\p{L}\p{M}\p{N}]+(?:(?<=\p{N})[.,٫٬\/:\-](?=\p{N})[\p{L}\p{M}\p{N}]+)*/gu
+// اسم الحساب كلمة واحدة: «@noura_77»
+const WORD=/(?<![\w.%+\-])@[A-Za-z0-9_](?:[A-Za-z0-9_.]*[A-Za-z0-9_])?|[\p{L}\p{M}\p{N}]+(?:(?<=\p{N})[.,٫٬\/:\-](?=\p{N})[\p{L}\p{M}\p{N}]+)*/gu
 const MARK=/[\u064B-\u065F\u0670\u0640\u200B-\u200F]/
 // «علي» اسم، و«على» حرف جر. أما «هدى» و«هدي» فواحد
 const norm=raw=>{const n=light(latinDigits(raw)).toLowerCase();return n==='على'?n:n.replace(/ى$/,'ي')}
@@ -11,7 +12,7 @@ const JOIN=/^(?:[ \t\u00A0\u200B-\u200F]{1,3}|-|[ \t\u00A0](?:بن|ابن|بنت
 // كلمة كاملة بذاتها: «وليد» و«كمال» لا تبدآن بحرف عطف أو جر
 const whole=n=>isName(n)||isPlain(n)
 
-export function wordsOf(text){return[...text.matchAll(WORD)].map(m=>({s:m.index,e:m.index+m[0].length,raw:m[0],n:norm(m[0]),num:/\p{N}/u.test(m[0])}))}
+export function wordsOf(text){return[...text.matchAll(WORD)].map(m=>({s:m.index,e:m.index+m[0].length,raw:m[0],n:norm(m[0]),num:m[0][0]!=='@'&&/\p{N}/u.test(m[0])}))}
 
 // صور الكلمة: «ومشعل» و«لمشعل» و«للعتيبي» و«محمدًا»، مع عدد الحروف الملتصقة قبلها
 function forms(w){

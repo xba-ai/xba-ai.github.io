@@ -372,17 +372,232 @@ function findNames(text,taken){
 }
 
 /* ---------- الأرقام والبريد (المنطق نفسه في «نظّف نصك») ---------- */
-const SP=' \\t\\u00A0\\u2009\\u202F',DASH='\\-\\u2010-\\u2015\\u2212',SEP='['+SP+DASH+HIDDEN+']',SEPP='['+SP+DASH+HIDDEN+'()]'
-const IBAN_LEN={SA:24,AE:23,EG:29,JO:30,KW:30,QA:29,BH:22,OM:23,LB:28,IQ:23,TN:24,PS:29,LY:25,MR:27,SD:18,DZ:26,MA:28,YE:30,GB:22,DE:22,FR:27,TR:26,PK:24,IT:27,ES:24,NL:18}
-const CARD=new RegExp('(?<!\\d)\\d{4}(?:'+SEP+'{0,3}\\d{4}){3}(?!\\d)','g')
-const PHONES=[
- new RegExp('(?<!\\d)(?:\\(?(?:\\+|00)'+SEPP+'{0,2}966'+SEPP+'{0,3}(?:0'+SEPP+'{0,2})?|966'+SEP+'{0,2}0?|0)5(?:'+SEP+'{0,2}\\d){8}(?!\\d)','g'),
- new RegExp('(?<!\\d)(?:\\+|00)'+SEPP+'{0,2}[1-9](?:'+SEPP+'{0,2}\\d){7,13}(?!\\d)','g'),
- new RegExp('(?<!\\d)(?:(?:01[0125]|07[3-9])(?:'+SEP+'{0,2}\\d){8}|07[789](?:'+SEP+'{0,2}\\d){7})(?!\\d)','g')
-]
-const DATE_LIKE=new RegExp('^05['+DASH+']\\d{1,2}['+DASH+'](?:19|20|14)\\d{2}')
-const IDS=[/(?<!\d)[12]\d{9}(?!\d)/g,new RegExp('(?<!\\d)784(?:'+SEP+'{0,2}\\d){12}(?!\\d)','g'),/(?<!\d)[23]\d{13}(?!\d)/g,/(?<!\d)[123]\d{11}(?!\d)/g]
-const ID_KEY=/(?:(?:رقم\s*)?(?:ال)?هوي(?:ة|ه|تي|ته|تها)|الرقم\s*(?:الوطني|القومي|المدني|الشخصي)|السجل\s*المدني|(?:ال)?بطاقة\s*(?:ال)?(?:شخصية|مدنية|موحدة|وطنية|ذكية|هوية)|[إا]قام(?:ة|ه|تي|ته|تها)|CPR|QID|Civil\s*ID|National\s*ID)[^0-9\n]{0,20}?([A-Za-z]{0,2}\d{6,15})(?!\d)/gi
+/* >>> كاشف الأرقام: نسخة واحدة في «اسأل بأمان» و«نظّف نصك» و«نظّف جدولك».
+   عدّله في qa/hiding/detector.js وحده، ثم شغّل: node qa/hiding/sync.mjs */
+var XBA_NUMBERS = (function () {
+  var SPACE = ' \\t\\u00A0\\u2000-\\u200A\\u202F\\u00AD\\u200B-\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF', DASH = '\\-\\u2010-\\u2015\\u2212', S = '[' + SPACE + ']';
+  // ما يكتبه الناس بين خانات الرقم الواحد. الفاصلة لا تُقبل إلا ملتصقة بالخانتين
+  var ANY = '(?:[' + SPACE + DASH + '._/()\\u066B\\u00B7\\u2022]{1,4}|[,\\u066C])?';
+  // الأضيق، للأرقام التي لا نعرف طولها: النقطة أو الشرطة مع مسافة بعدها تنهي الرقم
+  var NEAR = '(?:' + S + '{1,2}|' + S + '?[' + DASH + ']' + S + '?|[._/,\\u066B\\u066C]|' + S + '{0,2}\\(|\\)' + S + '{0,2})?';
+  var YEAR = '(?:1[34]|19|20)\\d\\d', END = '(?!\\d)';
+  function n(count, gap) { return '(?:' + (gap || ANY) + '\\d){' + count + '}'; }
+  function re(source) { return new RegExp(source, 'gi'); }
+
+  var D = '(' + S + '?[' + DASH + '/.]' + S + '?)';
+  var DATES = [
+    re('\\d{1,2}' + D + '\\d{1,2}\\1' + YEAR + END), re(YEAR + D + '\\d{1,2}\\1\\d{1,2}' + END),
+    re('\\d{1,2}([' + DASH + '/.])\\d{1,2}\\1\\d\\d' + END), re('\\d{1,2}:\\d\\d(?::\\d\\d)?' + END)
+  ];
+  var IBAN_LEN = { SA:24, AE:23, EG:29, JO:30, KW:30, QA:29, BH:22, OM:23, LB:28, IQ:23, TN:24, PS:29, LY:25, MR:27, SD:18, DZ:26, MA:28, YE:30, GB:22, DE:22, FR:27, TR:26, PK:24, IT:27, ES:24, NL:18 };
+  var IBAN = re('[A-Z]{2}\\d\\d'), GAP = new RegExp('[' + SPACE + DASH + '._/]');
+  var CARDS = [re('\\d{4}(?:' + ANY + '\\d{4}){3}' + END), re('3[47]\\d\\d' + ANY + '\\d{6}' + ANY + '\\d{5}' + END)];
+  var SAUDI = re('\\(?(?:(?:\\+|00)' + ANY + '966' + ANY + '(?:0' + ANY + ')?|966' + ANY + '0?|0' + ANY + ')5' + n(8) + END);
+  var WORLD = re('\\(?(?:\\+|00)' + ANY + '[1-9]' + n('7,13') + END);
+  var LOCAL = [
+    re('(?:971' + ANY + '5' + n(8) + '|965' + ANY + '[4-9]' + n(7) + '|97[34]' + ANY + '[3-7]' + n(7) + '|968' + ANY + '[79]' + n(7) + ')' + END),   // الخليج دون علامة +
+    re('\\(?0' + ANY + '1' + ANY + '[0125]' + n(8) + END), re('\\(?0' + ANY + '7' + ANY + '[3-9]' + n(8) + END), re('\\(?0' + ANY + '7' + ANY + '[789]' + n(7) + END),                                             // مصر والعراق والأردن
+    re('\\(?(?:(?:\\+|00)?966' + ANY + ')?0' + ANY + '1' + ANY + '[1-46-7]' + n(7) + END)                                                                              // الهاتف الثابت السعودي
+  ];
+  var IDS = [
+    [re('784' + n(12) + END)], [re('[12]\\d{9}' + END)],
+    [re('[23]' + n(13) + END), egypt], [re('[123]' + n(11) + END), kuwait]
+  ];
+  var ID_WORD = re('(?:(?:رقم\\s*)?(?:ال)?[هبي]وي(?:ة|ه|تي|ته|تك|تها)(?![\\u0621-\\u064A])|الرقم\\s*(?:الوطني|القومي|المدني|الشخصي)|السجل\\s*المدني' +
+    '|(?:ال)?بطاقة\\s*(?:ال)?(?:شخصية|مدنية|موحدة|وطنية|ذكية|هوية)|[إا]قام(?:ة|ه|تي|ته|تها)|جواز(?:ي|ه|ها)?|passport|CPR|QID|Civil\\s*ID|National\\s*ID|\\bID\\s*(?:No\\.?|Number|#))' +
+    '([^0-9\\n]{0,20}?)([A-Z]{0,2}' + S + '?\\d' + n('5,14', NEAR) + ')' + END);
+  var PHONE_WORD = re('(?:جو[\\u0651]?ال|مو?بايل|هاتف|هواتف|تلفون|تليفون|واتس|رقم(?:ي|ه|ها|ك)(?![\\u0621-\\u064A])|تواصل|[إا]?تصل|[إا]تصال|كلمني|\\b(?:mobile|phone|telephone|tel|whats\\s?app|cell|call)\\b)' +
+    '([^0-9+\\n]{0,20}?)(\\(?\\d' + n('7,12', NEAR) + ')' + END);
+  // كلمات بين «جوالي» والرقم تعني أن الرقم لشيء آخر
+  var OTHER = /طلب|فاتور|شحن|تتبع|تاريخ|موعد|ساع[ةه]|مبلغ|سعر|رصيد|قيم[ةه]|حساب|مرجع|تذكر|حجز|عقد|بخصوص|order|invoice|price|date|ref|amount|total/i;
+  var PRICE = /(?:سعر|ثمن|قيم[ةه]|شراء|بيع|تكلف[ةه]|رسوم|مبلغ)\s+(?:رقم\s+)?(?:ال)?$/;
+  var MONEY = new RegExp('^' + S + '{0,2}(?:ريال|ر\\.?' + S + '?س|﷼|درهم|د\\.?إ|دينار|د\\.?ك|جنيه|دولار|يورو|ليرة|مليون|SAR|SR\\b|AED|KWD|BHD|QAR|OMR|EGP|USD|EUR|[$€£%٪])', 'i');
+  var GROUPED = re('\\d(?:[' + SPACE + DASH + '._/]?\\d){8,9}' + END), SHAPES = ' 433 334 343 244 442 55 46 64 37 73 19 1441 ';
+  var NEXT = new RegExp('^' + S + '{0,2}(?:[/،,|\\-]|أو|او|و|or|and)?' + S + '{0,2}(\\d{7,9})' + END, 'i');
+  var CHAIN = re('\\d(?:(?:' + S + '{1,2}|' + S + '?[' + DASH + '/]' + S + '?|[._(),*\\u066B\\u066C]{1,2})?\\d)+');
+  var LINK = re('https?://[^\\s]+'), HANDLE = re('@[A-Z0-9_](?:[A-Z0-9_.]{1,28}[A-Z0-9_])');
+
+  function digits(s) { return s.replace(/\D/g, ''); }
+  function groups(s) { return s.match(/\d+/g) || []; }
+  function luhn(d) {
+    var sum = 0, i, x;
+    for (i = 0; i < d.length; i++) { x = +d.charAt(d.length - 1 - i); if (i % 2) x = x > 4 ? x * 2 - 9 : x * 2; sum += x; }
+    return sum % 10 === 0;
+  }
+  function mod97(v) {
+    var s = v.slice(4) + v.slice(0, 4), r = 0, i, x;
+    for (i = 0; i < s.length; i++) { x = parseInt(s.charAt(i), 36); r = (r * (x > 9 ? 100 : 10) + x) % 97; }
+    return r === 1;
+  }
+  function day(y, m, d) { var t = new Date(Date.UTC(y, m - 1, d)); return m > 0 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d; }
+  function egypt(d) { return day((d.charAt(0) === '2' ? 1900 : 2000) + +d.slice(1, 3), +d.slice(3, 5), +d.slice(5, 7)) && / (?:0[1-4]|1[1-9]|2[1-9]|3[1-5]|88) /.test(' ' + d.slice(7, 9) + ' '); }
+  function kuwait(d) {
+    var w = [2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2], sum = 0, i;
+    for (i = 0; i < 11; i++) sum += w[i] * +d.charAt(i);
+    return 11 - sum % 11 === +d.charAt(11) && day(1700 + +d.charAt(0) * 100 + +d.slice(1, 3), +d.slice(3, 5), +d.slice(5, 7));
+  }
+  // «2021 2022 2023» سنوات، و«01 02 03 04» عدّ متسلسل: ليست رقم أحد
+  function listed(raw) {
+    var g = groups(raw), i, step;
+    if (g.length < 2) return false;
+    for (i = 0; i < g.length && new RegExp('^' + YEAR + '$').test(g[i]); i++);
+    if (i === g.length) return true;
+    step = g[1] - g[0];
+    for (i = 1; i < g.length && g[i].length === g[0].length && g[i] - g[i - 1] === step; i++);
+    return i === g.length && g.length > 3 && step !== 0 && Math.abs(step) <= 100;
+  }
+  function thousands(raw) { return /^\d{1,3}(?:([.,\u066B\u066C])\d{3})(?:\1\d{3})+$/.test(raw); }
+  function dated(raw) {                                          // يوم وشهر معقولان، بأي ترتيب
+    var g = groups(raw).map(Number), a = g[0], b = g[1];
+    if (raw.indexOf(':') > 0) return true;
+    if (a > 1000) return g[1] > 0 && g[1] < 13 && g[2] > 0 && g[2] < 32;
+    return a > 0 && b > 0 && a < 32 && b < 32 && (a < 13 || b < 13);
+  }
+
+  // ينظر إلى النص بعد حجب ما أُخذ منه: الحجب سطر جديد، فلا يمتد رقم عبره
+  function reader(norm, taken) {
+    var self = { text: norm, spans: [] }, holes = [];
+    function flush() {
+      if (!holes.length) return;
+      var out = '', at = 0;
+      holes.sort(function (a, b) { return a[0] - b[0]; });
+      holes.forEach(function (h) { if (h[1] <= at) return; var s = Math.max(at, h[0]); out += self.text.slice(at, s) + '\n'.repeat(h[1] - s); at = h[1]; });
+      self.text = out + self.text.slice(at); holes = [];
+    }
+    self.hole = function (s, e) { holes.push([s, e]); };
+    self.claim = function (s, e, type, suspect) { self.spans.push({ s: s, e: e, type: type, suspect: !!suspect }); holes.push([s, e]); };
+    // يمر على كل تطابق لا يبدأ من وسط رقم. إذا رُفض أكملنا من الحرف التالي
+    self.each = function (pattern, take) {
+      var m, end;
+      flush(); pattern.lastIndex = 0;
+      while ((m = pattern.exec(self.text)) !== null) {
+        end = /\d/.test(m[0].charAt(0)) && /\d/.test(self.text.charAt(m.index - 1)) ? 0 : take(m, self.text);
+        pattern.lastIndex = end ? Math.max(end === true ? 0 : end, m.index + m[0].length) : m.index + 1;
+      }
+      flush();
+    };
+    if (taken) for (var i = 0, s; i < taken.length; i++) if (taken[i]) { s = i; while (taken[i]) i++; holes.push([s, i]); }
+    return self;
+  }
+  function dates(r) {
+    DATES.forEach(function (pattern) {
+      r.each(pattern, function (m, text) {
+        var sep = (m[1] || '').trim(), e = m.index + m[0].length;
+        if (!dated(m[0]) || sep && (text.charAt(e) === sep && /\d/.test(text.charAt(e + 1)) || text.charAt(m.index - 1) === sep && /\d/.test(text.charAt(m.index - 2)))) return false;
+        r.hole(m.index, e); return true;
+      });
+    });
+  }
+
+  function find(norm, taken) {
+    var r = reader(norm, taken);
+    // يأخذ الرقم دون قوس مفتوح لم يُغلق
+    function phone(s, raw, text) {
+      if (raw.charAt(0) === '(' && raw.indexOf(')') < 0) { s++; raw = raw.slice(1); }
+      var e = s + raw.length, tail = groups(raw).pop().length, m;
+      r.claim(s, e, 'phone');
+      while (tail > 6 && tail < 10 && (m = NEXT.exec(text.slice(e, e + 24))) && m[1].length === tail && !MONEY.test(text.slice(e + m[0].length, e + m[0].length + 8))) {
+        r.claim(e + m[0].length - tail, e + m[0].length, 'phone'); e += m[0].length;
+      }
+      return e;
+    }
+    function money(text, e) { return MONEY.test(text.slice(e, e + 10)); }
+
+    r.each(IBAN, function (m, text) {
+      var s = m.index, pos = [], v = '', gap = 0, i, k, ch, known, sizes = [], e;
+      if (/[A-Za-z0-9]/.test(text.charAt(s - 1)) && !/iban$/i.test(text.slice(Math.max(0, s - 4), s))) return false;
+      for (i = s; i < text.length && pos.length < 34; i++) {
+        ch = text.charAt(i);
+        if (/[A-Za-z0-9]/.test(ch)) { pos.push(i); v += ch.toUpperCase(); gap = 0; } else if (GAP.test(ch) && gap < 3) gap++; else break;
+      }
+      known = IBAN_LEN[v.slice(0, 2)];
+      if (known) sizes = [known]; else for (k = 34; k > 14; k--) sizes.push(k);
+      for (k = 0; k < sizes.length; k++) {
+        if (v.length < sizes[k]) continue;
+        e = pos[sizes[k] - 1] + 1;
+        if (!/[A-Za-z0-9]/.test(text.charAt(e)) && mod97(v.slice(0, sizes[k]))) { r.claim(s, e, 'iban'); return e; }
+      }
+      // رمز دولة نعرفه وبعده أرقام كثيرة: آيبان فيه خطأ، نخفيه كله ونعلّمه
+      if (!known || !/^\d{12,}/.test(v.slice(2))) return false;
+      k = 2; while (/\d/.test(v.charAt(k))) k++;
+      if (k > known && !/[A-Za-z0-9]/.test(text.charAt(pos[known - 1] + 1))) k = known;
+      else while (/[A-Za-z0-9]/.test(text.charAt(pos[k - 1] + 1))) k++;
+      e = pos[k - 1] + 1; r.claim(s, e, 'iban', true); return e;
+    });
+    CARDS.forEach(function (pattern) {
+      r.each(pattern, function (m) {
+        if (listed(m[0]) || /,|^\d{8}\D+\d{8}$/.test(m[0])) return false;          // «99123456 / 99123457» رقمان، لا بطاقة
+        r.claim(m.index, m.index + m[0].length, 'card', !luhn(digits(m[0]))); return true;
+      });
+    });
+    dates(r);
+    r.each(SAUDI, function (m, text) {
+      if (/^0[.,\u066B]\d+$/.test(m[0]) || listed(m[0]) || /^\d\d?(?:,\d\d?)+$/.test(m[0])) return false;
+      return phone(m.index, m[0], text);
+    });
+    r.each(WORLD, function (m, text) {
+      var number = m[0].replace(/^[^\d]*/, '');
+      if (m[0].charAt(0) === '0' && /\d[.,:]$/.test(text.slice(Math.max(0, m.index - 2), m.index))) return false;       // «500.00» كسر مبلغ
+      if (/^(?:\d\d?|1[0-7]\d|180)[.\u066B]\d{4,8}$/.test(number) || /^\d{1,3}(?:,\d{3})+$/.test(number)) return false;   // إحداثيات أو مبلغ
+      return phone(m.index, m[0], text);
+    });
+    LOCAL.forEach(function (pattern) {
+      r.each(pattern, function (m, text) { return listed(m[0]) || /,|^0[.\u066B]\d+$/.test(m[0]) ? false : phone(m.index, m[0], text); });
+    });
+    IDS.forEach(function (rule) {
+      r.each(rule[0], function (m, text) {
+        if (listed(m[0]) || rule[1] && !rule[1](digits(m[0])) || /(?:^|\D)0[.,\u066B]$/.test(text.slice(Math.max(0, m.index - 3), m.index))) return false;
+        r.claim(m.index, m.index + m[0].length, 'id'); return true;
+      });
+    });
+    // رقم بعد كلمة تدل عليه. إذا كانت أول مجموعة طويلة فهي الرقم كله، وما بعدها لشيء آخر
+    function worded(m, text, type) {
+      var raw = m[2], e = m.index + m[0].length, s = e - raw.length, first = /^\D*\d+/.exec(raw)[0], size = digits(raw).length;
+      if (OTHER.test(m[1]) || PRICE.test(text.slice(Math.max(0, m.index - 16), m.index))) return false;
+      if (/^[A-Za-z]/.test(raw) && /[A-Za-z]/.test(text.charAt(s - 1))) return false;
+      if (digits(first).length > 7 && !/^\S?\d\d?$/.test(raw.slice(first.length)) && !(type === 'id' ? size === 10 && /^[12]/.test(digits(raw)) : size === 9 && /^5/.test(digits(raw)))) { raw = first; e = s + raw.length; }
+      if (/\D/.test(raw.replace(/^\D+/, '')) && (size < 8 || listed(raw) || money(text, e) || thousands(raw) && size !== 10)) return false;
+      if (type === 'phone') return money(text, e) ? false : phone(s, raw, text);
+      while (/\s/.test(raw.charAt(0))) { s++; raw = raw.slice(1); }
+      r.claim(s, e, type); return e;
+    }
+    r.each(ID_WORD, function (m, text) { return worded(m, text, 'id'); });
+    r.each(PHONE_WORD, function (m, text) { return worded(m, text, 'phone'); });
+    // دون كلمة قبله: نعرفه من تقسيمه، مثل «55 123 4567» و«1023 456 789»
+    r.each(GROUPED, function (m, text) {
+      var g = groups(m[0]), shape = g.map(function (x) { return x.length; }).join(''), seps = m[0].replace(/\d/g, ''), e = m.index + m[0].length;
+      if (g.length < 2 || g.length === 2 && seps === '.' || seps !== seps.charAt(0).repeat(seps.length) || listed(m[0]) || money(text, e)) return false;
+      if (/\d[ ._\/\-]$/.test(text.slice(Math.max(0, m.index - 2), m.index)) || /^[ ._\/\-]\d/.test(text.slice(e, e + 2))) return false;
+      if (/^5/.test(m[0]) && (shape === '234' || shape === '27')) return phone(m.index, m[0], text);
+      if (!/^[12]/.test(m[0]) || SHAPES.indexOf(' ' + shape + ' ') < 0) return false;
+      r.claim(m.index, e, 'id'); return true;
+    });
+    return r.spans.sort(function (a, b) { return a.s - b.s; });
+  }
+
+  // ما بقي ظاهرًا ويستحق نظرة: أرقام طويلة لا نعرف نوعها، وحسابات تبدأ بـ@
+  function rest(norm, taken) {
+    var r = reader(norm, taken), out = [];
+    r.each(LINK, function (m) { r.hole(m.index, m.index + m[0].length); return true; });
+    dates(r);
+    r.each(HANDLE, function (m, text) {
+      if (/[A-Za-z0-9._%+\-]/.test(text.charAt(m.index - 1))) return false;
+      out.push({ s: m.index, e: m.index + m[0].length }); r.hole(m.index, m.index + m[0].length); return true;
+    });
+    r.each(CHAIN, function (m, text) {
+      var raw = m[0], e = m.index + raw.length, g = groups(raw), size = digits(raw).length, longest = g.reduce(function (top, x) { return Math.max(top, x.length); }, 0);
+      var before = text.slice(Math.max(0, m.index - 2), m.index);
+      if (size < 7 || g.length > 1 && longest < 7 && (size < 9 || longest < 3)) return true;
+      if (listed(raw) || MONEY.test(text.slice(e, e + 10)) || /[$€£﷼]\s?$/.test(before)) return true;
+      if (raw.split(/[\s\-\u2010-\u2015]+/).every(function (x) { return /^\d{1,3}(?:[,\u066C]\d{3})+(?:[.\u066B]\d+)?$/.test(x); }) || /^\d{1,6}[.\u066B]\d+$/.test(raw) || /^\d+[.\u066B]\d\d$/.test(raw)) return true;                 // مبلغ أو كسر
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(raw) && g.every(function (x) { return +x < 256; })) return true;                     // عنوان جهاز
+      out.push({ s: m.index, e: e }); return true;
+    });
+    return out.sort(function (a, b) { return a.s - b.s; });
+  }
+  return { find: find, rest: rest };
+})();
+/* <<< نهاية كاشف الأرقام */
 const REF_KEY=/(?:رقم\s*(?:ال)?(?:ملف|طلب|فاتورة|جواز|عضوية|حساب|وثيقة|بوليصة|معاملة|قضية|شحنة|تتبع|حجز|سجل|عقد|صك|موظف|بلاغ|تذكرة|اشتراك)[^0-9A-Za-z\n]{0,24}|(?:ال)?(?:طلب|فاتورة|ملف|جواز|حجز|شحنة|صك|بلاغ|معاملة)[يهةا]?\s*رقم\s*[:：#]?\s*|(?:order|invoice|passport|file|booking|account|policy|ticket)\s*(?:no\.?|number|#|id)\s*[:：#]?\s*)([A-Za-z]{0,5}[-\/]?\d[\dA-Za-z\-\/]{2,24})/gi
 const DATE='(?:\\d{1,4}\\s*[\\/\\-.]\\s*\\d{1,2}\\s*[\\/\\-.]\\s*\\d{1,4}|\\d{1,2}\\s+[\\u0621-\\u064A]{3,8}\\s+\\d{4}|(?:13|14|19|20)\\d{2})'
 const BIRTH=new RegExp('(?:(?:تاريخ\\s*)?(?:ال)?ميلاد(?:ي|ه|ها)?|مواليد|ولدت?(?:\\s*في)?|birth(?:\\s*date)?|dob)[^0-9\\n]{0,16}?('+DATE+')(?!\\d)','gi')
@@ -390,10 +605,6 @@ const PLATE=/(?<![\u0621-\u064A])((?:[ابحدرسصطعقكلمنهويىأ]\s)
 const PLATE_KEY=/(?:لوح(?:ة|ه|تي|ته|تها))[^\n0-9]{0,18}?(?<![\u0621-\u064A])((?:[\u0621-\u064A]\s?){3}\d{1,4}|\d{1,4}(?:\s?[\u0621-\u064A]){3}|[A-Z]{3}\s?\d{1,4})(?![\u0621-\u064A\d])/g
 const PART='(?:(?:ال)?(?:حي|شارع|طريق|مبنى|عمارة|عماره|شقة|شقه|فيلا|بناية|دور|طابق|بلوك|قطعة|وحدة)|الرمز\\s*البريدي|ص\\.?\\s?ب\\.?)(?:\\s*رقم)?\\s*[:：]?\\s*[^،,.\\n؛;:()]{1,28}?'
 const ADDRESS=new RegExp('(?<![\\u0621-\\u064A])'+PART+'(?:\\s*[،,\\-–]\\s*'+PART+')+(?=\\s*[،,.\\n؛;()]|$)','g')
-const luhn=d=>[...d].reverse().reduce((sum,ch,i)=>{let n=+ch;if(i%2)n=n*2>9?n*2-9:n*2;return sum+n},0)%10===0
-const ibanOk=v=>[...v.slice(4)+v.slice(0,4)].reduce((r,ch)=>{const n=parseInt(ch,36);return(r*(n>9?100:10)+n)%97},0)===1
-const realDate=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return m>0&&t.getUTCMonth()===m-1&&t.getUTCDate()===d}
-
 function findNumbers(text,taken){
  const norm=latinDigits(text),found=[]
  const claim=(s,e,type,level='sure')=>{
@@ -401,33 +612,9 @@ function findNumbers(text,taken){
   taken.fill(1,s,e);found.push({s,e,type,level});return true
  }
  for(const m of norm.matchAll(/[A-Za-z0-9_%+\-][A-Za-z0-9._%+\-]{0,63}@(?:[A-Za-z0-9\-]+\.)+[A-Za-z]{2,}/g))claim(m.index,m.index+m[0].length,'email')
- for(const m of norm.matchAll(/(?<![A-Za-z0-9])(?:iban)?([A-Za-z]{2}\d{2})/gi)){
-  const s=m.index+m[0].length-4,pos=[];let compact='',space=0
-  for(let i=s;i<norm.length&&pos.length<34;i++){
-   if(/[A-Za-z0-9]/.test(norm[i])){pos.push(i);compact+=norm[i].toUpperCase();space=0}
-   else if(new RegExp(SEP).test(norm[i])&&pos.length>=4&&space<2)space++
-   else break
-  }
-  const known=IBAN_LEN[compact.slice(0,2)]
-  for(const len of known?[known]:Array.from({length:20},(_,i)=>34-i)){
-   if(compact.length<len)continue
-   const end=pos[len-1]+1,value=compact.slice(0,len)
-   if(/[A-Za-z0-9]/.test(norm[end]||''))continue
-   if(ibanOk(value)||known&&/^\d+$/.test(value.slice(2,6))){claim(s,end,'iban');break}
-  }
- }
- for(const m of norm.matchAll(CARD))claim(m.index,m.index+m[0].length,'card')
- for(const re of PHONES)for(const m of norm.matchAll(re))if(!DATE_LIKE.test(m[0]))claim(m.index,m.index+m[0].length,'phone')
  for(const m of norm.matchAll(BIRTH))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'birth')
  for(const m of norm.matchAll(REF_KEY))if(!/^\d{1,2}[\/\-]\d/.test(m[1]))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'ref')
- IDS.forEach((re,i)=>{for(const m of norm.matchAll(re)){
-  const n=digits(m[0])
-  if(i===2&&!realDate((n[0]==='2'?1900:2000)+ +n.slice(1,3),+n.slice(3,5),+n.slice(5,7)))continue
-  if(i===3&&!realDate(1700+ +n[0]*100+ +n.slice(1,3),+n.slice(3,5),+n.slice(5,7)))continue
-  if(i===3&&11-[2,1,6,3,7,9,10,5,8,4,2].reduce((sum,x,k)=>sum+x*+n[k],0)%11!==+n[11])continue
-  claim(m.index,m.index+m[0].length,'id')
- }})
- for(const m of norm.matchAll(ID_KEY))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'id')
+ for(const n of XBA_NUMBERS.find(norm,taken))claim(n.s,n.e,n.type)
  for(const m of norm.matchAll(PLATE_KEY))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'plate')
  for(const m of norm.matchAll(PLATE))claim(m.index,m.index+m[1].trimEnd().length,'plate')
  for(const m of norm.matchAll(ADDRESS))claim(m.index,m.index+m[0].length,'address')
@@ -435,8 +622,14 @@ function findNumbers(text,taken){
 }
 
 /* ---------- الاكتشاف والإخفاء والاسترجاع ---------- */
-// رموز موجودة في النص أصلًا، مثل [اسم 7]
-export function tokensIn(text){return[...text.matchAll(TOKEN)].filter(parse).map(m=>({s:m.index,e:m.index+m[0].length}))}
+// رموز موجودة في النص أصلًا، مثل [اسم 7]. أما «رقم البطاقة 4111» دون قوسين فكلام عادي قد يكون فيه ما يُخفى
+export function tokensIn(text){return[...text.matchAll(TOKEN)].filter(m=>m[1]&&/^[1-9]\d*$/.test(latinDigits(m[4]))&&parse(m)).map(m=>({s:m.index,e:m.index+m[0].length}))}
+// ما بقي ظاهرًا ويستحق نظرة: أرقام طويلة وحسابات تبدأ بـ@
+export function leftovers(text,items){
+ const taken=new Uint8Array(text.length)
+ for(const t of[...tokensIn(text),...items])taken.fill(1,t.s,t.e)
+ return[...new Set(XBA_NUMBERS.rest(latinDigits(text),taken).map(x=>text.slice(x.s,x.e)))]
+}
 export function detect(text){
  text=String(text??'')
  const taken=new Uint8Array(text.length)
@@ -449,7 +642,7 @@ export function detect(text){
 export const createTable=()=>({byValue:new Map(),byToken:new Map(),next:{}})
 function entry(table,type,value,reserved){
  const id=type+':'+value
- if(!table.byValue.has(id)){
+ if(!table.byValue.has(id)||reserved.has(type+':'+table.byValue.get(id).n)){
   let n=table.next[type]||1
   while(reserved.has(type+':'+n))n++
   table.next[type]=n+1
@@ -464,10 +657,17 @@ function sameAs(text,item){
  const full='ال'+item.value.slice(1),first=word=>light(word.split(/\s/)[0])
  return!isName(first(item.value))&&(isName(first(full))||new RegExp('(?<![\\p{L}\\p{M}])'+full+'(?![\\p{L}\\p{M}])','u').test(text))?full:item.value
 }
+// عبارات مثل «الاسم 1» بقيت في النص كما هي: لا نعطي رقمها لأحد، ولا نستبدلها في الرد
+function literals(text,items){return[...text.matchAll(TOKEN)].filter(m=>!items.some(x=>x.s<m.index+m[0].length&&m.index<x.e)).map(parse).filter(Boolean).map(t=>t.id)}
+// ما نحتاجه عن النص المنسوخ وقت الاسترجاع
+export function usage(text,list){
+ const hidden=list.filter(p=>p.hidden)
+ return{now:new Set(hidden.flatMap(p=>[...p.token.matchAll(TOKEN)].map(m=>parse(m).id))),literal:new Set(literals(text,hidden.map(p=>p.item)))}
+}
 // يقسم النص إلى قطع: كلام عادي، وعناصر مع رمزها. الشاشة والنص الآمن من المصدر نفسه
 export function pieces(text,items,isHidden,table){
  const reserved=new Set(),out=[];let at=0
- for(const m of text.matchAll(TOKEN)){const t=parse(m);if(t&&!table.byToken.has(t.id))reserved.add(t.id)}
+ for(const id of literals(text,items))reserved.add(id)
  for(const item of items){
   if(item.s<at)continue
   if(item.s>at)out.push({text:text.slice(at,item.s)})
@@ -500,17 +700,20 @@ function parse(m){
  const type=byLabel.get(labelKey(label)),n=+latinDigits(num)
  return type&&n?{type,n,id:type+':'+n}:null
 }
-export function restore(text,table){
- const seen=new Set();let unknown=0,count=0,out='',at=0
+export function restore(text,table,use){
+ const seen=new Set();let unknown=0,older=0,count=0,out='',at=0
  text=String(text??'')
  for(const m of text.matchAll(TOKEN)){
   const t=parse(m);if(!t)continue
+  // دون قوسين قد تكون «الاسم 1» كلامًا عاديًا، فلا نقبلها إلا من النص المنسوخ نفسه
+  if(use&&(use.literal.has(t.id)||!m[1]&&!use.now.has(t.id)))continue
   const hit=table.byToken.get(t.id)
   if(!hit){unknown++;continue}
+  if(use&&!use.now.has(t.id))older++
   let head=text.slice(at,m.index),value=hit.value
   // «ل» + «العتيبي» = «للعتيبي»
   if(/^ال/.test(value)&&/(?:^|[^\p{L}])[وف]?لـ?$/u.test((out+head).slice(-4))&&!/\s$/.test(head)){head=head.replace(/ـ$/,'');value='ل'+value.slice(2)}
   out+=head+value;at=m.index+m[0].length;seen.add(t.id);count++
  }
- return{text:out+text.slice(at),count,unknown,seen}
+ return{text:out+text.slice(at),count,unknown,older,seen}
 }

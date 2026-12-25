@@ -942,8 +942,8 @@ textarea.xba-field { min-height: 132px; resize: vertical; }
         <li>الأسماء التي لم تكتبها.</li>
         <li>العناوين.</li>
         <li>أرقام الهوية لغير السعودية والإمارات ومصر والكويت، إذا لم تسبقها كلمة مثل «رقم الهوية» أو «الرقم الوطني».</li>
-        <li>بعض أرقام الجوال المحلية دون مفتاح الدولة، مثل أرقام الخليج المكوّنة من 8 خانات. اكتب قبلها مفتاح الدولة مثل +965.</li>
-        <li>الهاتف الثابت، والأرقام الأخرى مثل رقم الحساب أو تاريخ الميلاد.</li>
+        <li>أرقام الجوال المكوّنة من 8 خانات، إذا لم تسبقها كلمة مثل «جوالي» أو مفتاح الدولة مثل +965.</li>
+        <li>رقم الحساب، وتاريخ الميلاد، واسم الحساب الذي يبدأ بـ@. إذا بقي رقم طويل أو اسم حساب ظاهرًا، نبّهتك الأداة إليه.</li>
         <li>قد تخطئ القراءة من الصور في حرف أو رقم.</li>
       </ul>
       <p class="xba-hint xba-hint--strong">راجع النتيجة بنفسك قبل إرسالها.</p>
@@ -982,12 +982,6 @@ var XBA = (function () {
   'use strict';
 
   /* ---------- إعدادات تقدر تغيّرها ---------- */
-  var CONFIG = {
-    // true = نخفي الأرقام المشتبهة وننبّه إذا ما عدّت الفحص.
-    // false = أي رقم شكله بطاقة أو آيبان ينخفي حتى لو ما عدّى الفحص.
-    strictChecks: true
-  };
-
   /* ---------- أنواع البيانات ---------- */
   // label = الاسم داخل الرمز، مثل [رقم جوال 1] — short = الاسم في رسالة النتيجة
   var TYPES = {
@@ -1039,78 +1033,234 @@ var XBA = (function () {
     return rem === 1;
   }
 
-  /* ---------- الأنماط ---------- */
+/* >>> كاشف الأرقام: نسخة واحدة في «اسأل بأمان» و«نظّف نصك» و«نظّف جدولك».
+   عدّله في qa/hiding/detector.js وحده، ثم شغّل: node qa/hiding/sync.mjs */
+var XBA_NUMBERS = (function () {
+  var SPACE = ' \\t\\u00A0\\u2000-\\u200A\\u202F\\u00AD\\u200B-\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF', DASH = '\\-\\u2010-\\u2015\\u2212', S = '[' + SPACE + ']';
+  // ما يكتبه الناس بين خانات الرقم الواحد. الفاصلة لا تُقبل إلا ملتصقة بالخانتين
+  var ANY = '(?:[' + SPACE + DASH + '._/()\\u066B\\u00B7\\u2022]{1,4}|[,\\u066C])?';
+  // الأضيق، للأرقام التي لا نعرف طولها: النقطة أو الشرطة مع مسافة بعدها تنهي الرقم
+  var NEAR = '(?:' + S + '{1,2}|' + S + '?[' + DASH + ']' + S + '?|[._/,\\u066B\\u066C]|' + S + '{0,2}\\(|\\)' + S + '{0,2})?';
+  var YEAR = '(?:1[34]|19|20)\\d\\d', END = '(?!\\d)';
+  function n(count, gap) { return '(?:' + (gap || ANY) + '\\d){' + count + '}'; }
+  function re(source) { return new RegExp(source, 'gi'); }
 
-  var SPACES = ' \\t\\u00A0\\u2009\\u202F';
-  var DASHES = '\\-\\u2010-\\u2015\\u2212';
-  var HIDDEN = '\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069';   // محارف مخفية تجي مع النسخ من واتساب وغيره
-  var SEP  = '[' + SPACES + DASHES + HIDDEN + ']';               // فاصل بين الأرقام: مسافة أو شرطة
-  var SEPP = '[' + SPACES + DASHES + HIDDEN + '()]';             // نفسه + أقواس، بعد مفتاح الدولة
+  var D = '(' + S + '?[' + DASH + '/.]' + S + '?)';
+  var DATES = [
+    re('\\d{1,2}' + D + '\\d{1,2}\\1' + YEAR + END), re(YEAR + D + '\\d{1,2}\\1\\d{1,2}' + END),
+    re('\\d{1,2}([' + DASH + '/.])\\d{1,2}\\1\\d\\d' + END), re('\\d{1,2}:\\d\\d(?::\\d\\d)?' + END)
+  ];
+  var IBAN_LEN = { SA:24, AE:23, EG:29, JO:30, KW:30, QA:29, BH:22, OM:23, LB:28, IQ:23, TN:24, PS:29, LY:25, MR:27, SD:18, DZ:26, MA:28, YE:30, GB:22, DE:22, FR:27, TR:26, PK:24, IT:27, ES:24, NL:18 };
+  var IBAN = re('[A-Z]{2}\\d\\d'), GAP = new RegExp('[' + SPACE + DASH + '._/]');
+  var CARDS = [re('\\d{4}(?:' + ANY + '\\d{4}){3}' + END), re('3[47]\\d\\d' + ANY + '\\d{6}' + ANY + '\\d{5}' + END)];
+  var SAUDI = re('\\(?(?:(?:\\+|00)' + ANY + '966' + ANY + '(?:0' + ANY + ')?|966' + ANY + '0?|0' + ANY + ')5' + n(8) + END);
+  var WORLD = re('\\(?(?:\\+|00)' + ANY + '[1-9]' + n('7,13') + END);
+  var LOCAL = [
+    re('(?:971' + ANY + '5' + n(8) + '|965' + ANY + '[4-9]' + n(7) + '|97[34]' + ANY + '[3-7]' + n(7) + '|968' + ANY + '[79]' + n(7) + ')' + END),   // الخليج دون علامة +
+    re('\\(?0' + ANY + '1' + ANY + '[0125]' + n(8) + END), re('\\(?0' + ANY + '7' + ANY + '[3-9]' + n(8) + END), re('\\(?0' + ANY + '7' + ANY + '[789]' + n(7) + END),                                             // مصر والعراق والأردن
+    re('\\(?(?:(?:\\+|00)?966' + ANY + ')?0' + ANY + '1' + ANY + '[1-46-7]' + n(7) + END)                                                                              // الهاتف الثابت السعودي
+  ];
+  var IDS = [
+    [re('784' + n(12) + END)], [re('[12]\\d{9}' + END)],
+    [re('[23]' + n(13) + END), egypt], [re('[123]' + n(11) + END), kuwait]
+  ];
+  var ID_WORD = re('(?:(?:رقم\\s*)?(?:ال)?[هبي]وي(?:ة|ه|تي|ته|تك|تها)(?![\\u0621-\\u064A])|الرقم\\s*(?:الوطني|القومي|المدني|الشخصي)|السجل\\s*المدني' +
+    '|(?:ال)?بطاقة\\s*(?:ال)?(?:شخصية|مدنية|موحدة|وطنية|ذكية|هوية)|[إا]قام(?:ة|ه|تي|ته|تها)|جواز(?:ي|ه|ها)?|passport|CPR|QID|Civil\\s*ID|National\\s*ID|\\bID\\s*(?:No\\.?|Number|#))' +
+    '([^0-9\\n]{0,20}?)([A-Z]{0,2}' + S + '?\\d' + n('5,14', NEAR) + ')' + END);
+  var PHONE_WORD = re('(?:جو[\\u0651]?ال|مو?بايل|هاتف|هواتف|تلفون|تليفون|واتس|رقم(?:ي|ه|ها|ك)(?![\\u0621-\\u064A])|تواصل|[إا]?تصل|[إا]تصال|كلمني|\\b(?:mobile|phone|telephone|tel|whats\\s?app|cell|call)\\b)' +
+    '([^0-9+\\n]{0,20}?)(\\(?\\d' + n('7,12', NEAR) + ')' + END);
+  // كلمات بين «جوالي» والرقم تعني أن الرقم لشيء آخر
+  var OTHER = /طلب|فاتور|شحن|تتبع|تاريخ|موعد|ساع[ةه]|مبلغ|سعر|رصيد|قيم[ةه]|حساب|مرجع|تذكر|حجز|عقد|بخصوص|order|invoice|price|date|ref|amount|total/i;
+  var PRICE = /(?:سعر|ثمن|قيم[ةه]|شراء|بيع|تكلف[ةه]|رسوم|مبلغ)\s+(?:رقم\s+)?(?:ال)?$/;
+  var MONEY = new RegExp('^' + S + '{0,2}(?:ريال|ر\\.?' + S + '?س|﷼|درهم|د\\.?إ|دينار|د\\.?ك|جنيه|دولار|يورو|ليرة|مليون|SAR|SR\\b|AED|KWD|BHD|QAR|OMR|EGP|USD|EUR|[$€£%٪])', 'i');
+  var GROUPED = re('\\d(?:[' + SPACE + DASH + '._/]?\\d){8,9}' + END), SHAPES = ' 433 334 343 244 442 55 46 64 37 73 19 1441 ';
+  var NEXT = new RegExp('^' + S + '{0,2}(?:[/،,|\\-]|أو|او|و|or|and)?' + S + '{0,2}(\\d{7,9})' + END, 'i');
+  var CHAIN = re('\\d(?:(?:' + S + '{1,2}|' + S + '?[' + DASH + '/]' + S + '?|[._(),*\\u066B\\u066C]{1,2})?\\d)+');
+  var LINK = re('https?://[^\\s]+'), HANDLE = re('@[A-Z0-9_](?:[A-Z0-9_.]{1,28}[A-Z0-9_])');
 
-  // الآيبان من أي دولة: حرفين (رمز الدولة) ثم رقمين، وبعدها حروف وأرقام
-  var RE_IBAN_START = /[A-Za-z]{2}\d{2}/g;
-  var RE_SEP_CH = new RegExp(SEP);
-  // أطوال الآيبان المعروفة (الدول العربية وأشهر الدول). غيرها نجرب كل الأطوال من 15 إلى 34
-  var IBAN_LEN = { SA:24, AE:23, EG:29, JO:30, KW:30, QA:29, BH:22, OM:23, LB:28, IQ:23, TN:24, PS:29,
-                   LY:25, MR:27, SD:18, DZ:26, MA:28, YE:30, GB:22, DE:22, FR:27, TR:26, PK:24, IT:27, ES:24, NL:18 };
-
-  // البطاقة: 16 رقم، أربع مجموعات
-  var RE_CARD = new RegExp('(^|[^0-9])(\\d{4}(?:' + SEP + '{0,3}\\d{4}){3})(?!\\d)', 'g');
-
-  // الجوال السعودي: 05… أو +9665… أو 009665… (ونقبل 9665… بدون علامة)
-  var RE_PHONE = new RegExp(
-    '(^|[^0-9])((?:' +
-      '\\(?(?:\\+|00)' + SEPP + '{0,2}966' + SEPP + '{0,3}(?:0' + SEPP + '{0,2})?' +
-      '|966' + SEP + '{0,2}0?' +
-      '|0' +
-    ')5(?:' + SEP + '{0,2}\\d){8})(?!\\d)', 'g');
-
-  // جوال دولي من أي دولة: + أو 00 ثم مفتاح الدولة والرقم (8 إلى 14 رقم)
-  var RE_PHONE_INTL = new RegExp('(^|[^0-9])((?:\\+|00)' + SEPP + '{0,2}[1-9](?:' + SEPP + '{0,2}\\d){7,13})(?!\\d)', 'g');
-
-  // جوالات عربية محلية مشهورة بدون مفتاح الدولة:
-  // مصر 010/011/012/015 + 8 أرقام، العراق 073-079 + 8 أرقام، الأردن 077/078/079 + 7 أرقام
-  var RE_PHONE_LOCAL = new RegExp('(^|[^0-9])((?:01[0125]|07[3-9])(?:' + SEP + '{0,2}\\d){8}|07[789](?:' + SEP + '{0,2}\\d){7})(?!\\d)', 'g');
-
-  // تاريخ مثل 05-12-2024 شكله قريب من الجوال، فنستثنيه
-  var RE_DATE_LIKE = new RegExp('^05[' + DASHES + ']\\d{1,2}[' + DASHES + '](?:19|20|14)\\d{2}');
-
-  // الهوية أو الإقامة: 10 أرقام تبدأ بـ1 أو 2
-  var RE_ID = /(^|[^0-9])([12]\d{9})(?!\d)/g;
-
-  // هوية الإمارات: 784 ثم 12 رقم (15 رقم، وممكن بشرطات أو مسافات)
-  var RE_ID_AE = new RegExp('(^|[^0-9])(784(?:' + SEP + '{0,2}\\d){12})(?!\\d)', 'g');
-  // الرقم القومي المصري: 14 رقم تبدأ بـ2 أو 3 + تاريخ ميلاد + كود محافظة
-  var RE_ID_EG = /(^|[^0-9])([23]\d{13})(?!\d)/g;
-  var EG_GOV = ' 01 02 03 04 11 12 13 14 15 16 17 18 19 21 22 23 24 25 26 27 28 29 31 32 33 34 35 88 ';
-  // الرقم المدني الكويتي: 12 رقم تبدأ بـ1 أو 2 أو 3 + تاريخ ميلاد + رقم تحقق
-  var RE_ID_KW = /(^|[^0-9])([123]\d{11})(?!\d)/g;
-  // أي رقم هوية من أي دولة إذا قبله كلمة تدل عليه (قطر، البحرين، عُمان، الأردن، العراق، المغرب…)
-  // «ال[هبي]وية» لأن القراءة من الصور أحيانًا تقرأ الهاء باء أو ياء
-  var RE_ID_KEY = new RegExp(
-    '((?:رقم\\s*)?(?:ال)?[هبي]وي(?:ة|ه|تي|ته|تك)' +
-    '|الرقم\\s*(?:الوطني|القومي|المدني|الشخصي)|الرقم\\s*الوطني' +
-    '|السجل\\s*المدني|البطاقة\\s*(?:الشخصية|المدنية|الموحدة|الوطنية|الذكية)' +
-    '|بطاقة\\s*(?:الهوية|شخصية|مدنية|وطنية)|[إا]قام(?:ة|ه|تي|ته)' +
-    '|CPR|QID|Civil\\s*ID|National\\s*ID|ID\\s*(?:No\\.?|Number|#))' +
-    '[^0-9\\n]{0,20}?([A-Za-z]{0,2}\\d{6,15})(?!\\d)', 'gi');
-
-  function validDate(yyyy, mm, dd) {
-    var d = new Date(Date.UTC(yyyy, mm - 1, dd));
-    return mm >= 1 && mm <= 12 && d.getUTCFullYear() === yyyy && d.getUTCMonth() === mm - 1 && d.getUTCDate() === dd;
+  function digits(s) { return s.replace(/\D/g, ''); }
+  function groups(s) { return s.match(/\d+/g) || []; }
+  function luhn(d) {
+    var sum = 0, i, x;
+    for (i = 0; i < d.length; i++) { x = +d.charAt(d.length - 1 - i); if (i % 2) x = x > 4 ? x * 2 - 9 : x * 2; sum += x; }
+    return sum % 10 === 0;
   }
-  function egIdOk(n) {
-    var yyyy = (n.charAt(0) === '2' ? 1900 : 2000) + +n.slice(1, 3);
-    return validDate(yyyy, +n.slice(3, 5), +n.slice(5, 7)) && EG_GOV.indexOf(' ' + n.slice(7, 9) + ' ') !== -1;
+  function mod97(v) {
+    var s = v.slice(4) + v.slice(0, 4), r = 0, i, x;
+    for (i = 0; i < s.length; i++) { x = parseInt(s.charAt(i), 36); r = (r * (x > 9 ? 100 : 10) + x) % 97; }
+    return r === 1;
   }
-  function kwIdOk(n) {
-    var yyyy = { '1': 1800, '2': 1900, '3': 2000 }[n.charAt(0)] + +n.slice(1, 3);
-    if (!validDate(yyyy, +n.slice(3, 5), +n.slice(5, 7))) return false;
+  function day(y, m, d) { var t = new Date(Date.UTC(y, m - 1, d)); return m > 0 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d; }
+  function egypt(d) { return day((d.charAt(0) === '2' ? 1900 : 2000) + +d.slice(1, 3), +d.slice(3, 5), +d.slice(5, 7)) && / (?:0[1-4]|1[1-9]|2[1-9]|3[1-5]|88) /.test(' ' + d.slice(7, 9) + ' '); }
+  function kuwait(d) {
     var w = [2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2], sum = 0, i;
-    for (i = 0; i < 11; i++) sum += w[i] * +n.charAt(i);
-    return (11 - sum % 11) === +n.charAt(11);
+    for (i = 0; i < 11; i++) sum += w[i] * +d.charAt(i);
+    return 11 - sum % 11 === +d.charAt(11) && day(1700 + +d.charAt(0) * 100 + +d.slice(1, 3), +d.slice(3, 5), +d.slice(5, 7));
+  }
+  // «2021 2022 2023» سنوات، و«01 02 03 04» عدّ متسلسل: ليست رقم أحد
+  function listed(raw) {
+    var g = groups(raw), i, step;
+    if (g.length < 2) return false;
+    for (i = 0; i < g.length && new RegExp('^' + YEAR + '$').test(g[i]); i++);
+    if (i === g.length) return true;
+    step = g[1] - g[0];
+    for (i = 1; i < g.length && g[i].length === g[0].length && g[i] - g[i - 1] === step; i++);
+    return i === g.length && g.length > 3 && step !== 0 && Math.abs(step) <= 100;
+  }
+  function thousands(raw) { return /^\d{1,3}(?:([.,\u066B\u066C])\d{3})(?:\1\d{3})+$/.test(raw); }
+  function dated(raw) {                                          // يوم وشهر معقولان، بأي ترتيب
+    var g = groups(raw).map(Number), a = g[0], b = g[1];
+    if (raw.indexOf(':') > 0) return true;
+    if (a > 1000) return g[1] > 0 && g[1] < 13 && g[2] > 0 && g[2] < 32;
+    return a > 0 && b > 0 && a < 32 && b < 32 && (a < 13 || b < 13);
   }
 
+  // ينظر إلى النص بعد حجب ما أُخذ منه: الحجب سطر جديد، فلا يمتد رقم عبره
+  function reader(norm, taken) {
+    var self = { text: norm, spans: [] }, holes = [];
+    function flush() {
+      if (!holes.length) return;
+      var out = '', at = 0;
+      holes.sort(function (a, b) { return a[0] - b[0]; });
+      holes.forEach(function (h) { if (h[1] <= at) return; var s = Math.max(at, h[0]); out += self.text.slice(at, s) + '\n'.repeat(h[1] - s); at = h[1]; });
+      self.text = out + self.text.slice(at); holes = [];
+    }
+    self.hole = function (s, e) { holes.push([s, e]); };
+    self.claim = function (s, e, type, suspect) { self.spans.push({ s: s, e: e, type: type, suspect: !!suspect }); holes.push([s, e]); };
+    // يمر على كل تطابق لا يبدأ من وسط رقم. إذا رُفض أكملنا من الحرف التالي
+    self.each = function (pattern, take) {
+      var m, end;
+      flush(); pattern.lastIndex = 0;
+      while ((m = pattern.exec(self.text)) !== null) {
+        end = /\d/.test(m[0].charAt(0)) && /\d/.test(self.text.charAt(m.index - 1)) ? 0 : take(m, self.text);
+        pattern.lastIndex = end ? Math.max(end === true ? 0 : end, m.index + m[0].length) : m.index + 1;
+      }
+      flush();
+    };
+    if (taken) for (var i = 0, s; i < taken.length; i++) if (taken[i]) { s = i; while (taken[i]) i++; holes.push([s, i]); }
+    return self;
+  }
+  function dates(r) {
+    DATES.forEach(function (pattern) {
+      r.each(pattern, function (m, text) {
+        var sep = (m[1] || '').trim(), e = m.index + m[0].length;
+        if (!dated(m[0]) || sep && (text.charAt(e) === sep && /\d/.test(text.charAt(e + 1)) || text.charAt(m.index - 1) === sep && /\d/.test(text.charAt(m.index - 2)))) return false;
+        r.hole(m.index, e); return true;
+      });
+    });
+  }
+
+  function find(norm, taken) {
+    var r = reader(norm, taken);
+    // يأخذ الرقم دون قوس مفتوح لم يُغلق
+    function phone(s, raw, text) {
+      if (raw.charAt(0) === '(' && raw.indexOf(')') < 0) { s++; raw = raw.slice(1); }
+      var e = s + raw.length, tail = groups(raw).pop().length, m;
+      r.claim(s, e, 'phone');
+      while (tail > 6 && tail < 10 && (m = NEXT.exec(text.slice(e, e + 24))) && m[1].length === tail && !MONEY.test(text.slice(e + m[0].length, e + m[0].length + 8))) {
+        r.claim(e + m[0].length - tail, e + m[0].length, 'phone'); e += m[0].length;
+      }
+      return e;
+    }
+    function money(text, e) { return MONEY.test(text.slice(e, e + 10)); }
+
+    r.each(IBAN, function (m, text) {
+      var s = m.index, pos = [], v = '', gap = 0, i, k, ch, known, sizes = [], e;
+      if (/[A-Za-z0-9]/.test(text.charAt(s - 1)) && !/iban$/i.test(text.slice(Math.max(0, s - 4), s))) return false;
+      for (i = s; i < text.length && pos.length < 34; i++) {
+        ch = text.charAt(i);
+        if (/[A-Za-z0-9]/.test(ch)) { pos.push(i); v += ch.toUpperCase(); gap = 0; } else if (GAP.test(ch) && gap < 3) gap++; else break;
+      }
+      known = IBAN_LEN[v.slice(0, 2)];
+      if (known) sizes = [known]; else for (k = 34; k > 14; k--) sizes.push(k);
+      for (k = 0; k < sizes.length; k++) {
+        if (v.length < sizes[k]) continue;
+        e = pos[sizes[k] - 1] + 1;
+        if (!/[A-Za-z0-9]/.test(text.charAt(e)) && mod97(v.slice(0, sizes[k]))) { r.claim(s, e, 'iban'); return e; }
+      }
+      // رمز دولة نعرفه وبعده أرقام كثيرة: آيبان فيه خطأ، نخفيه كله ونعلّمه
+      if (!known || !/^\d{12,}/.test(v.slice(2))) return false;
+      k = 2; while (/\d/.test(v.charAt(k))) k++;
+      if (k > known && !/[A-Za-z0-9]/.test(text.charAt(pos[known - 1] + 1))) k = known;
+      else while (/[A-Za-z0-9]/.test(text.charAt(pos[k - 1] + 1))) k++;
+      e = pos[k - 1] + 1; r.claim(s, e, 'iban', true); return e;
+    });
+    CARDS.forEach(function (pattern) {
+      r.each(pattern, function (m) {
+        if (listed(m[0]) || /,|^\d{8}\D+\d{8}$/.test(m[0])) return false;          // «99123456 / 99123457» رقمان، لا بطاقة
+        r.claim(m.index, m.index + m[0].length, 'card', !luhn(digits(m[0]))); return true;
+      });
+    });
+    dates(r);
+    r.each(SAUDI, function (m, text) {
+      if (/^0[.,\u066B]\d+$/.test(m[0]) || listed(m[0]) || /^\d\d?(?:,\d\d?)+$/.test(m[0])) return false;
+      return phone(m.index, m[0], text);
+    });
+    r.each(WORLD, function (m, text) {
+      var number = m[0].replace(/^[^\d]*/, '');
+      if (m[0].charAt(0) === '0' && /\d[.,:]$/.test(text.slice(Math.max(0, m.index - 2), m.index))) return false;       // «500.00» كسر مبلغ
+      if (/^(?:\d\d?|1[0-7]\d|180)[.\u066B]\d{4,8}$/.test(number) || /^\d{1,3}(?:,\d{3})+$/.test(number)) return false;   // إحداثيات أو مبلغ
+      return phone(m.index, m[0], text);
+    });
+    LOCAL.forEach(function (pattern) {
+      r.each(pattern, function (m, text) { return listed(m[0]) || /,|^0[.\u066B]\d+$/.test(m[0]) ? false : phone(m.index, m[0], text); });
+    });
+    IDS.forEach(function (rule) {
+      r.each(rule[0], function (m, text) {
+        if (listed(m[0]) || rule[1] && !rule[1](digits(m[0])) || /(?:^|\D)0[.,\u066B]$/.test(text.slice(Math.max(0, m.index - 3), m.index))) return false;
+        r.claim(m.index, m.index + m[0].length, 'id'); return true;
+      });
+    });
+    // رقم بعد كلمة تدل عليه. إذا كانت أول مجموعة طويلة فهي الرقم كله، وما بعدها لشيء آخر
+    function worded(m, text, type) {
+      var raw = m[2], e = m.index + m[0].length, s = e - raw.length, first = /^\D*\d+/.exec(raw)[0], size = digits(raw).length;
+      if (OTHER.test(m[1]) || PRICE.test(text.slice(Math.max(0, m.index - 16), m.index))) return false;
+      if (/^[A-Za-z]/.test(raw) && /[A-Za-z]/.test(text.charAt(s - 1))) return false;
+      if (digits(first).length > 7 && !/^\S?\d\d?$/.test(raw.slice(first.length)) && !(type === 'id' ? size === 10 && /^[12]/.test(digits(raw)) : size === 9 && /^5/.test(digits(raw)))) { raw = first; e = s + raw.length; }
+      if (/\D/.test(raw.replace(/^\D+/, '')) && (size < 8 || listed(raw) || money(text, e) || thousands(raw) && size !== 10)) return false;
+      if (type === 'phone') return money(text, e) ? false : phone(s, raw, text);
+      while (/\s/.test(raw.charAt(0))) { s++; raw = raw.slice(1); }
+      r.claim(s, e, type); return e;
+    }
+    r.each(ID_WORD, function (m, text) { return worded(m, text, 'id'); });
+    r.each(PHONE_WORD, function (m, text) { return worded(m, text, 'phone'); });
+    // دون كلمة قبله: نعرفه من تقسيمه، مثل «55 123 4567» و«1023 456 789»
+    r.each(GROUPED, function (m, text) {
+      var g = groups(m[0]), shape = g.map(function (x) { return x.length; }).join(''), seps = m[0].replace(/\d/g, ''), e = m.index + m[0].length;
+      if (g.length < 2 || g.length === 2 && seps === '.' || seps !== seps.charAt(0).repeat(seps.length) || listed(m[0]) || money(text, e)) return false;
+      if (/\d[ ._\/\-]$/.test(text.slice(Math.max(0, m.index - 2), m.index)) || /^[ ._\/\-]\d/.test(text.slice(e, e + 2))) return false;
+      if (/^5/.test(m[0]) && (shape === '234' || shape === '27')) return phone(m.index, m[0], text);
+      if (!/^[12]/.test(m[0]) || SHAPES.indexOf(' ' + shape + ' ') < 0) return false;
+      r.claim(m.index, e, 'id'); return true;
+    });
+    return r.spans.sort(function (a, b) { return a.s - b.s; });
+  }
+
+  // ما بقي ظاهرًا ويستحق نظرة: أرقام طويلة لا نعرف نوعها، وحسابات تبدأ بـ@
+  function rest(norm, taken) {
+    var r = reader(norm, taken), out = [];
+    r.each(LINK, function (m) { r.hole(m.index, m.index + m[0].length); return true; });
+    dates(r);
+    r.each(HANDLE, function (m, text) {
+      if (/[A-Za-z0-9._%+\-]/.test(text.charAt(m.index - 1))) return false;
+      out.push({ s: m.index, e: m.index + m[0].length }); r.hole(m.index, m.index + m[0].length); return true;
+    });
+    r.each(CHAIN, function (m, text) {
+      var raw = m[0], e = m.index + raw.length, g = groups(raw), size = digits(raw).length, longest = g.reduce(function (top, x) { return Math.max(top, x.length); }, 0);
+      var before = text.slice(Math.max(0, m.index - 2), m.index);
+      if (size < 7 || g.length > 1 && longest < 7 && (size < 9 || longest < 3)) return true;
+      if (listed(raw) || MONEY.test(text.slice(e, e + 10)) || /[$€£﷼]\s?$/.test(before)) return true;
+      if (raw.split(/[\s\-\u2010-\u2015]+/).every(function (x) { return /^\d{1,3}(?:[,\u066C]\d{3})+(?:[.\u066B]\d+)?$/.test(x); }) || /^\d{1,6}[.\u066B]\d+$/.test(raw) || /^\d+[.\u066B]\d\d$/.test(raw)) return true;                 // مبلغ أو كسر
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(raw) && g.every(function (x) { return +x < 256; })) return true;                     // عنوان جهاز
+      out.push({ s: m.index, e: e }); return true;
+    });
+    return out.sort(function (a, b) { return a.s - b.s; });
+  }
+  return { find: find, rest: rest };
+})();
+/* <<< نهاية كاشف الأرقام */
+
+  var HIDDEN = '\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069';   // محارف مخفية تجي مع النسخ من واتساب وغيره
   // الإيميل: نبحث عن @ ثم نتمدد يمين ويسار (أسرع وأأمن مع النصوص الطويلة)
   var RE_EMAIL_LOCAL_CH = /[A-Za-z0-9._%+\-]/;
   var RE_EMAIL_DOMAIN = /^(?:[A-Za-z0-9\-]+\.)+[A-Za-z]{2,}/;
@@ -1197,7 +1347,7 @@ var XBA = (function () {
   function ensureEntry(table, type, key, value, reserved) {
     var id = type + ':' + key;
     var entry = table.byKey[id];
-    if (!entry) {
+    if (!entry || reserved && reserved.has(type + ':' + entry.n)) {
       while (reserved && reserved.has(type + ':' + table.next[type])) table.next[type]++;
       var n = table.next[type]++;
       entry = { type: type, n: n, token: '[' + TYPES[type].label + ' ' + n + ']', value: value };
@@ -1210,19 +1360,6 @@ var XBA = (function () {
 
   /* ---------- البحث ---------- */
 
-  // يمشي على كل تطابق. إذا انرفض التطابق نكمل البحث من الحرف اللي بعد بدايته
-  // عشان ما يضيع رقم صحيح يبدأ داخل تطابق مرفوض.
-  function scan(re, norm, group, onCandidate) {
-    var m, raw, start;
-    re.lastIndex = 0;
-    while ((m = re.exec(norm)) !== null) {
-      raw = group ? m[group] : m[0];
-      start = m.index + (m[0].length - raw.length);
-      if (!onCandidate(start, start + raw.length, raw)) re.lastIndex = start + 1;
-      else if (m[0].length === 0) re.lastIndex++;
-    }
-  }
-
   /* ---------- التنظيف ---------- */
 
   function clean(text, namesInput, table) {
@@ -1231,10 +1368,15 @@ var XBA = (function () {
     var taken = new Uint8Array(text.length);
     var spans = [];
     var suspects = { card: 0, iban: 0 };
-    var existing = 0, collision = false, reserved = new Set();
+    var existing = 0, collision = false, reserved = new Set(), loose = [];
     text.replace(RE_TOKEN, function (whole, open, label, separator, num, close, offset) {
       var token = tokenParts(open, label, separator, num, close);
       if (!token) return whole;
+      // «رقم الجوال 055…» يشبه الرمز وهو كلام عادي. الرمز الموجود أصلًا بين قوسين ورقمه قصير
+      if (!open || !/^[1-9][0-9]{0,5}$/.test(toLatinDigits(num.replace(RE_STRIP, '')))) {
+        loose.push({ id: token.id, s: offset, e: offset + whole.length });
+        return whole;
+      }
       existing++;
       if (table.byToken[token.id]) collision = true;
       reserved.add(token.id);
@@ -1273,117 +1415,14 @@ var XBA = (function () {
       }
     })();
 
-    // 2) الآيبان من أي دولة + فحص mod-97
-    (function () {
-      var m, s, pos, compact, i, ch, gap, cc, lens, L, endPos, nextCh, c, done, isAlnum = /[A-Za-z0-9]/;
-      RE_IBAN_START.lastIndex = 0;
-      while ((m = RE_IBAN_START.exec(norm)) !== null) {
-        s = m.index;
-        RE_IBAN_START.lastIndex = s + 1;
-        if (!isFree(s, s + 4)) continue;
-        // حرف قبله يعني إنه آخر كلمة ثانية مثل VISA، إلا إذا الكلمة IBAN
-        if (s > 0 && /[A-Za-z0-9]/.test(norm.charAt(s - 1)) && norm.slice(Math.max(0, s - 4), s).toLowerCase() !== 'iban') continue;
-        // نجمع الحروف والأرقام، ونسمح بفاصل أو فاصلين بينها
-        pos = []; compact = ''; gap = 0;
-        for (i = s; i < norm.length && pos.length < 34; i++) {
-          ch = norm.charAt(i);
-          if (isAlnum.test(ch)) { pos.push(i); compact += ch.toUpperCase(); gap = 0; }
-          else if (RE_SEP_CH.test(ch) && pos.length >= 4 && gap < 2) { gap++; }
-          else break;
-        }
-        cc = compact.slice(0, 2);
-        lens = IBAN_LEN[cc] ? [IBAN_LEN[cc]] : [];
-        if (!lens.length) for (L = 34; L >= 15; L--) lens.push(L);
-        done = false;
-        for (i = 0; i < lens.length && !done; i++) {
-          L = lens[i];
-          if (compact.length < L) continue;
-          endPos = pos[L - 1] + 1;
-          nextCh = norm.charAt(endPos);
-          if (nextCh && isAlnum.test(nextCh)) continue;      // لازم الآيبان ينتهي عند حد كلمة
-          c = compact.slice(0, L);
-          if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(c)) continue;
-          if (!isFree(s, endPos)) continue;
-          if (ibanOk(c) || (!CONFIG.strictChecks && IBAN_LEN[cc])) {
-            claim(s, endPos, 'iban', c);
-            RE_IBAN_START.lastIndex = endPos;
-            done = true;
-          } else if (IBAN_LEN[cc] && /^\d+$/.test(c.slice(2, 6))) {
-            suspects.iban++;
-            claim(s, endPos, 'suspectIban', c);
-            RE_IBAN_START.lastIndex = endPos;
-            done = true;
-          }
-        }
-      }
-    })();
-
-    // 3) البطاقة + فحص Luhn
-    scan(RE_CARD, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      var d = digitsOnly(raw);
-      if (luhnOk(d) || !CONFIG.strictChecks) { claim(s, e, 'card', d); return true; }
-      suspects.card++;
-      claim(s, e, 'suspectCard', d);
-      return true;
-    });
-
-    // 4) الجوال السعودي. المفتاح آخر 9 أرقام، فـ 055… و +96655… يطلعون نفس الرمز
-    scan(RE_PHONE, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      if (RE_DATE_LIKE.test(raw)) return false;
-      claim(s, e, 'phone', digitsOnly(raw).slice(-9));
-      return true;
-    });
-
-    // 4ب) الجوال الدولي من أي دولة (+971… أو 0020…)
-    scan(RE_PHONE_INTL, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      claim(s, e, 'phone', digitsOnly(raw).replace(/^00/, ''));
-      return true;
-    });
-
-    // 4ج) جوالات عربية محلية مشهورة (مصر والعراق والأردن)
-    scan(RE_PHONE_LOCAL, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      claim(s, e, 'phone', digitsOnly(raw));
-      return true;
-    });
-
-    // 5) الهوية أو الإقامة: نخفيها بدون فحص، الإخفاء الزايد أهون من تفويت رقم
-    scan(RE_ID, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      claim(s, e, 'id', raw);
-      return true;
-    });
-
-    // 5ب) هوية الإمارات (784…)
-    scan(RE_ID_AE, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      claim(s, e, 'id', digitsOnly(raw));
-      return true;
-    });
-
-    // 5ج) الرقم القومي المصري (نتأكد من التاريخ وكود المحافظة)
-    scan(RE_ID_EG, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e) || !egIdOk(raw)) return false;
-      claim(s, e, 'id', raw);
-      return true;
-    });
-
-    // 5د) الرقم المدني الكويتي (نتأكد من التاريخ ورقم التحقق)
-    scan(RE_ID_KW, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e) || !kwIdOk(raw)) return false;
-      claim(s, e, 'id', raw);
-      return true;
-    });
-
-    // 5هـ) أي رقم هوية من أي دولة إذا قبله كلمة مثل «رقم الهوية» أو «الرقم الوطني» أو «CPR»
-    scan(RE_ID_KEY, norm, 2, function (s, e, raw) {
-      if (!isFree(s, e)) return false;
-      if (s > 0 && /[A-Za-z]/.test(norm.charAt(s - 1))) return false;
-      claim(s, e, 'id', raw.toUpperCase());
-      return true;
+    // 2) الآيبان والبطاقة والجوال والهوية، من الكاشف المشترك بين الأدوات
+    XBA_NUMBERS.find(norm, taken).forEach(function (n) {
+      var raw = norm.slice(n.s, n.e), d = digitsOnly(raw);
+      if (n.suspect) suspects[n.type]++;
+      if (n.type === 'iban' || n.type === 'id' && /[A-Za-z]/.test(raw)) d = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      // آخر 9 أرقام في الجوال السعودي، فـ 055… و +96655… لهما الرمز نفسه
+      if (n.type === 'phone') d = /^(?:(?:00)?966)?0?5\d{8}$/.test(d) ? d.slice(-9) : d.replace(/^00/, '');
+      claim(n.s, n.e, n.suspect ? (n.type === 'card' ? 'suspectCard' : 'suspectIban') : n.type, d);
     });
 
     // 6) الأسماء اللي كتبها المستخدم: الأطول أول
@@ -1421,6 +1460,10 @@ var XBA = (function () {
       }
     })();
 
+    // عبارة مثل «الاسم 1» بقيت في النص: لا نعطي رقمها لأحد، حتى لا يخلط الاسترجاع بينهما
+    loose.forEach(function (x) { if (isFree(x.s, x.e)) reserved.add(x.id); });
+    var rest = XBA_NUMBERS.rest(norm, taken).map(function (x) { return text.slice(x.s, x.e); });
+
     // الأسماء تاخذ أرقامها بترتيب كتابتها في خانة الأسماء
     for (i = 0; i < names.length; i++) {
       if (nameForms.has(names[i].key)) nameForms.get(names[i].key).forEach(function (original) {
@@ -1449,7 +1492,7 @@ var XBA = (function () {
       if (!foundNames['#' + names[i].key]) missing.push(names[i].text);
     }
 
-    return { text: out, total: total, counts: counts, suspects: suspects, missingNames: missing, existing: existing, used: Array.from(used) };
+    return { text: out, total: total, counts: counts, suspects: suspects, missingNames: missing, existing: existing, used: Array.from(used), rest: rest.filter(function (x, k) { return rest.indexOf(x) === k; }) };
   }
 
   /* ---------- الترجيع ---------- */
@@ -1508,23 +1551,25 @@ var XBA = (function () {
 
   function restore(text, table, expected) {
     text = String(text == null ? '' : text);
-    var restored = 0, unknown = 0, seen = new Set();
+    var restored = 0, unknown = 0, older = 0, seen = new Set(), now = expected && new Set(expected);
     var out = text.replace(RE_TOKEN, function (whole, open, label, separator, num, close) {
       var token = tokenParts(open, label, separator, num, close);
       if (!token) return whole;
       var entry = table.byToken[token.id];
+      // دون قوسين قد تكون «الاسم 1» كلامًا عاديًا، فلا نقبلها إلا من آخر نص
+      if (!open && now && !now.has(token.id)) return whole;
       if (!entry) { unknown++; return whole; }
+      if (now && !now.has(token.id)) older++;
       restored++;
       seen.add(token.id);
       return entry.value;
     });
     var missing = (expected || []).filter(function (id) { return !seen.has(id) && table.byToken[id]; })
       .map(function (id) { return table.byToken[id].token; });
-    return { text: out, restored: restored, unknown: unknown, missing: missing };
+    return { text: out, restored: restored, unknown: unknown, older: older, missing: missing };
   }
 
   return {
-    CONFIG: CONFIG,
     TYPES: TYPES,
     ORDER: ORDER,
     createTable: createTable,
@@ -1983,6 +2028,8 @@ function XBA_RUN_TESTS() {
     }
     if (res.existing) notes.push({ kind: 'warn', title: 'يحتوي النص الأصلي على عبارات تشبه رموز الأداة، وبقيت كما هي.' });
 
+    if (res.rest.length) notes.push({ kind: 'warn', title: 'بقي ظاهرًا، راجعه قبل الإرسال: ' + res.rest.slice(0, 5).map(function (x) { return '\u2066' + x + '\u2069'; }).join('، ') + (res.rest.length > 5 ? '…' : '') });
+
     // شي شكله آيبان ناقص أو مقطوع (مثلًا من قراءة صورة) وما انخفى
     if (/(^|[^A-Za-z])[A-Za-z]{2}[0-9\u0660-\u0669]{2}(?:[ \-]?[0-9\u0660-\u0669]{2,4}){2,}/.test(res.text) && !suspects.iban) {
       notes.push({ kind: 'warn', title: 'يوجد رقم يشبه آيبان ناقصًا أو مقطوعًا، ولم يُخفَ. راجعه بنفسك وصحّحه أو احذفه.' });
@@ -2049,6 +2096,7 @@ function XBA_RUN_TESTS() {
           : 'عدد الرموز غير المعروفة: ' + res.unknown + '، وبقيت كما هي.'
       });
     }
+    if (res.older) notes.push({ kind: 'warn', title: 'في الرد رموز من نص نظّفته قبل هذا، واسترجعنا بياناتها. راجع الرد.' });
     if (res.missing.length) {
       notes.push({ kind: 'warn', title: 'رموز من آخر نص نظّفته لم تظهر في الرد (' + res.missing.length + ').',
         lines: [res.missing.slice(0, 20).join('، ') + (res.missing.length > 20 ? '…' : '')] });

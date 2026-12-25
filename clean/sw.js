@@ -1,5 +1,5 @@
 /* XBA AI · نظّف نصك — ملفات الصفحة وقارئ الصور المحلي */
-var CACHE = 'xba-clean-v14';
+var CACHE = 'xba-clean-v15';
 var FILES = [
   './', 'index.html', 'tesseract.min.js', 'worker.min.js',
   'tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js',

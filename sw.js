@@ -1,5 +1,5 @@
 /* XBA · الرئيسية وأدلة الاستخدام. لكل أداة عامل خدمة مستقل. */
-var CACHE = 'xba-home-v62';
+var CACHE = 'xba-home-v63';
 var FILES = new Set([
   '/ask/', '/ask/app.mjs', '/ask/engine.mjs', '/ask/select.mjs', '/ask/names.mjs', '/ask/words.mjs', '/ask/style.css',
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/theme.css', '/assets/result-card.mjs', '/assets/tasks/chevron.svg', '/assets/tasks/chevron-light.svg',

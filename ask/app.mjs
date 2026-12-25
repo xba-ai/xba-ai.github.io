@@ -1,9 +1,9 @@
-import {createTable,pieces,safeText,restore} from './engine.mjs'
+import {createTable,pieces,safeText,restore,leftovers,usage} from './engine.mjs'
 import {createSelection} from './select.mjs'
 
 const $=id=>document.getElementById(id)
 const EXAMPLE='السلام عليكم، أنا عبدالمحسن الحقباني، وعندي موعد مع د. رائد يوم الأحد. ابنتي ريناد مريضة وأحتاج إلى تغيير الموعد. جوالي 0551234567 ورقم هويتي 1045678912. اكتب لي رسالة اعتذار مهذبة.'
-let text='',choice=null,table=createTable(),mode='mine',copied=false
+let text='',choice=null,table=createTable(),mode='mine',copied=false,sent=null
 
 function show(section,on){$(section).hidden=!on}
 // تمييز العدد: 3 مواضع، 12 موضعًا، 100 موضع
@@ -39,6 +39,9 @@ function draw(focusAt=-1){
   })
  })
  paper.replaceChildren(...nodes)
+ const left=leftovers(text,choice.items())
+ $('left').hidden=!left.length
+ $('left').textContent=left.length?'بقي ظاهرًا: '+left.slice(0,4).map(x=>'\u2066'+x+'\u2069').join('، ')+(left.length>4?'…':'')+'. اضغط عليه لإخفائه.':''
  $('count').textContent=plural(hidden);$('copy').disabled=!hidden
  $('undo').hidden=!choice.canUndo;$('tip').hidden=mode==='safe'
  $('view-mine').setAttribute('aria-pressed',String(mode==='mine'))
@@ -72,7 +75,10 @@ $('hide').addEventListener('click',()=>{
  if(!value.trim()){$('write-note').textContent='الصق نصًا أولًا.';$('source').focus();return}
  $('write-note').textContent=''
  // العودة بالنص نفسه تحفظ ما اختاره المستخدم
- if(value!==text||!choice){text=value;choice=createSelection(text)}
+ if(value!==text||!choice){
+  text=value;choice=createSelection(text)
+  $('reply').value='';$('answer').replaceChildren();$('back-note').textContent='';show('result',false)
+ }
  mode='mine';$('did').textContent=$('copy-note').textContent=''
  show('write',false);show('review',true);show('back',copied);draw()
  scrollTo(0,0);$('count').focus({preventScroll:true})
@@ -95,20 +101,20 @@ $('paper').addEventListener('keydown',event=>{
  event.preventDefault();word.tabIndex=-1;next.tabIndex=0;next.focus()
 })
 $('copy').addEventListener('click',async()=>{
- const safe=safeText(parts())
- if(await copy(safe,'copy-note','نُسخ. الصقه في ChatGPT أو غيره، ثم عد بالرد.')){copied=true;show('back',true)}
+ const list=parts(),safe=safeText(list)
+ if(await copy(safe,'copy-note','نُسخ. الصقه في ChatGPT أو غيره، ثم عد بالرد.')){copied=true;sent=usage(text,list);show('back',true)}
 })
 $('restore').addEventListener('click',()=>{
  const reply=$('reply').value
  if(!reply.trim()){show('result',false);$('back-note').textContent='الصق الرد أولًا.';$('reply').focus();return}
- const done=restore(reply,table)
+ const done=restore(reply,table,sent)
  $('answer').textContent=done.text;show('result',true)
- $('back-note').textContent=done.count===0?'لا توجد رموز مثل [اسم 1] في هذا الرد.':done.unknown?'بقيت رموز لا نعرفها. راجع الرد.':''
+ $('back-note').textContent=done.count===0?'لا توجد رموز مثل [اسم 1] في هذا الرد.':done.unknown?'بقيت رموز لا نعرفها. راجع الرد.':done.older?'في الرد رموز من نص نسخته قبل هذا. راجع الرد.':''
  $('answer').focus({preventScroll:true})
 })
 $('copy-answer').addEventListener('click',()=>copy($('answer').textContent,'back-note','نُسخ الرد.'))
 $('fresh').addEventListener('click',()=>{
- text='';choice=null;table=createTable();copied=false
+ text='';choice=null;table=createTable();copied=false;sent=null
  for(const id of['source','reply'])$(id).value=''
  for(const id of['paper','answer'])$(id).replaceChildren()
  for(const id of['copy-note','back-note','write-note','did'])$(id).textContent=''

@@ -84,6 +84,7 @@ export function redactText(text,terms){
  let clean=normalize(text).replace(/(?<=\p{N})[\u200c\u200d]+(?=\p{N})/gu,'')
    .replace(/(?<![\p{L}\p{M}\p{N}.+_-])[\p{L}\p{M}\p{N}.+_-]+@[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]+/gu,'[بريد]')
    .replace(/SA(?:[ \t\u00a0-]*[0-9٠-٩۰-۹]){22}/gi,'[آيبان]')
+   .replace(/(?<![\d٠-٩۰-۹])(?:(?:\+|[0٠۰]{2})?[9٩۹][6٦۶]{2}[\/_,]?[0٠۰]?|[0٠۰])[5٥۵](?:[\/_,]?[\d٠-٩۰-۹]){8}(?![\d٠-٩۰-۹])|(?<![\d٠-٩۰-۹])[\d٠-٩۰-۹]{4}(?:[\/_][\d٠-٩۰-۹]{4}){3}(?![\d٠-٩۰-۹])/g,'[رقم]')
    .replace(/\+?[\d٠-٩۰-۹](?:[ .\t\u00a0\u202f()‐‑–-]*[\d٠-٩۰-۹]){8,}/g,'[رقم]')
  const names=normalize(terms).split('\n').map(s=>s.trim()).filter(Boolean).sort((a,b)=>b.length-a.length)
  for(const name of names)clean=clean.replaceAll(name,'[مخفي]')
