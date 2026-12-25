@@ -23,9 +23,11 @@ const strengthPanel = byId('strength-panel');
 const blurSurface = document.createElement('canvas');
 const blurContext = blurSurface.getContext('2d', { willReadFrequently: true });
 const fields = ['left', 'top', 'width', 'height'].map(byId);
-const maxBytes = 16 * 1024 * 1024;
-const maxPixels = 12_000_000;
-const maxSide = 8192;
+const maxBytes = 40 * 1024 * 1024;
+// نفتح صور كاميرات الجوال حتى 48 ميغابكسل، ثم نعمل على نسخة ترسمها كل إصدارات Safari (دون 4096 × 4096).
+const maxPixels = 50_000_000;
+const workPixels = 16_000_000;
+const maxSide = 16384;
 
 let source = null;
 let boxes = [];
@@ -164,9 +166,10 @@ function showSelection(rect) {
   selection.hidden = false;
 }
 
-function setImage(image, label) {
+function setImage(image, label, original) {
   cancelGesture();
-  source?.close?.();
+  if (source?.close) source.close();
+  else if (source) source.width = source.height = 0;
   source = image;
   boxes = [];
   const scale = Math.min(1, 1500 / Math.max(image.width, image.height));
@@ -182,7 +185,7 @@ function setImage(image, label) {
   const info = image.width + ' × ' + image.height + ' بكسل';
   byId('coordinate-help').textContent = 'الإحداثيات من الزاوية العلوية اليسرى. أبعاد الصورة ' + info + '.';
   report(error, '');
-  report(imageStatus, label + ' (' + info + ')');
+  report(imageStatus, label + ' (' + info + ')' + (original ? '. صُغّرت الصورة من ' + original + ' لتعمل على كل الأجهزة.' : ''));
   editor.hidden = false;
   render();
   updateControls();
@@ -239,7 +242,20 @@ function validDimensions(image) {
     image.width * image.height <= maxPixels && Math.max(image.width, image.height) <= maxSide;
 }
 
-const dimensionsError = 'أبعاد الصورة كبيرة أو غير صالحة. اختر صورة حتى 12 مليون بكسل، وألا يتجاوز أي ضلع 8192 بكسل.';
+const dimensionsError = 'أبعاد الصورة كبيرة أو غير صالحة. اختر صورة حتى 50 مليون بكسل، وألا يتجاوز أي ضلع 16384 بكسل.';
+
+function reduce(image) {
+  const scale = Math.sqrt(workPixels / (image.width * image.height));
+  if (scale >= 1) return image;
+  const smaller = document.createElement('canvas');
+  smaller.width = Math.floor(image.width * scale);
+  smaller.height = Math.floor(image.height * scale);
+  const target = smaller.getContext('2d');
+  target.imageSmoothingQuality = 'high';
+  target.drawImage(image, 0, 0, smaller.width, smaller.height);
+  image.close();
+  return smaller;
+}
 
 async function openImage(file) {
   if (!file || exporting) return;
@@ -249,7 +265,7 @@ async function openImage(file) {
   loading = true;
   updateControls();
   try {
-    if (file.size > maxBytes) throw new Error('اختر صورة حجمها 16 ميغابايت أو أقل.');
+    if (file.size > maxBytes) throw new Error('اختر صورة حجمها 40 ميغابايت أو أقل.');
     const bytes = await file.arrayBuffer();
     if (opening !== revision) return;
     const info = imageInfo(bytes);
@@ -269,8 +285,12 @@ async function openImage(file) {
       image.close();
       throw new Error(dimensionsError);
     }
+    const original = image.width + ' × ' + image.height;
+    const working = reduce(image);
     loading = false;
-    setImage(image, file.name);
+    // صورة الكاميرا بصيغة PNG ثقيلة جدًا، فنقترح الصيغة نفسها التي جاءت بها.
+    outputFormat.value = info.type === 'image/jpeg' ? 'jpg' : 'png';
+    setImage(working, file.name, working !== image && original);
   } catch (problem) {
     if (opening !== revision) return;
     loading = false;
@@ -374,6 +394,7 @@ example.addEventListener('click', () => {
   ++revision;
   loading = false;
   const sample = document.createElement('canvas');
+  outputFormat.value = 'png';
   sample.width = 960;
   sample.height = 540;
   const ctx = sample.getContext('2d');

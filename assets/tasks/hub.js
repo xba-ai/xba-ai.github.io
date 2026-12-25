@@ -23,71 +23,6 @@ function write(key, values) {
   try { localStorage.setItem('xba-' + key, JSON.stringify(values)); }
   catch { document.querySelector('#storage-note').textContent = 'تعذّر حفظ اختياراتك في هذا المتصفح.'; }
 }
-function normalize(value) {
-  return value.toLowerCase().replace(/[ًٌٍَُِّْـ]/g,'').replace(/[آأإ]/g,'ا').replace(/ة/g,'ه')
-    .replace(/فديو/g,'فيديو').replace(/بي\s*دي\s*اف/g,'pdf');
-}
-const aliases={
- tafqeet:'تفقيط المبلغ تحويل الأرقام إلى كلمات كتابة المبالغ بالحروف',
- metadata:'إزالة حذف مسح بيانات الصورة الموقع الجغرافي',
- 'images-pdf':'تحويل صورة إلى pdf تحويل الصور الى pdf',
- 'pdf-images':'تحويل pdf إلى صورة تحويل pdf الى صور',
- packing:'وش احط بشنطة السفر اغراض الشنطه قائمة شنطة السفر تجهيز الشنط',
- hotel:'كم ليلة ليالي الحجز تكلفة السكن الفندق',
- exchange:'احول عملة عملات دولار ريال سعر الصرف اللي عندك تحويل العملات',
- baggage:'وزن العفش الشنطة شنط السفر زيادة الوزن',
- 'travel-budget':'كم تكلف السفرة ميزانية الرحلة تكلفة السفر',
- flashcards:'فلاش كارد بطاقات حفظ مراجعة الاسئلة',
- 'self-quiz':'اختبرني اسئلة اختبار اختيارات كويز',
- revision:'متى اراجع دروسي مراجعة متباعدة',
- 'reading-plan':'كم صفحة اقرا باليوم توزيع صفحات الكتاب',
- attendance:'نسبة الغياب كم باقي غياب كم اقدر اغيب',
-
- 'hourly-rate':'كم سعر ساعتي كم تسوى ساعة شغلي ساعة شغلك فريلانسر مستقل سعر الساعة اجر الساعة',
- 'project-cost':'بكم اسعر شغلي اسعر مشروعي تسعير خدمة احسب تكلفة المشروع فريلانسر',
- milestones:'اقسم المبلغ على دفعات تقسيم الدفعات دفعة مقدمة عربون',
- delivery:'متى اخلص الشغل متى اسلم المشروع موعد التسليم',
- 'client-offers':'قارن عرضين مشاريع فريلانسر مستقل',
- invitation:'دعوة زواج عرس عزيمة حفلة كرت دعوة تخرج دعوه واتساب',
- guests:'كم عدد الضيوف المعازيم المدعوين تاكيد الحضور',
- seating:'وزع المعازيم توزيع الضيوف على طاولات العرس ترتيب الجلوس',
- 'event-cost':'تكلفة الزواج ميزانية الحفلة كم تكلف العزيمة',
- agenda:'جدول الحفل برنامج الحفلة تنظيم الفقرات',
- 'redact-video':'اغبش وجه بالفيديو تغبيش الوجوه طمس وجه في الفيديو اخفي وجهي',
- 'redact-image':'اغبش صورة اخفي وجه بالصورة اخفي وجهي تمويه الوجوه',
- 'redact-pdf':'اخفي بيانات ملف بي دي اف طمس الكلام',
- 'merge-pdf':'اجمع ملفات بي دي اف ادمج ملفين pdf',
- 'compress-pdf':'اصغر حجم ملف pdf تصغير بي دي اف اضغط',
- 'compress-images':'اصغر حجم الصورة ضغط صور',
- 'scan-qr':'افتح باركود قراءة باركود امسح كود qr',
- qr:'اسوي باركود انشاء كود qr رابط واي فاي شبكة وايفاي',
- wa:'افتح واتس واتساب بدون ما احفظ الرقم واتس اب',
- 'wa-link':'اسوي رابط واتس اب رقمي',
- age:'كم عمري بالميلادي',
- dates:'احول هجري لميلادي ميلادي لهجري',
- bill:'نقسم الحساب قطه قطة المطعم نقسم الفاتورة بيننا',
- trip:'مين يدفع لمين مصاريف السفر قطه الرحلة',
- depart:'متى اطلع من البيت عشان اوصل',
- commute:'مشوار مشاوير الدوام تكلفة المشاوير بنزين الدوام',
- 'free-shipping':'يستاهل الشحن المجاني',
- restore:'رجع جدولك',
- shopping:'مقاضي السوبرماركت قائمة مشتريات',
- 'floor-area':'كم مساحة الغرفة بالمتر احسب مساحة البيت',
- keyboard:'كتبت عربي بالانجليزي كيبورد غلط لغة الكتابة',
- 'clean-link':'شيل التتبع من الرابط',
- scam:'رسالة نصب احتيال نصب واحتيال',
- password:'باسورد كلمة سر قوية توليد',
- 'fuel':'كم يكلف البنزين مشوار بنزين',
- discounts:'خصم فوق خصم',
-};
-function searchTerms(query){
- const words=normalize(query).replace(/[؟?!،.,:؛]/g,' ').trim().split(/\s+/);
- const meaningful=words.filter(w=>!['ابي','ابغي','ابغى','ودي','كيف','وش','لو','سمحت','ممكن','علي','على','في','الي','الى','لي','اداه','عندي','اللي','واحد','من'].includes(w));
- return meaningful.length?meaningful:words;
-}
-function matchesTool(text,word){
- return text.includes(word)||(word.length>=5&&word.startsWith('ال')&&text.includes(word.slice(2)));
-}
 const knownKeys = new Set([...list.querySelectorAll('.hub-card')].map(a=>a.pathname.split('/')[1]));
 const storedTools = key => [...new Set(read(key).filter(item=>knownKeys.has(item)))];
 const favorites = new Set(storedTools('favorites'));
@@ -120,20 +55,9 @@ const cards = [...list.querySelectorAll('.hub-card')].map(link => {
   };
 
   wrap.append(link, star);
-  const keywords = {
-    'merge-pdf': 'دمج بي دي اف', 'split-pdf': 'تقسيم استخراج بي دي اف',
-    'compress-pdf': 'ضغط تصغير بي دي اف', 'pdf-images': 'تحويل PDF JPG PNG',
-    'images-pdf': 'تحويل صور PDF', 'join-images': 'دمج الصور', 'split-image': 'قص تقطيع الصور',
-    'compress-images': 'ضغط تصغير الصور', 'convert-images': 'تحويل صور jpeg png webp',
-    'zip-files': 'ضغط ارشيف', merge: 'دمج جداول اكسل Excel CSV', lists: 'مكرر فرق قوائم', emails: 'ايميل email',
-    digits: 'ارقام عربي انجليزي', count: 'عداد حروف كلمات word count',
-    check: 'iban هوية ضريبة اكسل', restore: 'اكسل ماركداون', names: 'اسماء اكسل',
-    'redact-image': 'صور تغبيش تمويه jpg png', 'redact-video': 'فيديو وجه وجوه تمويه mp4',
-    document: 'وورد docx', invoice: 'باركود فاتورة ضريبة', metadata: 'موقع الكاميرا exif',
-    compare: 'اكسل مقارنة', dates: 'هجري ميلادي تاريخ', rename: 'ضغط zip'
-  };
-  return { wrap, key, title:normalize(name), text: normalize([name, link.querySelector('.hub-desc')?.textContent, key, shortcuts[key]?.[0], keywords[key], aliases[key]].join(' ')) };
+  return { wrap, key, entry: XBA_SEARCH.prepare({ key, name, description: link.querySelector('.hub-desc')?.textContent, label: shortcuts[key]?.[0] }) };
 });
+const entries = cards.map(card => card.entry);
 const results = () => [...list.querySelectorAll('.tool-row:not([hidden]) .hub-card')];
 let savedPage=0;
 const prevPage=document.querySelector('#fav-prev'),nextPage=document.querySelector('#fav-next');
@@ -195,26 +119,21 @@ function render() {
     }));
   }
   if (showWheel) drawWheel(type);
-  const words = searchTerms(search.value);
+  const found = searching ? XBA_SEARCH.find(entries, search.value) : { keys: [], close: false };
+  const matched = new Set(found.keys);
   let outside=0;
-  const order = type==='saved' ? [...favorites] : type==='recent' ? recent : [];
+  const order = searching ? found.keys : type==='saved' ? [...favorites] : type==='recent' ? recent : [];
   const ranking = new Map(order.map((key,i)=>[key,i]));
   const ordered = [...cards];
   if(order.length)ordered.sort((a,b)=>(ranking.get(a.key)??cards.length)-(ranking.get(b.key)??cards.length));
-  else if(searching){
-    const query=normalize(search.value.trim());
-    const score=card=>Number(card.title.includes(query))*4+Number(card.key===query)*3+
-      words.filter(word=>matchesTool(card.title,word)).length;
-    ordered.sort((a,b)=>score(b)-score(a));
-  }
   // Keep Tab and screen reader navigation in the same order as the visible list.
   let cursor=list.firstElementChild;
-  for (const {wrap, key, text} of ordered) {
+  for (const {wrap, key} of ordered) {
     if(cursor!==wrap)list.insertBefore(wrap,cursor);
     cursor=wrap.nextElementSibling;
     const included = type === 'all' || group[type]?.includes(key) ||
       (type === 'saved' && favorites.has(key)) || (type === 'recent' && recent.includes(key));
-    const match=(!(showWheel&&type==='saved')||section[4].includes(key))&&words.every(word=>matchesTool(text,word));
+    const match=(!(showWheel&&type==='saved')||section[4].includes(key))&&(!searching||matched.has(key));
     if(!included&&match)outside++;
     wrap.hidden = !included || !match;
     if (!wrap.hidden) count++;
@@ -225,8 +144,8 @@ function render() {
   }
   document.querySelector('#guides').hidden = !count;
   document.querySelector('#guideCount').textContent = count;
-  document.querySelector('#count').textContent = count ? 'الأدوات المعروضة ' + count :
-    searching ? 'لا توجد أداة بهذا الاسم. جرّب كلمة أقصر.' :
+  document.querySelector('#count').textContent = count ? (found.close ? 'لا توجد أداة لكل كلماتك. هذه أقرب الأدوات.' : 'الأدوات المعروضة ' + count) :
+    searching ? 'لم نجد أداة لهذا الطلب. جرّب كلمة أخرى أو تصفّح الأقسام.' :
     type === 'saved' ? 'افتح قائمة الأدوات واضغط النجمة بجانب الأداة لحفظها هنا.' :
     type === 'recent' ? 'تظهر هنا آخر 8 أدوات فتحتها من الصفحة الرئيسية.' : 'لا توجد نتائج. جرّب تصنيفًا آخر.';
   const expand=document.querySelector('#search-all');

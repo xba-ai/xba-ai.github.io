@@ -1,5 +1,5 @@
 import { loadScript } from '../load-script.mjs';
-import { pageGroups, slices } from './core.mjs';
+import { fit, pageGroups, slices } from './core.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 
 const get = id => document.getElementById(id);
@@ -13,6 +13,7 @@ const numbered = n => String(n).padStart(3, '0');
 let files = [];
 let urls = [];
 let busy = false;
+let reduced = false;
 
 function clearResult() {
   get('output').hidden = true;
@@ -88,6 +89,14 @@ function canvas(width, height, white = false) {
     ctx.fillRect(0, 0, width, height);
   }
   return image;
+}
+// صور الجوالات الحديثة أكبر مما ترسمه بعض المتصفحات، فنصغّرها بدل رفضها.
+function photoCanvas(width, height, white) {
+  const scale = fit(width, height);
+  if (scale < 1) reduced = true;
+  const frame = canvas(Math.max(1, Math.floor(width * scale)), Math.max(1, Math.floor(height * scale)), white);
+  frame.getContext('2d').imageSmoothingQuality = 'high';
+  return { frame, scale };
 }
 function encode(image, type, q = quality()) {
   return new Promise((resolve, reject) => {
@@ -178,8 +187,8 @@ async function imagesPdf() {
   const pdf = await PDFLib.PDFDocument.create();
   for (const file of files) {
     await bitmap(file, async image => {
-      const frame = canvas(image.width, image.height, true);
-      frame.getContext('2d').drawImage(image, 0, 0);
+      const { frame } = photoCanvas(image.width, image.height, true);
+      frame.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
       const jpg = await encode(frame, 'image/jpeg', .94);
       const photo = await pdf.embedJpg(await jpg.arrayBuffer());
       const size = get('paper').value === 'a4' ? [595.28, 841.89] : [image.width * .75, image.height * .75];
@@ -200,13 +209,16 @@ async function combineImages() {
   }
   const widths = dimensions.map(d => d[0]), heights = dimensions.map(d => d[1]);
   const sum = values => values.reduce((a,b) => a+b, 0);
-  const frame = canvas(vertical ? Math.max(...widths) : sum(widths), vertical ? sum(heights) : Math.max(...heights), true);
+  const total = [vertical ? Math.max(...widths) : sum(widths), vertical ? sum(heights) : Math.max(...heights)];
+  const { frame, scale } = photoCanvas(...total, true);
   let offset = 0;
   for (const file of files) {
     await bitmap(file, image => {
-      const x = vertical ? Math.floor((frame.width-image.width)/2) : offset;
-      const y = vertical ? offset : Math.floor((frame.height-image.height)/2);
-      frame.getContext('2d').drawImage(image, x, y);
+      const x = vertical ? Math.floor((total[0]-image.width)/2) : offset;
+      const y = vertical ? offset : Math.floor((total[1]-image.height)/2);
+      // نقرّب الحواف لا الأبعاد، حتى لا يظهر خط بين صورتين متجاورتين.
+      const [left, top, right, bottom] = [x, y, x+image.width, y+image.height].map(value => Math.round(value*scale));
+      frame.getContext('2d').drawImage(image, left, top, right-left, bottom-top);
       offset += vertical ? image.height : image.width;
     });
   }
@@ -231,7 +243,7 @@ async function transformImages() {
       } else {
         const limit = Number(get('edge')?.value || 0);
         const scale = limit ? Math.min(1, limit / Math.max(image.width, image.height)) : 1;
-        const frame = canvas(Math.max(1, Math.round(image.width*scale)), Math.max(1, Math.round(image.height*scale)), type === 'image/jpeg');
+        const { frame } = photoCanvas(Math.max(1, Math.round(image.width*scale)), Math.max(1, Math.round(image.height*scale)), type === 'image/jpeg');
         frame.getContext('2d').drawImage(image, 0, 0, frame.width, frame.height);
         outputs.push(entry('image-' + numbered(index+1) + '.' + ext, await encode(frame, type)));
         frame.width = 0;
@@ -266,6 +278,7 @@ async function run() {
   if (busy) return;
   clearResult();
   busy = true;
+  reduced = false;
   get('controls').disabled = true;
   get('status').textContent = 'جارٍ تجهيز النتيجة على جهازك…';
   try {
@@ -289,7 +302,8 @@ async function run() {
     }
     const larger = total >= original && (tool.startsWith('compress-') || tool === 'zip-files');
     get('summary').textContent = 'قبل · ' + formatSize(original) + '   بعد · ' + formatSize(total) +
-      (larger ? ' — الأصل أصغر أو مساوٍ بالحجم.' : '');
+      (larger ? ' — الأصل أصغر أو مساوٍ بالحجم.' : '') +
+      (reduced ? ' — صُغّرت أبعاد الصور الكبيرة لتعمل على كل الأجهزة.' : '');
     get('output').hidden = false;
     get('output').scrollIntoView({block:'nearest'});
     get('status').textContent = '';

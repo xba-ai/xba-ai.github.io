@@ -26,3 +26,9 @@ export function slices(length, parts) {
     return [start, Math.floor((index + 1) * length / parts) - start];
   });
 }
+
+// أكبر مساحة ترسمها كل إصدارات Safari على الجوال 4096 × 4096، ونبقى دونها.
+export const PHOTO_AREA = 16_000_000;
+export function fit(width, height) {
+  return Math.min(1, Math.sqrt(PHOTO_AREA / (width * height)), 16384 / Math.max(width, height));
+}
