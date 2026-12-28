@@ -105,6 +105,24 @@ export function convertDate(input, reverse) {
   throw Error('تاريخ غير صالح أو خارج نطاق 1900–2100م.');
 }
 
+// تاريخ خاطئ واحد لا يوقف القائمة: نحوّل الباقي ونذكر رقم السطر كما يراه المستخدم.
+export function convertDates(text, reverse) {
+  const rows = [], failed = [];
+  text.split(/\r?\n/).forEach((line, index) => {
+    if (!line.trim()) return;
+    try { rows.push([line, convertDate(line, reverse), '']); }
+    catch (error) {
+      failed.push(index + 1);
+      rows.push([line, '', 'السطر ' + (index + 1) + ': ' + error.message]);
+    }
+  });
+  if (failed.length === rows.length) throw Error(rows.length === 1 ? rows[0][2].replace(/^السطر \d+: /, '') : rows[0][2]);
+  const table = [['الأصل', 'التاريخ المحوّل', 'ملاحظة'], ...rows];
+  if (!failed.length) return { rows: table.map(row => row.slice(0, 2)), notice: '' };
+  const shown = failed.slice(0, 10).join('، ') + (failed.length > 10 ? '، وغيرها' : '');
+  return { rows: table, notice: (failed.length === 1 ? 'راجع السطر ' : 'راجع الأسطر ') + shown };
+}
+
 export function invoice(code) {
   const bytes = Uint8Array.from(atob(code.trim()), c => c.charCodeAt(0));
   const labels = ['البائع', 'الرقم الضريبي', 'التاريخ', 'الإجمالي', 'الضريبة'];
@@ -132,6 +150,20 @@ export function mergeTables(first, second) {
   }
   if (!rows.length || !extra.length) throw Error('أضف صف بيانات على الأقل لكل جدول.');
   return [headers, ...rows, ...extra.map(row => order.map(index => row[index]))];
+}
+
+// الرموز التي تبدأ بصفر والأرقام الطويلة (هوية، جوال دولي، ضريبي) ليست كميات، فتبقى نصًا.
+function amount(cell) {
+  const text = digits(cell).trim().replace(/٬/g, ',').replace(/٫/g, '.');
+  return /^-?(?:0|[1-9]\d{0,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})(?:\.\d{1,6})?$/.test(text) ? Number(text.replace(/,/g, '')) : null;
+}
+// العمود كله أعداد أو كله نص، حتى لا يختلط النوعان في Excel.
+export function numericColumns([headers, ...rows]) {
+  const numeric = headers.map((_, i) => {
+    const filled = rows.map(row => row[i]).filter(cell => String(cell).trim());
+    return filled.length > 0 && filled.every(cell => amount(cell) !== null);
+  });
+  return [headers, ...rows.map(row => row.map((cell, i) => numeric[i] && String(cell).trim() ? amount(cell) : cell))];
 }
 
 export function listCounts(first, second) {

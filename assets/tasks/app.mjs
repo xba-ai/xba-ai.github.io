@@ -1,7 +1,7 @@
 import { loadScript } from '../load-script.mjs';
 import { firstVisibleIndex, visibleRows, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
 import { cleanDocument, visibleWordText, redactText } from './word.mjs';
-import { mergeTables, listCounts, emailList, textStats, numberStyle, digits, check, splitName, parseTable, compare, convertDate, invoice } from './logic.mjs';
+import { mergeTables, numericColumns, listCounts, emailList, textStats, numberStyle, digits, check, splitName, parseTable, compare, convertDates, invoice } from './logic.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 
 const get = id => document.getElementById(id);
@@ -11,9 +11,14 @@ const form = get('workspace');
 let output;
 let download;
 let revision = 0;
+let notice = '';
+const copy = get('copy');
+const copyLabel = copy?.textContent;
 function reset() {
   revision++;
   output = download = null;
+  notice = '';
+  if (copy) copy.textContent = copyLabel;
   get('result').hidden = true;
   get('error').textContent = '';
   get('table').replaceChildren();
@@ -38,6 +43,7 @@ function show(rows) {
   get('summary').textContent = rows.length === 1 ? 'الجدولان متطابقان' :
     'عدد النتائج ' + (rows.length - 1) + (rows.length > 101 ? ' · المعاينة لأول 100 نتيجة' : '');
   if(rows[0]?.length>30)get('summary').textContent+=' · المعاينة لأول 30 عمودًا، والتنزيل يشمل كل الأعمدة.';
+  if (notice) get('summary').textContent += ' · ' + notice;
   get('result').hidden = false;
   get('result').scrollIntoView({ block: 'nearest' });
 }
@@ -112,7 +118,7 @@ for (const fileInput of form.querySelectorAll('input[type=file]:not([data-binary
 }
 async function rowsFor(text, version) {
   const lines = text.split(/\r?\n/).filter(s => s.trim());
-  if (tool === 'merge') return mergeTables(parseTable(text), parseTable(get('other').value));
+  if (tool === 'merge') return numericColumns(mergeTables(parseTable(text), parseTable(get('other').value)));
   if (tool === 'lists') return listCounts(text, get('other').value);
   if (tool === 'emails') return emailList(text);
   if (tool === 'count') return textStats(text);
@@ -138,7 +144,11 @@ async function rowsFor(text, version) {
   }
   if (tool === 'names') return [['الأصل', 'الاسم', 'الأسماء الوسطى', 'العائلة'], ...lines.map(splitName)];
   if (tool === 'compare') return compare(parseTable(text), parseTable(get('other').value));
-  if (tool === 'dates') return [['الأصل', 'التاريخ المحوّل'], ...lines.map(line => [line, convertDate(line, get('kind').value === 'h')])];
+  if (tool === 'dates') {
+    const result = convertDates(text, get('kind').value === 'h');
+    notice = result.notice;
+    return result.rows;
+  }
   if (tool === 'invoice') return invoice(text);
   if (tool === 'document') {
     const clean=redactText(text,get('terms').value);
@@ -209,6 +219,15 @@ get('example').onclick = async () => {
   form.requestSubmit();
 };
 get('clear').onclick = () => { form.reset(); reset(); };
+if (copy) copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(output[1][0]);
+    copy.textContent = 'تم النسخ';
+  } catch {
+    getSelection().selectAllChildren(get('table').rows[1].cells[0]);
+    copy.textContent = 'انسخ النص المحدّد';
+  }
+};
 get('save').onclick = async () => {
   if (download) {
     const link = document.createElement('a');
