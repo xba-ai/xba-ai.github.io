@@ -57,7 +57,7 @@ export function compare(before, after) {
     const map = new Map();
     for (const row of rows.slice(1)) {
       const key = String(row[0]).trim();
-      if (!key || map.has(key)) throw Error('العمود الأول يحتاج معرّفًا فريدًا لكل صف.');
+      if (!key || map.has(key)) throw Error('في العمود الأول قيمة مكررة أو فارغة. ضع فيه رقمًا أو رمزًا لا يتكرر، مثل رقم الطلب.');
       map.set(key, row);
     }
     return map;
@@ -91,7 +91,7 @@ export function convertDate(input, reverse) {
   const [y, m, d] = match.slice(1).map(Number);
   const target = [y, String(m).padStart(2, '0'), String(d).padStart(2, '0')].join('-');
   if (reverse) {
-    let low = Date.UTC(1900, 0, 1) / 86400000, high = Date.UTC(2101, 0, 1) / 86400000;
+    let low = Date.UTC(1900, 0, 1) / 86400000, high = Date.UTC(2100, 11, 31) / 86400000;
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
       const current = hijriDate(mid * 86400000);
@@ -103,7 +103,7 @@ export function convertDate(input, reverse) {
     const ms = Date.UTC(y, m - 1, d);
     if (new Date(ms).toISOString().slice(0, 10) === target) return hijriDate(ms);
   }
-  throw Error('تاريخ غير صالح أو خارج نطاق 1900–2100م.');
+  throw Error('هذا التاريخ غير موجود، أو خارج الأعوام من 1900 إلى 2100 ميلادي.');
 }
 
 // تاريخ خاطئ واحد لا يوقف القائمة: نحوّل الباقي ونذكر رقم السطر كما يراه المستخدم.

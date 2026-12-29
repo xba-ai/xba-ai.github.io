@@ -2,6 +2,7 @@ import '../number-field.mjs';
 import '../show-error.mjs';
 import { loadScript } from '../load-script.mjs';
 import { firstVisibleIndex, visibleRows, hasCutNumbers, cutNumbersNotice, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
+import { csvText } from '../extra/csv-text.mjs';
 import { cleanDocument, visibleWordText, redact } from './word.mjs';
 import { mergeTables, numericColumns, listCounts, emailList, textStats, numberStyle, digits, check, headerRow, splitName, parseTable, compare, convertDates, invoice } from './logic.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
@@ -30,10 +31,12 @@ function reset() {
 }
 form.addEventListener('input', event => {
   event.target.pending = null;
-  event.target.cut = false;
+  event.target.cut = event.target.guessed = false;
+  // يبقى اسم الملف ظاهرًا ما دام النص منه، ويزول عند تعديل النص.
+  if (event.target.matches('textarea')) fileInputs.forEach(input => { if (input.dataset.target === event.target.id) input.value = ''; });
   reset();
 });
-form.addEventListener('reset', () => inputs.forEach(input => { input.pending = null; input.cut = false; }));
+form.addEventListener('reset', () => inputs.forEach(input => { input.pending = null; input.cut = input.guessed = false; }));
 function show(rows) {
   output = rows;
   const table = get('table');
@@ -60,14 +63,15 @@ function errorMessage(error) {
 }
 function workbookRows(file, bytes, target) {
   const csv = /\.csv$/i.test(file.name);
-  const book = csv ? XLSX.read(new TextDecoder('utf-8',{fatal:true}).decode(bytes),
-    {type:'string',raw:true,cellFormula:false}) : readExcel(XLSX,bytes,/\.xls$/i.test(file.name));
+  const source = csv && csvText(bytes);
+  const book = csv ? XLSX.read(source.text, {type:'string',raw:true,cellFormula:false}) : readExcel(XLSX,bytes,/\.xls$/i.test(file.name));
   const sheet = book.Sheets[book.SheetNames[firstVisibleIndex(book)]];
   const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1');
   if (cellCount(range) > 200000) throw Error('اختر ورقة لا تتجاوز 200 ألف خلية.');
   const values=csv?XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '', blankrows: false }):visibleRows(XLSX,sheet,range,true);
   if(!values.length)throw Error('لا توجد بيانات ظاهرة في الورقة الأولى المتاحة.');
   target.cut = !csv && hasCutNumbers(sheet);
+  target.guessed = csv && source.encoding === 'Windows-1256';
   return values
     .map(row => row.map(cell => String(cell).replace(/[\r\n\t]/g, ' ')).join('\t')).join('\n');
 }
@@ -93,14 +97,22 @@ async function imageFrom(file) {
   image.close();
   return canvas;
 }
-for (const fileInput of form.querySelectorAll('input[type=file]:not([data-binary])')) {
+const fileInputs = [...form.querySelectorAll('input[type=file]:not([data-binary])')];
+for (const fileInput of fileInputs) {
+  let chosen;
+  fileInput.addEventListener('click', () => {
+    chosen = new DataTransfer();
+    for (const file of fileInput.files) chosen.items.add(file);
+    fileInput.value = '';
+  });
+  fileInput.addEventListener('cancel', () => { fileInput.files = chosen.files; });
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files[0];
     if (!file) return;
     reset();
     const target = get(fileInput.dataset.target);
     target.value = '';
-    target.cut = false;
+    target.cut = target.guessed = false;
     const token = Symbol();
     target.pending = token;
     try {
@@ -121,9 +133,10 @@ for (const fileInput of form.querySelectorAll('input[type=file]:not([data-binary
         target.value = value;
       }
     } catch (error) {
-      if (target.pending === token) errorMessage(error);
-    } finally {
-      fileInput.value = '';
+      if (target.pending === token) {
+        fileInput.value = '';
+        errorMessage(error);
+      }
     }
   });
 }
@@ -182,6 +195,8 @@ async function rowsFor(text, version) {
   download = { name: 'prompt.txt', blob: new Blob([prompt], { type: 'text/plain;charset=utf-8' }) };
   return [['الأمر الجاهز للنسخ'], [prompt]];
 }
+const EXTENSION = /\.([^./\\]+)$/;
+const baseName = name => name.replace(EXTENSION, '') || name;
 async function binaryResult() {
   const files = Array.from(get('files').files);
   if (!files.length) throw Error('اختر ملفًا أولًا.');
@@ -195,10 +210,11 @@ async function binaryResult() {
   const prefix = get('prefix').value.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '_');
   if (!prefix) throw Error('اكتب بداية الاسم.');
   const entries = files.map((blob, i) => ({
-    name: prefix + '-' + String(i + 1).padStart(3, '0') + (blob.name.match(/\.[^./\\]+$/)?.[0] || ''), blob
+    name: prefix + '-' + String(i + 1).padStart(3, '0') + (blob.name.match(EXTENSION)?.[0] || ''), blob
   }));
   return { name: 'files.zip', blob: await makeZip(entries),
-    rows: [['الاسم الحالي', 'الاسم الجديد'], ...entries.map(e => [e.blob.name, e.name])] };
+    // الصيغة في عمود مستقل، لأن «ملف-001.txt» يظهر في السطر العربي وكأنه مقلوب.
+    rows: [['الاسم الحالي', 'الاسم الجديد', 'الصيغة'], ...entries.map(e => [baseName(e.blob.name), baseName(e.name), e.name.match(EXTENSION)?.[1].toUpperCase() || 'دون صيغة'])] };
 }
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -211,19 +227,40 @@ form.addEventListener('submit', async event => {
       download = result;
       show(result.rows);
     } else {
-      if (!inputs[0].value.trim()) throw Error('أدخل البيانات أولًا.');
+      // أول خانة فارغة بالترتيب، حتى ينتقل المؤشر إلى القائمة الأولى قبل الثانية.
+      const empty = inputs.find(input => input.id !== 'terms' && !input.value.trim());
+      if (empty) {
+        empty.focus({ preventScroll: true });
+        throw Error((inputs.length > 1 && empty.id === 'other' ? 'الخانة الثانية فارغة.' : 'الخانة فارغة.') + ' الصق بياناتك أو اضغط «جرّب بمثال».');
+      }
       const rows = await rowsFor(inputs[0].value, version);
       if (version !== revision) return;
-      if (inputs.some(input => input.cut)) notice = cutNumbersNotice;
+      // الترميز القديم تخمين، فنطلب من الزائر أن يتأكد بعينه.
+      notice = [notice, inputs.some(input => input.cut) && cutNumbersNotice, inputs.some(input => input.guessed) && 'ملف CSV بترميز قديم. تأكد أن العربية تظهر سليمة.'].filter(Boolean).join(' ');
       show(rows);
     }
   } catch (error) {
     if (version === revision) errorMessage(error);
   }
 });
+// مثال الخانة يتبع اتجاه التحويل.
+function dateExample() {
+  const dates = get('kind').value === 'h' ? ['1447-07-12', '1447-12-29'] : ['2026-01-01', '2026-06-15'];
+  inputs[0].placeholder = dates[0];
+  inputs[0].dataset.example = dates.join('\n');
+}
+if (tool === 'dates') {
+  get('kind').addEventListener('change', dateExample);
+  dateExample();
+}
 get('example').onclick = async () => {
   reset();
+  const direction = tool === 'dates' && get('kind').value;
   form.reset();
+  if (direction) {
+    get('kind').value = direction;
+    dateExample();
+  }
   inputs.forEach(input => { input.value = input.dataset.example || ''; });
   if (get('files')) {
     const transfer = new DataTransfer();
@@ -241,7 +278,7 @@ get('example').onclick = async () => {
   // requestSubmit غير متاح قبل iOS 16
   form.querySelector('button:not([type])').click();
 };
-get('clear').onclick = () => { form.reset(); reset(); };
+get('clear').onclick = () => { form.reset(); reset(); if (tool === 'dates') dateExample(); };
 if (copy) copy.onclick = async () => {
   try {
     await navigator.clipboard.writeText(output[1][0]);

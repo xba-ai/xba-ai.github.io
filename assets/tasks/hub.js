@@ -333,13 +333,16 @@ function suggest(keys){
 sample.oninput=()=>{
   picture.value='';
   const v=sample.value.trim().replace(/[٠-٩۰-۹]/g,x=>x.charCodeAt(0)&15);
+  const wanted=XBA_SEARCH.suggest(entries,v);
   suggest(!v?[]:/^https?:\/\//i.test(v)?['url-check','clean-link','qr']:
     /^(?:05|(?:\+|00)?9665)\d{8}$/.test(v.replace(/[ ()-]/g,''))?['wa','sa-phone','qr']:
-    /^\d+(?:[.٫]\d+)?$/.test(v)?['tafqeet','vat','bill']:['clean','diff','count','keyboard']);
+    /^\d+(?:[.٫]\d+)?$/.test(v)?['tafqeet','vat','bill']:wanted.length?wanted:['clean','diff','count','keyboard']);
+  if(v)suggestion.scrollIntoView({block:'nearest'});
 };
 function suggestImage(file){
   sample.value='';
   suggest(file?.type.startsWith('image/')?['compress-images','redact-image','convert-images','metadata','scan-qr']:[]);
+  if(file)suggestion.scrollIntoView({block:'nearest'});
 }
 picture.onchange=()=>suggestImage(picture.files[0]);
 smart.ondragover=e=>e.preventDefault();

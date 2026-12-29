@@ -67,7 +67,7 @@ function draw(){
     button('تقديم',()=>move(i,i-1),!i);
     button('تأخير',()=>move(i,i+1),i===pages.length-1);
     button('تدوير',()=>{history.push(pages.slice());pages[i]={...item,angle:(item.angle+90)%360};draw()});
-    button('حذف',()=>{history.push(pages.slice());pages.splice(i,1);draw()},pages.length===1);
+    button('احذف',()=>{history.push(pages.slice());pages.splice(i,1);draw()},pages.length===1);
     return box;
   }));
 }

@@ -1,12 +1,10 @@
 // يعرض نتيجة الأداة في بطاقة: الرقم الأهم أولًا ثم التفاصيل.
 // يقرأ نص النتيجة نفسه ولا يحسب شيئًا. إذا لم يتعرّف على النص يعيد null ويبقى مربع النص.
-const decimal='بالصيغة العشرية'
 const dot=' · '
 const parsers={
  // «عنوان 12 وحدة». العناوين هنا من الأداة نفسها ولا تحتوي أرقامًا.
  first(line){
   if(line.endsWith('.'))return null
-  if(line.endsWith(decimal))return [decimal,line.slice(0,-decimal.length).trim()]
   const m=line.match(/^(\D*?[^\d\s×-])\s+((?:× |-)?\d.*)$/)
   return m&&[m[1],m[2]]
  },
@@ -107,11 +105,11 @@ export function resultCard(key,text,args=[]){
  const {main,name,names={},parse='first',split='\n',prefix}=cards[key]
  const lines=text.split(split).map(line=>line.trim()).filter(Boolean)
  if(lines.length>60)return null
- let at=-1
+ let at=-1,known=''
  if(typeof main==='number')at=main<0?lines.length+main:main
  else if(main)for(const start of [typeof main==='function'?main(args):main].flat()){
   at=lines.findIndex(line=>line.startsWith(start+' '))
-  if(at>=0)break
+  if(at>=0){known=start;break}
  }
  if(main!==undefined&&!lines[at])return null
  const cells=lines.map((line,i)=>{
@@ -121,6 +119,8 @@ export function resultCard(key,text,args=[]){
  })
  if(main===undefined)return cells.some(cell=>cell.label)?{rows:cells}:null
  let {label,value=lines[at]}=cells[at]
+ // «نقطة الطلب قطعتان»: لا رقم يفصل العنوان عن قيمته، فنفصل بالعنوان المعروف.
+ if(!label&&known){label=known;value=lines[at].slice(known.length+1)}
  if(prefix&&label)label=prefix+dot+label.replace(/^\d+\. /,'')
  if(name)label=name
  if(!label)return null

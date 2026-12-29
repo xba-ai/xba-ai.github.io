@@ -1,6 +1,6 @@
 import {entries} from './entries.mjs'
 import {catalog} from './catalog.mjs'
-import {lineCents,hotelCost,questionPairs,hourlyRate,projectCost,check,lines,rows,num,fmt,compute,phone,local} from './logic.mjs'
+import {floorArea,lineCents,hotelCost,questionPairs,hourlyRate,projectCost,check,lines,rows,num,fmt,compute,phone,local} from './logic.mjs'
 import {secure,random} from './security.mjs'
 import {hasCard,resultCard,drawCard} from '../result-card.mjs'
 import {numberField} from '../number-field.mjs'
@@ -21,12 +21,14 @@ function make(tag,text,parent=visual){
  parent.append(el)
  return el
 }
+// النص الظاهر فقط. القيمة المحسوبة تبقى كما هي.
+const optionNames={Mbps:'ميغابت في الثانية (Mbps)',MBps:'ميغابايت في الثانية (MBps)'}
 const inputs=fields.map(({name,type,sample},i)=>{
  const label=make('label',name,$('fields'))
  const select=type.includes('/')
  const input=make(select?'select':type==='m'?'textarea':'input','',label)
  input.id='field'+i
- if(select)for(const item of type.split('/'))input.add(new Option(item,item))
+ if(select)for(const item of type.split('/'))input.add(new Option(optionNames[item]||item,item))
  else if(type==='m'){input.rows=4;input.maxLength=100000}
  else{
   input.type=({n:'number',i:'number',o:'text',t:'text'})[type]||type
@@ -56,7 +58,7 @@ function configureQr(){
  main.required=true
  previous.replaceWith(main)
  inputs[1]=main
- const wifi=kind.value==='شبكة WPA',contact=kind.value==='بطاقة اتصال'
+ const wifi=kind.value==='شبكة واي فاي',contact=kind.value==='بطاقة تواصل'
  main.parentElement.firstChild.textContent=wifi?'اسم الشبكة':contact?'اسم الشخص':kind.value==='هاتف'?'رقم الهاتف':'النص أو الرابط'
  if(multiline)main.rows=4
  else main.type=kind.value==='هاتف'?'tel':'text'
@@ -91,7 +93,7 @@ function reset(){
  run.disabled=false
 }
 window.addEventListener('pagehide',event=>{
- if(key==='scan-qr'||key==='qr'&&inputs[0].value==='شبكة WPA'){reset();if(key==='qr')inputs[2].value=''}
+ if(key==='scan-qr'||key==='qr'&&inputs[0].value==='شبكة واي فاي'){reset();if(key==='qr')inputs[2].value=''}
  else if(event.persisted&&(key==='focus'||key==='vcard'))return
  else stop()
 })
@@ -271,7 +273,7 @@ function shop(s){
  update()
 }
 function focusTimer(a,b){
- check(a<=1440&&b<=1440)
+ check(a<=1440&&b<=1440,'اكتب مدة لا تزيد على 1440 دقيقة (24 ساعة).')
  let end=Date.now()+a*60000,paused=0
  const clock=make('strong',''),toggle=action('إيقاف مؤقت')
  toggle.onclick=()=>{
@@ -307,7 +309,7 @@ function choose(a){
  animation.onfinish=()=>{if(v===version)show(options[pick])}
 }
 async function qrCanvas(text){
- check(new TextEncoder().encode(text).length<=1500,'اختصر المحتوى إلى 1500 بايت.')
+ check(new TextEncoder().encode(text).length<=1500,'النص أطول من سعة الرمز. اختصره إلى نحو 700 حرف عربي.')
  const {qrcode}=await import('./qrcode.mjs')
  qrcode.stringToBytes=s=>Array.from(new TextEncoder().encode(s))
  const qr=qrcode(0,'M')
@@ -361,7 +363,7 @@ async function execute(example){
  try{
   const args=inputs.map((el,i)=>{
    const type=fields[i].type
-   const val=el.type==='password'||key==='encrypt'||(key==='qr'&&inputs[0].value==='شبكة WPA')?el.value:el.value.trim()
+   const val=el.type==='password'||key==='encrypt'||(key==='qr'&&inputs[0].value==='شبكة واي فاي')?el.value:el.value.trim()
    if(el.required)check(val.length,'أكمل الحقول المطلوبة.')
    return type==='n'||type==='i'?num(val):val
   })
@@ -376,16 +378,16 @@ async function execute(example){
   else if(key==='choose')choose(a)
   else if(key==='qr'){
    const escape=x=>x.replace(/[\\;,:"]/g,'\\$&')
-   const payload=a==='هاتف'?'tel:+'+phone(b):a==='شبكة WPA'?'WIFI:T:WPA;S:'+escape(b)+';P:'+escape(c)+';;':a==='بطاقة اتصال'?'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:'+escape(b)+'\r\nTEL:+'+phone(c)+'\r\nEND:VCARD':b
-   if(a==='شبكة WPA')check(c,'أدخل كلمة الشبكة.')
+   const payload=a==='هاتف'?'tel:+'+phone(b):a==='شبكة واي فاي'?'WIFI:T:WPA;S:'+escape(b)+';P:'+escape(c)+';;':a==='بطاقة تواصل'?'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:'+escape(b)+'\r\nTEL:+'+phone(c)+'\r\nEND:VCARD':b
+   if(a==='شبكة واي فاي')check(c,'أدخل كلمة مرور الشبكة.')
    const canvas=await qrCanvas(payload)
    if(v!==version)return
    visual.append(canvas);link('نزّل الصورة',canvas.toDataURL()).download='xba-qr.png'
   }else if(key==='scan-qr'){
    const file=inputs[0].files[0]
-   check(example||file&&file.size<=15000000,'اختر صورة حتى 15 ميغابايت.')
+   check(example||file&&file.size<=15000000,file?'حجم الصورة أكبر من 15 ميغابايت. اختر صورة أصغر.':'اختر صورة فيها رمز QR أولًا. الحد 15 ميغابايت.')
    const img=example?await qrCanvas('مثال عربي XBA'):await createImageBitmap(file)
-   text=scan(img);img.close?.();check(text,'لم نجد رمزًا واضحًا.')
+   text=scan(img);img.close?.();check(text,'لم يظهر رمز QR واضح في الصورة. قصّ الصورة حول الرمز أو صوّره من قرب.')
   }else{
    text=await secure(key,args)??compute(key,args)
    if(v!==version)return
@@ -422,7 +424,7 @@ async function execute(example){
   }
   if(v===version){show(text,args);offerNext(text,args)}
  }catch(e){
-  if(v===version){visual.replaceChildren();$('error').textContent=/[ء-ي]/.test(e.message)?e.message:'تعذّر التنفيذ. تحقق من القيم والصيغة ودعم المتصفح.'}
+  if(v===version){visual.replaceChildren();$('error').textContent=/[ء-ي]/.test(e.message)?e.message:'تعذّر إكمال الطلب. راجع ما كتبته، ثم حدّث الصفحة وحاول مرة أخرى.'}
  }finally{
   if(v===version){
    run.disabled=false
@@ -459,13 +461,14 @@ const routes={
  'floor-area':[['tiles',0,'احسب البلاط للمساحة الإجمالية']]
 }
 const transferKey='xba-next-tool'
+const areaText=text=>{const {total,scale}=floorArea(text);return String(Number(total)/Number(scale))}
 function offerNext(text,args){
  for(const [target,index,label] of routes[key]||[]){
   action(label).onclick=()=>{
    const value=key==='hotel'?String(hotelCost(...args).total):
     key==='hourly-rate'?String(hourlyRate(...args)):
     key==='project-cost'?String(projectCost(...args).total):
-    key==='post'?args[1]:key==='floor-area'?String(rows(args[0],3).reduce((t,[,x,y])=>t+x*y,0)):text
+    key==='post'?args[1]:key==='floor-area'?areaText(args[0]):text
    try{
     sessionStorage.setItem(transferKey,JSON.stringify({from:key,target,index,value,created:Date.now()}))
     location.assign('/'+target+'/#continue')

@@ -2,7 +2,7 @@ const roots = {"daily": ["يوميات", "date", "#E3C58C", "#6B4A12"], "money":
 const tabs = {"daily": ["daily", "house", "time", "travel", "road", "journey"], "time": ["daily", "house", "time", "travel", "road", "journey"], "travel": ["daily", "house", "time", "travel", "road", "journey"], "money": ["money", "trade", "store"], "trade": ["money", "trade", "store"], "work": ["work", "study-tools", "productivity", "freelance", "practice"], "study-tools": ["work", "study-tools", "productivity", "freelance", "practice"], "productivity": ["work", "study-tools", "productivity", "freelance", "practice"], "social": ["social", "posts", "content", "events"], "posts": ["social", "posts", "content", "events"], "texts": ["texts", "extract"], "extract": ["texts", "extract"], "security": ["security", "protect", "privacy"], "protect": ["security", "protect", "privacy"], "privacy": ["security", "protect", "privacy"], "pdf": ["pdf", "images", "other-files"], "images": ["pdf", "images", "other-files"], "other-files": ["pdf", "images", "other-files"], "tables": ["tables", "sheet-tools"], "sheet-tools": ["tables", "sheet-tools"], "house": ["daily", "house", "time", "travel", "road", "journey"], "road": ["daily", "house", "time", "travel", "road", "journey"], "store": ["money", "trade", "store"], "content": ["social", "posts", "content", "events"], "freelance": ["work", "study-tools", "productivity", "freelance", "practice"], "events": ["social", "posts", "content", "events"], "practice": ["work", "study-tools", "productivity", "freelance", "practice"], "journey": ["daily", "house", "time", "travel", "road", "journey"]};
 const sections = {"daily": ["يوميات", "date", "#E3C58C", "#6B4A12", ["choose", "shopping", "sleep", "focus", "units", "draw", "colors", "recipe"]], "time": ["الوقت والتاريخ", "date", "#E3C58C", "#6B4A12", ["countdown", "age", "dates", "zones", "duration", "shift-time", "sum-time", "playback"]], "travel": ["السفر", "date", "#E3C58C", "#6B4A12", ["trip", "bill", "fuel", "prices", "zones", "depart", "parking", "commute"]], "money": ["الميزانية", "coin", "#9CCFB3", "#1E5C45", ["budget", "savings", "subs", "percent", "bill", "prices", "offers", "discounts"]], "trade": ["التجارة", "coin", "#9CCFB3", "#1E5C45", ["vat", "pricing", "break-even", "commission", "quote", "receipt", "tafqeet", "invoice"]], "work": ["العمل", "spark", "#C2B6E4", "#4B3F7E", ["jobs", "shifts", "leave", "lateness", "assign", "meeting", "priority", "duration"]], "study-tools": ["الدراسة", "spark", "#C2B6E4", "#4B3F7E", ["study", "gpa", "grades", "focus", "reading", "countdown", "exam-time"]], "productivity": ["الإنتاجية", "spark", "#C2B6E4", "#4B3F7E", ["prompt", "screen-guide", "rename", "zip-files", "uuid", "transfer-time"]], "social": ["التواصل", "mail", "#8CC7D0", "#1F5866", ["wa", "wa-link", "qr", "scan-qr", "vcard", "format-message", "sa-phone"]], "posts": ["المنشورات", "mail", "#8CC7D0", "#1F5866", ["thread", "post", "bio", "decorate", "count", "colors"]], "texts": ["الكتابة", "edit", "#E3C58C", "#6B4A12", ["keyboard", "diff", "marks", "stretch", "bullets", "replace-all", "reading", "count"]], "extract": ["الاستخراج", "edit", "#E3C58C", "#6B4A12", ["phones", "links", "emails", "names", "digits", "sa-phone", "invisible"]], "security": ["الفحص", "shield", "#9CCFB3", "#1E5C45", ["url-check", "domain", "scam", "strength", "permissions", "invisible", "clean-link"]], "protect": ["الحماية", "shield", "#9CCFB3", "#1E5C45", ["password", "phrase", "encrypt", "decrypt", "digest", "hash-match", "uuid"]], "privacy": ["الخصوصية", "shield", "#9CCFB3", "#1E5C45", ["clean", "sheet", "document", "inspect", "redact-video", "redact-image", "redact-pdf", "metadata"]], "pdf": ["PDF", "paper", "#C2B6E4", "#4B3F7E", ["organize-pdf", "ocr-pdf", "merge-pdf", "split-pdf", "compress-pdf", "pdf-images", "images-pdf", "redact-pdf"]], "images": ["الصور", "paper", "#C2B6E4", "#4B3F7E", ["join-images", "split-image", "compress-images", "convert-images", "metadata", "redact-image"]], "other-files": ["ملفات أخرى", "paper", "#C2B6E4", "#4B3F7E", ["zip-files", "rename", "document", "redact-video", "screen-guide"]], "tables": ["الجداول", "table", "#8CC7D0", "#1F5866", ["rattib", "check", "compare", "merge", "lists", "split-sheet", "csv-ar", "restore"]], "sheet-tools": ["تنظيف وفحص", "table", "#8CC7D0", "#1F5866", ["sheet", "inspect", "names", "check", "digits"]], "house": ["المنزل", "date", "#E3C58C", "#6B4A12", ["floor-area", "tiles", "paint", "appliance", "stock"]], "road": ["السيارة", "date", "#E3C58C", "#6B4A12", ["arrival", "mileage", "ride-share", "transport", "service-date"]], "store": ["المتجر", "coin", "#9CCFB3", "#1E5C45", ["order-profit", "free-shipping", "reorder", "parcel", "ad-return", "funnel"]], "content": ["المحتوى", "mail", "#8CC7D0", "#1F5866", ["campaign-link", "tags", "publish-plan", "chapters", "aspect", "engagement"]], "freelance": ["العمل الحر", "spark", "#C2B6E4", "#4B3F7E", ["hourly-rate", "project-cost", "milestones", "delivery", "client-offers"]], "events": ["المناسبات", "mail", "#8CC7D0", "#1F5866", ["invitation", "guests", "seating", "event-cost", "agenda"]], "practice": ["المراجعة", "spark", "#C2B6E4", "#4B3F7E", ["flashcards", "self-quiz", "revision", "reading-plan", "attendance"]], "journey": ["تجهيز السفر", "date", "#E3C58C", "#6B4A12", ["packing", "hotel", "exchange", "baggage", "travel-budget"]]};
 const shortcuts = {
-  'packing':['الشنطة','list'],
+  'packing':['الحقيبة','list'],
   'hotel':['الفندق','date'],
   'exchange':['الصرف','swap'],
   'baggage':['الأمتعة','table'],
@@ -50,7 +50,7 @@ const shortcuts = {
 
   'recipe':['الوصفة','edit'],
   'shift-time':['فرق وقت','date'],
-  'sum-time':['جمع المدد','list'],
+  'sum-time':['جمع الساعات','list'],
   'playback':['المشاهدة','video'],
   'depart':['موعد الخروج','date'],
   'parking':['المواقف','coin'],
@@ -59,7 +59,7 @@ const shortcuts = {
   'transfer-time':['التحميل','screen'],
   'exam-time':['وقت الاختبار','date'],
 
-  'bill':['الفاتورة','coin'],
+  'bill':['تقسيم فاتورة','coin'],
   'countdown':['كم باقي؟','date'],
   'fuel':['الوقود','coin'],
   'prices':['الأسعار','sort'],
@@ -101,11 +101,11 @@ const shortcuts = {
   'study':['المذاكرة','list'],
   'keyboard':['الكيبورد','edit'],
   'diff':['المقارنة','swap'],
-  'sa-phone':['الجوال','person'],
+  'sa-phone':['توحيد الجوال','person'],
   'marks':['التشكيل','erase'],
   'stretch':['التطويل','erase'],
   'links':['الروابط','list'],
-  'phones':['الأرقام','person'],
+  'phones':['أرقام الجوال','person'],
   'reading':['القراءة','date'],
   'bullets':['قائمة','list'],
   'replace-all':['استبدال','edit'],
@@ -115,13 +115,13 @@ const shortcuts = {
   'domain':['المضيف','scan'],
   'encrypt':['تشفير','shield'],
   'decrypt':['فك التشفير','shield'],
-  'invisible':['محارف','scan'],
+  'invisible':['رموز خفية','scan'],
   'hash-match':['بصمتان','check'],
   'phrase':['عبارة مرور','spark'],
   'permissions':['الأذونات','shield'],
 
   'password':['كلمة مرور','shield'],
-  'clean-link':['الروابط','erase'],
+  'clean-link':['إزالة التتبّع','erase'],
   'uuid':['معرّفات','list'],
   'digest':['بصمة نص','scan'],
   'age':['العمر','person'],
@@ -139,13 +139,13 @@ const shortcuts = {
   'merge-pdf':['دمج','add'], 'split-pdf':['تقسيم','cut'], 'compress-pdf':['ضغط','shrink'],
   'pdf-images':['PDF إلى صور','photo'], 'images-pdf':['صور إلى PDF','paper'], 'redact-pdf':['طمس PDF','mask'],
   'join-images':['دمج','add'], 'split-image':['تقسيم','cut'], 'compress-images':['ضغط','shrink'],
-  'convert-images':['تحويل','swap'], metadata:['مسح الأثر','erase'], 'redact-image':['طمس صورة','mask'],
+  'convert-images':['تحويل','swap'], metadata:['بيانات الصورة','erase'], 'redact-image':['طمس صورة','mask'],
   rattib:['ترتيب','sort'], check:['فحص','check'], compare:['مقارنة','swap'], merge:['دمج','add'],
-  lists:['قائمتان','list'], names:['الأسماء','person'], restore:['استرجاع','table'],
-  tafqeet:['تفقيط','coin'], invoice:['الفاتورة','scan'], dates:['التاريخ','date'],
+  lists:['قائمتان','list'], names:['الأسماء','person'], restore:['جدول إلى Excel','table'],
+  tafqeet:['تفقيط','coin'], invoice:['قراءة فاتورة','scan'], dates:['التاريخ','date'],
   prompt:['جهّز أمرك','spark'], emails:['البريد','mail'], count:['عدّ الكلمات','list'],
-  digits:['الأرقام','swap'], rename:['تسمية','edit'], 'zip-files':['ضغط ZIP','shrink'],
-  clean:['نص','list'], sheet:['جدول','table'], document:['مستند','paper'],
+  digits:['شكل الأرقام','swap'], rename:['تسمية','edit'], 'zip-files':['ضغط ZIP','shrink'],
+  clean:['إخفاء من نص','list'], sheet:['إخفاء من جدول','table'], document:['إخفاء من Word','paper'],
   'redact-video':['طمس فيديو','video'], 'screen-guide':['حوّل شرحك','screen']
 };
 const icons = {

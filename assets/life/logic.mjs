@@ -1,4 +1,5 @@
 import {cityZone} from './cities.mjs'
+import {counted,countedParts} from '../counted.mjs'
 export const check=(ok,msg='راجع القيم المدخلة.')=>{if(!ok)throw Error(msg)}
 export const digits=s=>s.replace(/[٠-٩۰-۹]/g,x=>x.charCodeAt(0)&15).replaceAll('٫','.')
 export const lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
@@ -18,7 +19,7 @@ export function rows(s,n,k=n-1){
  })
 }
 export const sum=a=>a.reduce((t,x)=>t+x,0)
-export const fmt=n=>{check(Number.isFinite(n),'تحقق من القيم، لا يمكن القسمة على صفر.');return n.toLocaleString('en-US',{maximumFractionDigits:2})}
+export const fmt=n=>{check(Number.isFinite(n),'لا يمكن الحساب بالرقم 0 هنا. اكتب رقمًا أكبر من 0.');return n.toLocaleString('en-US',{maximumFractionDigits:2})}
 const join=a=>a.join('\n')
 const list=a=>join(a.map((x,i)=>i+1+'. '+x))
 const pad=n=>String(n).padStart(2,'0')
@@ -26,8 +27,9 @@ export const local=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].joi
 export const day=(s,i)=>new Date(Date.parse(s)+i*86400000).toISOString().slice(0,10)
 const duration=m=>Math.floor(m/60)+' س و'+m%60+' د'
 const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3))
-const ratio=(n,d)=>{check(d>0,'المقام يجب أن يكون أكبر من صفر.');return n/d}
+const ratio=(n,d,msg='لا يمكن الحساب بالرقم 0 هنا. اكتب رقمًا أكبر من 0.')=>{check(d>0,msg);return n/d}
 const money=(s,n)=>s+' '+fmt(n)
+const payers=n=>counted(n,'شخص')+' يدفع '+(n===1?'':n===2?'كل منهما ':'كل منهم ')
 function compare(a,unit){
  check(a.length>=2,'أدخل خيارين على الأقل.')
  return list(a.sort((x,y)=>x[1]-y[1]).map(([name,n])=>name+' · '+Number(n.toPrecision(9))+' '+unit))
@@ -67,10 +69,26 @@ export function phone(s,sa=false){
  let v=raw.replace(/^\+/,'').replace(/^00/,'')
  if(/^05\d{8}$/.test(v))v='966'+v.slice(1)
  v=v.replace(/^9660(?=5\d{8}$)/,'966')
- if(sa)check(/^9665\d{8}$/.test(v),'راجع رقم الجوال ومفتاح الدولة.')
+ if(sa)check(/^9665\d{8}$/.test(v),'اكتب رقم جوال سعوديًا مثل 0500000000.')
  else if(v.startsWith('966'))check(/^966(?:[15]\d{8}|9200\d{5}|800\d{7})$/.test(v),'راجع الرقم بعد مفتاح الدولة 966.')
  else check(full?/^[1-9]\d{7,14}$/.test(v)&&!/^5\d{8}$/.test(v):WITH_CODE.test(v),'اكتب رقمًا سعوديًا مثل 0500000000، أو ابدأ بمفتاح الدولة مثل \u2066+971500000000\u2069.')
  return v
+}
+function saudiPhones(text){
+ const found=[]
+ text.split(/\r?\n/).forEach((line,i)=>{
+  if(!line.trim())return
+  try{found.push(phone(line,true))}
+  catch{throw Error('الرقم في السطر '+(i+1)+' غير سعودي أو غير مكتمل. اكتبه مثل 0500000000.')}
+ })
+ return found
+}
+// المساحات بأعداد صحيحة على مقياس واحد، فلا يظهر فرق 0.01 م² من التقريب.
+export function floorArea(text){
+ const sides=rows(text,3),[values,scale]=aligned(sides.flatMap(r=>r.slice(1)))
+ check(values.every(n=>n>0n),'أدخل أبعادًا أكبر من صفر.')
+ const rooms=sides.map(([name],i)=>[name,values[2*i]*values[2*i+1]])
+ return {rooms,scale:scale*scale,total:rooms.reduce((t,[,n])=>t+n,0n)}
 }
 function secondsText(seconds){
  const n=Math.round(seconds)
@@ -98,13 +116,13 @@ function aligned(values){
  return [parts.map(([n,d])=>n*(scale/d)),scale]
 }
 function wholeRatio(n,d,up=false){
- check(d>0n,'لا يمكن القسمة على صفر.')
+ check(d>0n,'لا يمكن الحساب بالرقم 0 هنا. اكتب رقمًا أكبر من 0.')
  const value=Number((up?n+d-1n:n)/d)
  check(Number.isSafeInteger(value),'النتيجة كبيرة جدًا.')
  return value
 }
 function roundRatio(n,d){
- check(d>0n,'لا يمكن القسمة على صفر.')
+ check(d>0n,'لا يمكن الحساب بالرقم 0 هنا. اكتب رقمًا أكبر من 0.')
  return (n+d/2n)/d
 }
 function safeCents(value){
@@ -198,7 +216,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
   return join([...plan.keys()].sort().map(date=>date+' · '+plan.get(date).join('، ')))
  }
  case 'reading-plan':{
-  check(b>=a&&d<=3660,'راجع ترتيب الصفحات واختر مدة لا تتجاوز 3660 يومًا.')
+  check(b>=a&&d<=3660,'يجب أن تكون آخر صفحة بعد أول صفحة، والمدة 3660 يومًا أو أقل.')
   const pages=b-a+1,n=Math.min(d,pages)
   let start=a
   const result=Array.from({length:n},(_,i)=>{
@@ -210,7 +228,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
   return join(['إجمالي الصفحات '+pages,...result,...(d>n?['أيام متاحة للمراجعة '+(d-n)]:[])])
  }
  case 'attendance':{
-  check([b,c].every(Number.isInteger)&&a>=b&&b>=c&&d<=100,'راجع عدد المحاضرات والحضور والنسبة المطلوبة.')
+  check([b,c].every(Number.isInteger)&&a>=b&&b>=c&&d<=100,'اكتب أعدادًا صحيحة. يجب ألا يزيد حضورك على المحاضرات المنعقدة، ولا المنعقدة على الإجمالي.')
   const need=Math.max(0,Math.ceil(Number((a*d/100).toPrecision(14)))-c)
   const remaining=a-b
   return join([b?'الحضور الحالي '+fmt(100*c/b)+'٪':'لم تبدأ المحاضرات بعد','المتبقي '+remaining,need>remaining?'لا يمكن بلوغ الهدف حتى بحضور كل المتبقي.':'المطلوب حضوره من المتبقي '+need,'أعلى نسبة ممكنة '+fmt((c+remaining)*100/a)+'٪'])
@@ -282,7 +300,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
  }
  case 'agenda':{
   let cursor=minutes(a)
-  const stamp=t=>pad(Math.floor(t/60)%24)+':'+pad(t%60)+(t>=1440?' (+'+Math.floor(t/1440)+' يوم)':'')
+  const stamp=t=>pad(Math.floor(t/60)%24)+':'+pad(t%60)+(t>=2880?' (بعد '+counted(Math.floor(t/1440),'يوم',true)+')':t>=1440?' (اليوم التالي)':'')
   const plan=rows(b,2).map(([label,n])=>{
    check(Number.isInteger(n)&&n>0&&n<=1440,'اكتب مدة كل فقرة بالدقائق الكاملة بين 1 و1440.')
    const start=stamp(cursor)
@@ -305,7 +323,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
  case 'reorder':{
   check([a,c,d].every(Number.isInteger)&&b>0,'أدخل أعدادًا صحيحة للقطع والأيام ومتوسط مبيعات أكبر من صفر.')
   const threshold=Math.ceil(Number((b*c+d).toPrecision(14)))
-  return join(['نقطة الطلب '+threshold+' قطعة',a<=threshold?'بلغت نقطة إعادة الطلب.':'المتبقي حتى نقطة الطلب '+(a-threshold)+' قطعة','المخزون يكفي تقريبًا '+fmt(a/b)+' يوم'])
+  return join(['نقطة الطلب '+counted(threshold,'قطعة'),a<=threshold?'بلغت نقطة إعادة الطلب.':'المتبقي حتى نقطة الطلب '+counted(a-threshold,'قطعة'),'المخزون يكفي نحو '+counted(a/b,'يوم',true)])
  }
  case 'parcel':{
   check([a,b,c,d,e].every(x=>x>0),'الأبعاد والوزن والمعامل يجب أن تكون أكبر من صفر.')
@@ -375,18 +393,17 @@ export function compute(key,[a,b,c,d,e,f,g]){
   return join(['إجمالي التفاعلات '+fmt(total),'نسبة التفاعل بالوصول '+fmt(total*100/a)+'٪'])
  }
  case 'floor-area':{
-  const rooms=rows(a,3)
-  const areas=rooms.map(([,x,y])=>{check(x>0&&y>0,'أدخل أبعادًا أكبر من صفر.');return x*y})
-  return join([...rooms.map(([name],i)=>name+' · '+fmt(areas[i])+' م²'),'المجموع '+fmt(sum(areas))+' م²'])
+  const {rooms,scale,total}=floorArea(a),show=n=>fmt(Number(roundRatio(n*100n,scale))/100)+' م²'
+  return join([...rooms.map(([name,n])=>name+' · '+show(n)),'المجموع '+show(total)])
  }
  case 'tiles':{
-  check(a>0&&b>0,'راجع المساحة وتغطية الكرتون.')
+  check(a>0&&b>0,'اكتب مساحة أكبر من 0، والمساحة التي يغطيها الكرتون كما في العبوة.')
   const area=a*(1+c/100),packs=Math.ceil(Number((area/b).toPrecision(14)))
   return join(['المساحة مع الهدر '+fmt(area)+' م²','عدد الكراتين '+packs,'التغطية '+fmt(packs*b)+' م²',money('التكلفة',packs*d)])
  }
  case 'paint':{
   const area=2*(a+b)*c-d
-  check(a>0&&b>0&&c>0&&area>0,'راجع الأبعاد ومساحة الفتحات.')
+  check(a>0&&b>0&&c>0&&area>0,'اكتب أبعادًا أكبر من 0، ومساحة أبواب ونوافذ أقل من مساحة الجدران.')
   check(f>0&&g>0,'راجع حجم العبوة وتغطية اللتر.')
   const liters=area*e/f
   return join(['صافي الجدران '+fmt(area)+' م²','الدهان '+fmt(liters)+' لتر','عدد العبوات '+Math.ceil(Number((liters/g).toPrecision(14)))])
@@ -419,13 +436,13 @@ export function compute(key,[a,b,c,d,e,f,g]){
   const denominator=ds*efficiency*ps
   const total=safeCents(roundRatio((distance*es*price*fs+fees*denominator)*100n,denominator*fs))
   const each=Math.floor(total/e),extra=total%e
-  return join([money('الإجمالي',total/100),...(extra?[extra+' يدفع كل منهم '+fmt((each+1)/100),(e-extra)+' يدفع كل منهم '+fmt(each/100)]:[money('حصة كل شخص',each/100)])])
+  return join([money('الإجمالي',total/100),...(extra?[payers(extra)+fmt((each+1)/100),payers(e-extra)+fmt(each/100)]:[money('حصة كل شخص',each/100)])])
  }
  case 'transport':{
   const choices=rows(a,3)
   check(choices.length>=2,'أدخل وسيلتين على الأقل.')
   const minCost=Math.min(...choices.map(r=>r[1])),minTime=Math.min(...choices.map(r=>r[2]))
-  return join(choices.sort((x,y)=>x[1]-y[1]||x[2]-y[2]).map(([name,cost,time])=>[name,fmt(cost)+' تكلفة',fmt(time)+' دقيقة',cost===minCost?'الأوفر':'',time===minTime?'الأسرع':''].filter(Boolean).join(' · ')))
+  return join(choices.sort((x,y)=>x[1]-y[1]||x[2]-y[2]).map(([name,cost,time])=>[name,money('التكلفة',cost),counted(time,'دقيقة'),cost===minCost?'الأوفر':'',time===minTime?'الأسرع':''].filter(Boolean).join(' · ')))
  }
  case 'service-date':{
   if(c<=b||Date.parse(e)<=Date.parse(a))return 'بلغت أحد الحدّين أو تجاوزته. راجع موعد الصيانة الآن.'
@@ -438,7 +455,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
   const total=key==='depart'?minutes(a)-b-c:minutes(a)+(b==='طرح'?-1:1)*(c*60+d)
   check(Number.isSafeInteger(total),'أدخل الساعات والدقائق كأعداد صحيحة.')
   const days=Math.floor(total/1440),clock=total-days*1440
-  return (key==='depart'?'موعد الخروج ':'')+pad(Math.floor(clock/60))+':'+pad(clock%60)+' · '+(days===0?'اليوم نفسه':days===1?'اليوم التالي':days===-1?'اليوم السابق':(days<0?'قبل ':'بعد ')+Math.abs(days)+' يوم')
+  return (key==='depart'?'موعد الخروج ':'')+pad(Math.floor(clock/60))+':'+pad(clock%60)+' · '+(days===0?'اليوم نفسه':days===1?'اليوم التالي':days===-1?'اليوم السابق':(days<0?'قبل ':'بعد ')+counted(Math.abs(days),'يوم',true))
  }
  case 'sum-time':{
   const total=sum(lines(digits(a)).map((line,i)=>{
@@ -446,7 +463,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
    const [h,m,s=0]=line.split(':').map(Number)
    return h*3600+m*60+s
   }))
-  return secondsText(total)+'\n'+fmt(total/3600)+' ساعة بالصيغة العشرية'
+  return secondsText(total)+'\nالساعات بالصيغة العشرية '+fmt(total/3600)
  }
  case 'playback':{
   const actual=ratio(a*60,b)
@@ -486,19 +503,19 @@ export function compute(key,[a,b,c,d,e,f,g]){
   check(c<a,'مدة المراجعة يجب أن تكون أقل من مدة الاختبار.')
   const per=Math.floor((a-c)*60/b)
   check(per>0,'الوقت المتاح أقل من ثانية لكل سؤال.')
-  return 'لكل سؤال '+secondsText(per)+'\nابدأ المراجعة بعد '+fmt(a-c)+' دقيقة من بداية الاختبار.'
+  return 'لكل سؤال '+secondsText(per)+'\nابدأ المراجعة بعد '+counted(a-c,'دقيقة',true)+' من بداية الاختبار.'
  }
  case 'bill':return settle(a,b,false)
  case 'trip':return settle(a,0,true)
  case 'countdown':{
   const delta=Math.round((Date.parse(b)-Date.parse(local(new Date())))/86400000)
-  return a+' · '+(delta===0?'اليوم':(delta<0?'مضى ':'باقي ')+Math.abs(delta)+' يوم')
+  return a+' · '+(delta===0?'اليوم':(delta<0?'مضى ':'باقٍ ')+counted(Math.abs(delta),'يوم'))
  }
- case 'fuel':return money('اللترات',ratio(a,b))+'\n'+money('التكلفة',a/b*c)
+ case 'fuel':return money('اللترات',ratio(a,b,'لا يمكن الحساب بالرقم 0. اكتب كم كيلومترًا تقطع السيارة بكل لتر.'))+'\n'+money('التكلفة',a/b*c)
  case 'prices':return compare(rows(a,3).map(([name,p,q])=>[name,ratio(p,q)]),'للوحدة')
  case 'zones':return join(lines(b).map(city=>city+' · '+new Date(a).toLocaleString('ar-EG-u-nu-latn',{timeZone:cityZone(city),dateStyle:'medium',timeStyle:'short'})))
  case 'sleep':{
-  check(c<=24&&c>0)
+  check(c<=24&&c>0,'اكتب مدة نوم أكبر من 0 ولا تزيد على 24 ساعة.')
   const m=(minutes(a)+Math.round(c*60))%1440
   return 'المدة '+duration((minutes(b)-minutes(a)+1440)%1440)+'\nللمدة المطلوبة استيقظ عند '+pad(Math.floor(m/60))+':'+pad(m%60)
  }
@@ -524,7 +541,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
  }
  case 'bio':{
   const text=lines(a).join(b==='سطر'?'\n':b==='نقطة'?' • ':' — ')
-  check([...text].length<=c,'تجاوزت الحد بمقدار '+([...text].length-c)+' حرف.')
+  check([...text].length<=c,'النص أطول من الحد. عدد الأحرف الزائدة: '+([...text].length-c))
   return text
  }
  case 'decorate':return join(['【 '+a+' 】','✦ '+a+' ✦','༺ '+a+' ༻','♡ '+a+' ♡','⌜ '+a+' ⌟',a.replace(/[A-Za-z]/g,x=>String.fromCodePoint(x.charCodeAt(0)+(x<'a'?119743:119737)))])
@@ -542,14 +559,14 @@ export function compute(key,[a,b,c,d,e,f,g]){
   const p=(a+b)/(1-c/100)
   return money('سعر البيع',p)+'\n'+money('ربح الوحدة',p-a-b)
  }
- case 'offers':return compare(rows(a,4).map(([name,p,r,s])=>{check(r<=100);return [name,(percentageOf(lineCents(p),r,true)+lineCents(s))/100]}),'شامل الشحن')
+ case 'offers':return compare(rows(a,4).map(([name,p,r,s])=>{check(r<=100,'اكتب نسبة خصم لا تزيد على 100٪.');return [name,(percentageOf(lineCents(p),r,true)+lineCents(s))/100]}),'شامل الشحن')
  case 'budget':{
   const costs=safeCents(sum(rows(b,2).map(r=>lineCents(r[1]))))
   return money('المصروفات',costs/100)+'\n'+money('المتبقي',(lineCents(a)-costs)/100)
  }
  case 'savings':{
   const [[goal,saved],scale]=aligned([a,b])
-  check(Number.isSafeInteger(c)&&c>0)
+  check(Number.isSafeInteger(c)&&c>0,'اكتب عدد أشهر صحيحًا أكبر من 0.')
   return money('شهريًا',goal<=saved?0:wholeRatio((goal-saved)*100n,scale*BigInt(c),true)/100)
  }
  case 'subs':{
@@ -559,10 +576,10 @@ export function compute(key,[a,b,c,d,e,f,g]){
  case 'break-even':{
   const margin=lineCents(b)-lineCents(c)
   check(margin>0,'سعر البيع يجب أن يتجاوز تكلفة الوحدة بمقدار 0.01 على الأقل.')
-  return Math.ceil(lineCents(a)/margin)+' وحدة'
+  return counted(Math.ceil(lineCents(a)/margin),'وحدة')
  }
  case 'commission':{
-  check(b<=100)
+  check(b<=100,'اكتب نسبة عمولة لا تزيد على 100٪.')
   const [unit,amount,fixed]=smallest(a,c),[rate,scale]=decimal(b)
   const fee=roundRatio(amount*rate,100n*scale)+fixed
   return 'العمولة والرسوم '+amountText(fee,unit)+'\nالصافي '+amountText(amount-fee,unit)
@@ -582,16 +599,17 @@ export function compute(key,[a,b,c,d,e,f,g]){
  }
  case 'leave':{
   const n=(Date.parse(b)-Date.parse(a))/86400000
-  check(n>=0&&n<3660,'راجع التاريخين، الحد عشر سنوات.')
+  check(n>=0&&n<3660,'اختر نهاية بعد البداية أو في يومها، ومدة لا تزيد على عشر سنوات.')
   const excluded=d?digits(d).split(/[,،\t]/).map(x=>x.trim()):[]
-  check(excluded.every(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&day(x,0)===x),'راجع صيغة العطلات.')
+  check(excluded.every(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&day(x,0)===x),'اكتب كل عطلة بهذا الشكل 2026-09-23، وافصل بين العطلات بفاصلة.')
   const off={'الجمعة والسبت':[5,6],'السبت والأحد':[6,0],'الجمعة':[5],'بدون':[]}[c]
   const days=Array.from({length:n+1},(_,i)=>day(a,i)).filter(x=>!excluded.includes(x)&&!off.includes(new Date(x).getUTCDay()))
   return 'أيام العمل '+days.length+' من '+(n+1)
  }
  case 'gpa':{
   const courses=rows(b,3)
-  check(c<=+a&&courses.every(([,p,h])=>p<=+a&&h>0),'راجع نقاط المقررات والساعات والسلم.')
+  check(courses.every(r=>r[2]>0),'اكتب لكل مقرر ساعات أكبر من 0.')
+  check(c<=+a&&courses.every(r=>r[1]<=+a),'اكتب النقاط والمعدل السابق من '+a+'، وليس من 100.')
   const points=sum(courses.map(r=>r[1]*r[2])),hours=sum(courses.map(r=>r[2]))
   return money('الفصلي',points/hours)+'\n'+money('التراكمي',(points+c*d)/(hours+d))
  }
@@ -612,7 +630,9 @@ export function compute(key,[a,b,c,d,e,f,g]){
  case 'grades':{
   const [[earned,left,target],scale]=aligned([a,b,c])
   const max=earned+left
-  check(max<=100n*scale&&c<=100&&b>0)
+  check(b>0,'اكتب درجة للاختبار النهائي أكبر من 0.')
+  check(c<=100,'اكتب هدفًا لا يزيد على 100.')
+  check(max<=100n*scale,'مجموع درجاتك ودرجة الاختبار النهائي أكبر من 100. راجع الرقمين.')
   const need=target>earned?target-earned:0n
   return target>max?'يتجاوز الهدف الحد الممكن '+Number(max)/Number(scale):'المطلوب '+fmt(Number(need)/Number(scale))+' من '+b+' · '+fmt(Number(need)*100/Number(left))+'٪'
  }
@@ -635,16 +655,19 @@ export function compute(key,[a,b,c,d,e,f,g]){
   if(back)[en,ar]=[ar,en]
   return [...(back?a.replaceAll('لا','ﻻ'):a.toLowerCase())].map(x=>ar[en.indexOf(x)]||x).join('').replaceAll('ﻻ','لا')
  }
- case 'sa-phone':return join(unique(lines(a).map(x=>phone(x,true)).map(x=>b==='محلية'?'0'+x.slice(3):b==='دولية'?'+'+x:x)))
+ case 'sa-phone':return join(unique(saudiPhones(a).map(x=>b==='محلية'?'0'+x.slice(3):b==='دولية'?'+'+x:x)))
  case 'marks':return a.replace(/[\u064b-\u0652\u0670]/g,'')
  case 'stretch':return a.replace(/ـ/g,'')
  case 'links':return join(unique((a.match(/https?:\/\/[^\s<>"']+/gi)||[]).map(s=>s.replace(/[،؛.,!؟)]+$/,''))))||'لم نجد روابط.'
  case 'phones':return join(unique([...digits(a).matchAll(/(?:^|\D)((?:\(?0|(?:\+|00)?966[ -]?\(?)5[ -]?[0-9]\)?(?:[ -]?\d){7})(?!\d)/g)].map(m=>'+'+phone(m[1],true))))||'لم نجد أرقامًا.'
- case 'reading':return 'عدد الكلمات '+a.split(/\s+/).length+' · '+Math.ceil(a.split(/\s+/).length*60/b)+' ثانية'
+ case 'reading':{
+  const words=a.split(/\s+/).length,time=Math.ceil(words*60/b)
+  return 'عدد الكلمات '+words+' · '+countedParts([[Math.floor(time/3600),'ساعة'],[Math.floor(time/60)%60,'دقيقة'],[time%60,'ثانية']])
+ }
  case 'bullets':return join(a.split(/[\n،,]/).map(x=>x.trim()).filter(Boolean).map((x,i)=>(b==='مرقمة'?i+1+'. ':b==='نقاط'?'• ':'☐ ')+x))
  case 'replace-all':{
   const pairs=new Map(lines(b).map(x=>{const i=x.indexOf('=');check(i>0,'اكتب كل بديل بالشكل قديم=جديد');return [x.slice(0,i),x.slice(i+1)]}))
-  check(b.length<=4000&&a.length<=50000)
+  check(b.length<=4000&&a.length<=50000,'الحد 50 ألف حرف للنص، و4 آلاف حرف لقائمة الكلمات.')
   const pattern=[...pairs.keys()].sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('|')
   let length=0
   return a.replace(new RegExp(pattern,'gu'),x=>{const v=pairs.get(x);length+=v.length;check(length<=1000000,'الناتج كبير جدًا.');return v})

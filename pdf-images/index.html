@@ -48,13 +48,13 @@
 <p>اختر مستندًا وحدّد صيغة الصور ودقتها.</p>
 <input id="picker" type="file" aria-label="اختيار من الجهاز" accept="application/pdf,.pdf" >
 <ol id="selection"></ol>
-<label>الصيغة<select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label><label>الدقة<select id="dpi"><option value="96">96 DPI</option><option selected value="144">144 DPI</option><option value="200">200 DPI</option></select></label>
+<label>الصيغة<select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label><label>الدقة<select id="dpi"><option value="96">منخفضة · 96 DPI</option><option selected value="144">متوسطة · 144 DPI</option><option value="200">عالية · 200 DPI</option></select></label>
 <p>يمكنك تنزيل الصور منفردة أو في ملف ZIP. الحد 100 صفحة. حتى 100 ميغابايت.</p>
 <div class="pair">
 <button class="xba-btn xba-btn--primary" id="run" disabled>حوّل الصفحات</button>
-<button class="xba-btn xba-btn--soft" type="button" id="example">جرّب مثالًا</button>
+<button class="xba-btn xba-btn--soft" type="button" id="example">جرّب بمثال</button>
 </div>
-<button type="button" id="clear" class="clear">مسح الاختيارات</button>
+<button type="button" id="clear" class="clear">امسح الاختيارات</button>
 </fieldset>
 <p id="status" role="status"></p><p id="error" role="alert"></p>
 </form>

@@ -1,4 +1,5 @@
 import {hasCard,resultCard,drawCard} from '../result-card.mjs';
+import {countedParts} from '../counted.mjs';
 import '../number-field.mjs';
 import '../show-error.mjs';
 const get = id => document.getElementById(id);
@@ -50,7 +51,7 @@ function age() {
   let months = (end.getUTCFullYear()-start.getUTCFullYear())*12 + end.getUTCMonth()-start.getUTCMonth();
   if (anniversary(months) > end) months--;
   const days = (end-anniversary(months))/86400000;
-  return Math.floor(months/12)+' سنة، '+months%12+' شهر، '+days+' يوم\nمجموع الأيام '+fmt((end-start)/86400000);
+  return countedParts([[Math.floor(months/12),'سنة'],[months%12,'شهر'],[days,'يوم']])+'\nمجموع الأيام '+fmt((end-start)/86400000);
 }
 const units = {
   length:{متر:1,كيلومتر:1000,سنتيمتر:.01,ميل:1609.344,قدم:.3048,بوصة:.0254},
@@ -125,7 +126,7 @@ const actions = {
     if (diff < 0) diff += 1440;
     diff -= number('pause');
     if (diff < 0) throw Error('مدة الاستراحة أطول من الفترة.');
-    return Math.floor(diff/60)+' ساعة و'+diff%60+' دقيقة\n'+fmt(diff/60)+' ساعة بالصيغة العشرية';
+    return countedParts([[Math.floor(diff/60),'ساعة'],[diff%60,'دقيقة']])+'\nالساعات بالصيغة العشرية '+fmt(diff/60);
   }
 };
 if (tool === 'units') {

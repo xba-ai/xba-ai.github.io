@@ -63,12 +63,21 @@ function update() {
     list.append(row);
   });
   get('run').disabled = !files.length;
+  showCount();
 }
+// نعيد الملفات إلى الزر حتى يعرض المتصفح عددها بدل «لم يتم اختيار أي ملف».
+function showCount() {
+  const chosen = new DataTransfer();
+  for (const file of files) chosen.items.add(file);
+  picker.files = chosen.files;
+}
+// نفرّغه عند فتحه، فيمكن اختيار الملف نفسه مرة أخرى.
+picker.addEventListener('click', () => { picker.value = ''; });
+picker.addEventListener('cancel', showCount);
 
 picker.onchange = () => {
   if (!picker.files.length) return;
   files = picker.multiple ? files.concat([...picker.files]) : [...picker.files];
-  picker.value = '';
   update();
 };
 get('clear').onclick = () => {

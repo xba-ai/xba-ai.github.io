@@ -11,8 +11,8 @@ const TOOLS = {
   text: 'نص',
   crop: 'قصّ',
   solid: 'تغطية معتمة',
-  blur: 'تمويه',
-  pixelate: 'بكسلة',
+  blur: 'تغبيش',
+  pixelate: 'مربعات',
 };
 const COORDINATES = { x: 'من اليسار', y: 'من الأعلى', width: 'العرض', height: 'الارتفاع' };
 const MIN_SIZE = 0.015;
@@ -97,7 +97,7 @@ function markup() {
       `).join('')}
     </div>
     <p class="sg-editor__hint" id="sg-editor-hint">حدّد عنصرًا على الصورة واسحبه. اسحب زاويته لتغيير حجمه.</p>
-    <p class="sg-editor__privacy" id="sg-editor-privacy" hidden>التمويه والبكسلة للعرض. اختر تغطية معتمة لإخفاء معلومة حساسة.</p>
+    <p class="sg-editor__privacy" id="sg-editor-privacy" hidden>التغبيش والمربعات للعرض فقط. اختر تغطية معتمة لإخفاء معلومة حساسة.</p>
     <div class="sg-editor__board">
       <canvas id="sg-editor-canvas" tabindex="0" role="img" aria-label="معاينة تعديل اللقطة" aria-describedby="sg-editor-hint"></canvas>
     </div>

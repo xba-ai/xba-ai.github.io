@@ -1034,7 +1034,7 @@ textarea.xba-out{min-height:200px;font-size:.9375rem}
           </label>
           <label class="xba-check" id="sheet-include-wrap" hidden><input type="checkbox" id="sheet-include" checked><span>ضمّن هذه الورقة في الملف النظيف</span></label>
         </div>
-        <p class="xba-label" id="preview-label">معاينة أول 10 صفوف</p>
+        <p class="xba-label" id="preview-label">معاينة 10 صفوف</p>
         <div class="xba-table-wrap" tabindex="0"><table class="xba-table" id="preview" aria-labelledby="preview-label"></table></div>
       </div>
     </section>
@@ -2890,7 +2890,7 @@ var XBA_NUMBERS = (function () {
     }
 
     sum.rows = n; sum.cols = ncols;
-    var prep = { base: doc.base, name: sh.name, hdr: hdr, rows: G, nrows: n + 1, ncols: ncols, hasHeader: true };
+    var prep = { name: sh.name === doc.base ? 'البيانات' : sh.name, hdr: hdr, rows: G, nrows: n + 1, ncols: ncols, hasHeader: true };
     prep.get = function (r2, c2) {
       if (r2 === 0) return hdr[c2];
       var y = G[r2 - 1][c2];
@@ -3120,7 +3120,7 @@ var XBA_NUMBERS = (function () {
       case 'prepExport':
         need(S.prep, 'noprep');
         w = writeDoc({ kind: a.format === 'xlsx' ? 'xlsx' : 'csv', delim: ',', sheets: [S.prep] }, progress);
-        return { bytes: w.bytes, mime: w.mime, name: S.prep.base + '-PowerBI.' + w.ext };
+        return { bytes: w.bytes, mime: w.mime, name: 'جدول-PowerBI.' + w.ext };
 
       case 'describe':
         need(S.doc, 'nodoc');
@@ -3783,6 +3783,8 @@ var XBA_NUMBERS = (function () {
     return fmtInt(n) + ' ' + (r >= 3 && r <= 10 ? few : r > 10 ? many : many.replace(/ًا/g, ''));
   }
 
+  function rowsText(n) { return countPhrase(n, 'صف واحد', 'صفان', 'صفوف', 'صفًا'); }
+
   // رسالة لكل نوع خطأ
   function errNotes(e) {
     var code = (e && e.code) || 'fail';
@@ -4015,7 +4017,7 @@ var XBA_NUMBERS = (function () {
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', i === state.sheet ? 'true' : 'false');
-      b.appendChild(el('small', '', fmtInt(sheets[i].dataRows) + ' صف' + (sheets[i].hidden ? ' · مخفية في الأصل' : '')));
+      b.appendChild(el('small', '', rowsText(sheets[i].dataRows) + (sheets[i].hidden ? ' · مخفية في الأصل' : '')));
       b.addEventListener('click', (function (k) { return function () { if (!state.busy) { state.sheet = k; renderSheet(); renderCleanBox(); } }; })(i));
       box.appendChild(b);
     }
@@ -4036,7 +4038,7 @@ var XBA_NUMBERS = (function () {
     renderTabs();
     renderHeaderSelect();
     $('sheet-include').checked = state.include[state.sheet];
-    $('preview-label').textContent = 'معاينة أول ' + Math.min(10, sh.preview.length || 10) + ' صفوف' + (state.info.sheets.length > 1 ? ' من «' + sh.name + '»' : '');
+    $('preview-label').textContent = 'معاينة ' + countPhrase(Math.min(10, sh.preview.length || 10), 'صف واحد', 'صفين', 'صفوف', 'صفًا') + (state.info.sheets.length > 1 ? ' من «' + sh.name + '»' : '');
     renderPreview();
     renderCols();
   }
@@ -4146,7 +4148,7 @@ var XBA_NUMBERS = (function () {
     meta.textContent = '';
     meta.appendChild(el('bdi', '', info.name));
     meta.appendChild(document.createTextNode(' '));
-    meta.appendChild(el('span', '', '· ' + (info.sheets.length > 1 ? countPhrase(info.sheets.length, 'ورقة', 'ورقتين', 'أوراق', 'ورقة') + ' · ' : '') + fmtInt(rows) + ' صف'));
+    meta.appendChild(el('span', '', '· ' + (info.sheets.length > 1 ? countPhrase(info.sheets.length, 'ورقة', 'ورقتين', 'أوراق', 'ورقة') + ' · ' : '') + rowsText(rows)));
     $('file-box').hidden = false;
     $('cols-empty').hidden = true; $('cols-body').hidden = false; $('card-pbi').hidden = false; $('card-desc').hidden = false; $('adv-box').hidden = false;
     $('clean-box').hidden = true; $('prep-box').hidden = true; $('desc-box').hidden = true;
@@ -4219,10 +4221,10 @@ var XBA_NUMBERS = (function () {
     return Engine.call('tsv', { sheet: k, max: max }).then(function (t) {
       state.tsv = t.text;
       btn.disabled = false;
-      btn.setAttribute('data-label', 'انسخ كجدول (' + fmtInt(t.rows) + ' صف)');
+      btn.setAttribute('data-label', 'انسخ كجدول (' + rowsText(t.rows) + ')');
       btn.textContent = btn.getAttribute('data-label');
       var notes = [];
-      if (t.total > 200) notes.push({ kind: 'warn', title: 'الجدول كبير: ' + fmtInt(t.total) + ' صف.',
+      if (t.total > 200) notes.push({ kind: 'warn', title: 'الجدول كبير: ' + rowsText(t.total) + '.',
         lines: ['قد تقتطع أدوات الذكاء الاصطناعي النص الطويل عند لصقه. حدّد عدد الصفوف التي تنسخها، أو نزّل الملف وافتحه فيها.'] });
       if (t.text.length > 400000) notes.push({ kind: 'warn', title: 'النص المنسوخ طويل جدًا (' + fmtInt(Math.round(t.text.length / 1000)) + ' ألف حرف).', lines: ['قد لا يُلصق كاملًا. قلّل عدد الصفوف.'] });
       showNotes($('msg-copy'), notes);
@@ -4415,7 +4417,7 @@ var XBA_NUMBERS = (function () {
         }
         if (opts.dupes && s.dupes && s.dupesRemoved) lines.push('تم حذف ' + countPhrase(s.dupes, 'صف مكرر واحد', 'صفين مكررين', 'صفوف مكررة', 'صفًا مكررًا') + '.');
         if (!lines.length) lines.push('الملف مرتب، ولم يحتج إلى أي تعديل.');
-        notes.push({ kind: 'ok', title: 'تم تجهيز «' + shName + '»: ' + fmtInt(s.rows) + ' صف × ' + s.cols + ' عمود.', lines: lines });
+        notes.push({ kind: 'ok', title: 'تم تجهيز «' + shName + '»: ' + rowsText(s.rows) + ' × ' + countPhrase(s.cols, 'عمود واحد', 'عمودان', 'أعمدة', 'عمودًا') + '.', lines: lines });
         for (i = 0; i < s.dateCols.length; i++) {
           d = s.dateCols[i];
           if (d.failed) notes.push({ kind: 'warn', title: 'عمود «' + d.name + '»: ' + 'خلايا لم يُفهم تاريخها وبقيت كما هي، وعددها ' + fmtInt(d.failed) + '.',

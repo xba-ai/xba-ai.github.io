@@ -36,7 +36,7 @@ export async function secure(k,[a,b]){
   for(const [name,title] of Object.entries({camera:'الكاميرا',microphone:'الميكروفون',geolocation:'الموقع الجغرافي',notifications:'الإشعارات','clipboard-read':'قراءة الحافظة'})){
    try{
     const {state}=await navigator.permissions.query({name})
-    results.push(title+' · '+({granted:'مسموح',denied:'محظور',prompt:'يتطلب سؤالًا'}[state]||state))
+    results.push(title+' · '+({granted:'مسموح',denied:'محظور',prompt:'سيطلب إذنك أولًا'}[state]||state))
    }catch{results.push(title+' · الحالة غير متاحة')}
   }
   return results.join('\n')
@@ -58,7 +58,7 @@ export async function secure(k,[a,b]){
  case 'invisible':return [...a].map((x,i)=>/[\p{Cf}\p{Cc}\u00a0\u034f\u2000-\u200a\u2028\u2029\ufe00-\ufe0f]/u.test(x)?'الموضع '+(i+1)+' · U+'+x.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'):'').filter(Boolean).join('\n')||'لم نجد محارف من الأنواع المفحوصة.'
  case 'hash-match':{
   const hashes=[a,b].map(x=>x.replace(/\s/g,'').toLowerCase())
-  check(hashes.every(x=>/^(?:[a-f0-9]{2}){16,64}$/.test(x)),'راجع طول البصمة والحروف السداسية.')
+  check(hashes.every(x=>/^(?:[a-f0-9]{2}){16,64}$/.test(x)),'البصمة غير مكتملة. الصقها كاملة، وهي أرقام وحروف من a إلى f فقط.')
   return hashes[0]===hashes[1]?'متطابقتان':'مختلفتان'
  }
  }

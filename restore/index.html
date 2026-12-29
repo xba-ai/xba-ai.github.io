@@ -39,13 +39,13 @@
 <main>
 <section class="xba-hero"><h1 class="xba-title">استرجع جدولك</h1><p class="xba-lead">حوّل جدولًا من رد ChatGPT أو Claude إلى ملف إكسل عربي.</p><p class="xba-offline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path></svg><span>بياناتك لا تغادر جهازك</span></p></section>
 <form id="workspace" class="xba-glass xba-card guide-section">
-<p>الصق الجدول بعناوينه بصيغة Markdown أو بأعمدة تفصلها علامات تبويب.</p><label>المدخلات<textarea id="data" dir="auto" rows="5" data-example="| المنتج | الكمية | السعر |
+<p>انسخ الجدول من رد الذكاء الاصطناعي والصقه هنا مع عناوين الأعمدة.</p><label>المدخلات<textarea id="data" dir="auto" rows="5" data-example="| المنتج | الكمية | السعر |
 | --- | --- | --- |
 | دفتر | ٣ | 12.50 |
 | قلم | 2 | 5 |" placeholder="| المنتج | الكمية | السعر |"></textarea></label>
 <div class="pair"><button class="xba-btn xba-btn--primary">حوّل إلى جدول</button>
-<button class="xba-btn xba-btn--soft" type="button" id="example">جرّب مثالًا</button></div>
-<button class="clear" id="clear" type="button">مسح المدخلات</button>
+<button class="xba-btn xba-btn--soft" type="button" id="example">جرّب بمثال</button></div>
+<button class="clear" id="clear" type="button">امسح المدخلات</button>
 <p role="alert" id="error"></p><p>تُحفظ الأصفار في بداية الأرقام والتواريخ كنصوص. راجع الأعمدة قبل تنزيل ملف Excel.</p></form>
 <section id="result" class="xba-glass xba-card guide-section" hidden>
 <h2 class="xba-card-title" id="summary" aria-live="polite"></h2>

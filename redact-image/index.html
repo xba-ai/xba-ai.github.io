@@ -10,12 +10,12 @@
 <link rel="preload" href="/guides/assets/plex-19164.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/guides/assets/plex-45688.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/guides/assets/plex-20500.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="description" content="اطمس التفاصيل أو موّهها بدرجة تختارها، وراجع المعاينة ونزّل نسخة PNG أو JPG على جهازك.">
+  <meta name="description" content="اطمس التفاصيل أو غبّشها بدرجة تختارها، وراجع المعاينة ونزّل نسخة PNG أو JPG على جهازك.">
   <meta name="theme-color" content="#F1F6F9">
   <link rel="canonical" href="https://xba-ai.github.io/redact-image/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="طمس الصور وتغبيش البيانات | أدوات XBA">
-  <meta property="og:description" content="اطمس التفاصيل أو موّهها بدرجة تختارها، وراجع المعاينة ونزّل نسخة PNG أو JPG على جهازك.">
+  <meta property="og:description" content="اطمس التفاصيل أو غبّشها بدرجة تختارها، وراجع المعاينة ونزّل نسخة PNG أو JPG على جهازك.">
   <meta property="og:image" content="https://xba-ai.github.io/assets/og/redact-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/guides/assets/xba-logo.png">
@@ -44,7 +44,7 @@
     <main>
       <section class="xba-hero" aria-labelledby="tool-title">
         <h1 class="xba-title" id="tool-title">اطمس <span class="xba-bracket">[</span>صورتك<span class="xba-bracket">]</span></h1>
-        <p class="xba-lead">غطِّ التفاصيل الحساسة بطمس أسود، أو موّه أجزاء من الصورة بدرجة تناسبك. الصورة تبقى على جهازك.</p>
+        <p class="xba-lead">غطِّ التفاصيل الحساسة بطمس أسود، أو غبّش أجزاء من الصورة بدرجة تناسبك. الصورة تبقى على جهازك.</p>
       </section>
 
       <section class="xba-glass xba-card guide-section" aria-labelledby="open-title">
@@ -53,17 +53,17 @@
           <legend>نوع التعديل</legend>
           <div class="rd-actions">
             <label><input type="radio" name="effect" value="solid" id="effect-solid" checked><span>طمس أسود ثابت</span></label>
-            <label><input type="radio" name="effect" value="blur" id="effect-blur"><span>تمويه</span></label>
+            <label><input type="radio" name="effect" value="blur" id="effect-blur"><span>تغبيش</span></label>
           </div>
         </fieldset>
         <div class="rd-strength" id="strength-panel" hidden>
           <div class="rd-strength-heading">
-            <label for="strength">قوّة التمويه</label>
+            <label for="strength">قوّة التغبيش</label>
             <output id="strength-value" for="strength">50%</output>
           </div>
           <input type="range" id="strength" min="1" max="100" value="50" dir="ltr" aria-describedby="strength-tip">
           <div class="rd-strength-labels" dir="ltr" aria-hidden="true"><span>خفيف</span><span>ثقيل</span></div>
-          <p id="strength-tip">تضبط الدرجة للمنطقة التالية. إذا كان آخر تعديل تمويهًا، تتغيّر درجته مباشرة. للبيانات الحساسة استخدم الطمس الأسود.</p>
+          <p id="strength-tip">تضبط الدرجة للمنطقة التالية. إذا كان آخر تعديل تغبيشًا، تتغيّر درجته مباشرة. للبيانات الحساسة استخدم الطمس الأسود.</p>
         </div>
         <div class="rd-drop" id="drop">
           <div class="rd-actions">

@@ -27,7 +27,7 @@ const XBA_SEARCH = (() => {
     'compress-pdf': 'ضغط تصغير صغر حجم ملف الملف كبير pdf اضغط',
     'pdf-images': 'تحويل pdf إلى صورة صور JPG PNG',
     'images-pdf': 'تحويل صورة صورتين الصور إلى pdf جمع تجميع صور في ملف واحد سكانر مسح ضوئي ماسح تصوير ورقة اوراق مستند',
-    'join-images': 'دمج جمع الصور صورتين جنب بعض كولاج',
+    'join-images': 'دمج جمع الصور صورتين جنب بعض كولاج / في ملف واحد',
     'split-image': 'قص تقطيع تقسيم الصور الصورة انستقرام',
     'compress-images': 'ضغط تصغير الصور حجم الصورة كبيرة تقليل',
     'convert-images': 'تحويل صور صورة jpeg jpg png webp صيغة',
@@ -75,7 +75,7 @@ const XBA_SEARCH = (() => {
     tiles: 'بلاط سيراميك ارضية',
     paint: 'دهان دهانات صبغ بوية جدران',
     appliance: 'سعر فاتورة استهلاك الكهرباء كهرباء مكيف جهاز كيلوواط',
-    keyboard: 'كتبت عربي بالانجليزي بالعربي كيبورد غلط لغة الكتابة',
+    keyboard: 'تحويل النص المكتوب كتبت عربي بالانجليزي بالعربي كيبورد غلط لغة الكتابة',
     'clean-link': 'شيل حذف التتبع تتبع من الرابط اختصار تنظيف',
     scam: 'رسالة نصب نصاب احتيال محتال نصب واحتيال رابط مشبوه تصيد',
     'url-check': 'رابط مشبوه الرابط امن آمن خطير فيروس',
@@ -215,5 +215,12 @@ const XBA_SEARCH = (() => {
     const near = table.filter(row => row.parts.some(part => part >= 2) && row.score >= best * .6);
     return { keys: rank(near).slice(0, 5), close: true };
   }
-  return { normalize, prepare, find };
+  // «أريد تقسيم فاتورة» طلب، و«وصل الطلب اليوم» نص عادي. نقترح من البحث للطلب، أو إذا طابقت أداة كل الكلمات.
+  const asking = /(?:^|\s)(?:اريد|نريد|احتاج|كيف|كم|عندي|اداه|ممكن|ساعدني|ابي|ابغي|ابغا|ودي|وش|ايش)(?=\s|$)/;
+  function suggest(tools, text) {
+    if (text.length > 120 || /\n/.test(text)) return [];
+    const found = find(tools, text);
+    return found.close && !asking.test(normalize(text)) ? [] : found.keys.slice(0, 4);
+  }
+  return { normalize, prepare, find, suggest };
 })();

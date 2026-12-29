@@ -37,9 +37,9 @@ export function entries(key,inputs,onEdit){
   parent.append(el)
   return el
  }
- const toggle=create('button',root,'لصق قائمة')
+ const toggle=create('button',root,'الصق قائمة')
  const table=create('div',root)
- const add=create('button',root,'+ إضافة '+noun)
+ const add=create('button',root,'+ أضف '+noun+(noun.endsWith('ة')?'':'ًا'))
  toggle.type=add.type='button'
  const report=create('p',root)
  report.setAttribute('role','status')
@@ -55,7 +55,7 @@ export function entries(key,inputs,onEdit){
    row.querySelector('legend').textContent=noun+' '+(i+1)
    const remove=row.querySelector('button')
    remove.disabled=count<=min
-   remove.setAttribute('aria-label','حذف '+noun+' '+(i+1))
+   remove.setAttribute('aria-label','احذف ال'+noun+' '+(i+1))
   })
  }
  function insert(values=[]){
@@ -68,13 +68,13 @@ export function entries(key,inputs,onEdit){
    if(options)for(const value of col.slice(1))field.add(new Option(value,value))
    else{
     field.pattern='[^،,]+'
-    field.title='اكتب القيمة دون فاصلة، واستخدم النقطة للكسور.'
+    field.title=i?'اكتب الرقم دون فاصلة الآلاف، مثل 1250.50':'اكتب الاسم دون فاصلة.'
     if(i)field.inputMode='decimal'
    }
    field.required=true
    if(values[i]!=null)field.value=values[i]
   })
-  const remove=create('button',row,'حذف')
+  const remove=create('button',row,'احذف')
   remove.type='button'
   remove.onclick=()=>{
    const target=row.nextElementSibling||row.previousElementSibling
@@ -87,7 +87,7 @@ export function entries(key,inputs,onEdit){
   source.disabled=!raw
   table.hidden=add.hidden=raw
   table.replaceChildren()
-  toggle.textContent=raw?'عرض كحقول':'لصق قائمة'
+  toggle.textContent=raw?'عرض كحقول':'الصق قائمة'
   report.textContent=''
  }
  function load(){
@@ -95,7 +95,7 @@ export function entries(key,inputs,onEdit){
   if(key==='jobs'&&rows.length>2){display(true);report.textContent='أدخل وظيفتين فقط.';return}
   if(rows.length>100||rows.some(row=>row.length!==columns.length||columns.some((col,i)=>Array.isArray(col)&&!col.slice(1).includes(row[i])))){
    display(true)
-   report.textContent=rows.length>100?'للقوائم الأكبر من 100 بند استخدم الإدخال النصي.':'راجع الفواصل والقيم في كل سطر قبل العرض كحقول.'
+   report.textContent=rows.length>100?'القائمة أكثر من 100 بند. عدّلها هنا نصًا.':'في أحد الأسطر قيمة ناقصة أو فاصلة زائدة. صحّحه ثم اضغط «عرض كحقول».'
    return
   }
   display(false)
