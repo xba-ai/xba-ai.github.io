@@ -947,8 +947,12 @@ td.tf-out.is-bad { background: rgba(var(--xba-warn-rgb), .22); color: #8A3E12; }
   [data-theme=dark] #fav-pages button{border-color:rgba(205,219,232,.26);color:var(--xba-text)}
   [data-theme=dark] #view-tool :is(button,summary,.hub-card,.guide-links a,input,select):focus-visible{outline-color:var(--xba-accent)}
   [data-theme=dark] #wheel{color:var(--xba-text)}
-  [data-theme=dark] #wheel a{color:color-mix(in srgb,var(--tint,#8CC7D0) 72%,white)}
-  [data-theme=dark] #wheel .segment{stroke:#0F1F30;fill:color-mix(in srgb,var(--ink) 72%,#1A2F45)}
+  [data-theme=dark] #wheel a{color:var(--tint,#8CC7D0)}
+  [data-theme=dark] #wheel .segment{stroke:#0F1F30;fill:#1A2F45}
+  @supports (color:color-mix(in srgb,red,red)){
+    [data-theme=dark] #wheel a{color:color-mix(in srgb,var(--tint,#8CC7D0) 72%,white)}
+    [data-theme=dark] #wheel .segment{fill:color-mix(in srgb,var(--ink) 72%,#1A2F45)}
+  }
   [data-theme=dark] #wheel circle{fill:#22394F}
   [data-theme=dark] #wheel a:is(:hover,:focus-visible,:active) :is(.segment,circle){fill:var(--tint,#8CC7D0)}
   [data-theme=dark] #wheel a:is(:hover,:focus-visible,:active) g{color:#0F1F30}

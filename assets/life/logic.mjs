@@ -609,7 +609,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
  case 'marks':return a.replace(/[\u064b-\u0652\u0670]/g,'')
  case 'stretch':return a.replace(/ـ/g,'')
  case 'links':return join(unique((a.match(/https?:\/\/[^\s<>"']+/gi)||[]).map(s=>s.replace(/[،؛.,!؟)]+$/,''))))||'لم نجد روابط.'
- case 'phones':return join(unique((digits(a).match(/(?<!\d)(?:\(?0|(?:\+|00)?966[ -]?\(?)5[ -]?[0-9]\)?(?:[ -]?\d){7}(?!\d)/g)||[]).map(x=>'+'+phone(x,true))))||'لم نجد أرقامًا.'
+ case 'phones':return join(unique([...digits(a).matchAll(/(?:^|\D)((?:\(?0|(?:\+|00)?966[ -]?\(?)5[ -]?[0-9]\)?(?:[ -]?\d){7})(?!\d)/g)].map(m=>'+'+phone(m[1],true))))||'لم نجد أرقامًا.'
  case 'reading':return 'عدد الكلمات '+a.split(/\s+/).length+' · '+Math.ceil(a.split(/\s+/).length*60/b)+' ثانية'
  case 'bullets':return join(a.split(/[\n،,]/).map(x=>x.trim()).filter(Boolean).map((x,i)=>(b==='مرقمة'?i+1+'. ':b==='نقاط'?'• ':'☐ ')+x))
  case 'replace-all':{

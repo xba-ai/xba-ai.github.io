@@ -1,4 +1,5 @@
 import { makeZip } from '../../screen-guide/zip.mjs';
+import { XBA_NUMBERS } from './numbers.mjs';
 
 // Build a fresh text-only document so source annotations and properties stay out.
 export function cleanDocument(text) {
@@ -79,14 +80,49 @@ export function visibleWordText(xml,styles){
  return text
 }
 
-export function redactText(text,terms){
+const latin=text=>text.replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15))
+
+// يعيد النص بعد الإخفاء، وعدد المواضع المخفية، والأرقام الطويلة التي بقيت ظاهرة.
+export function redact(text,terms){
  const normalize=value=>value.normalize('NFC').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'')
- let clean=normalize(text).replace(/(?<=\p{N})[\u200c\u200d]+(?=\p{N})/gu,'')
-   .replace(/(?<![\p{L}\p{M}\p{N}.+_-])[\p{L}\p{M}\p{N}.+_-]+@[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]+/gu,'[بريد]')
-   .replace(/SA(?:[ \t\u00a0-]*[0-9٠-٩۰-۹]){22}/gi,'[آيبان]')
-   .replace(/(?<![\d٠-٩۰-۹])(?:(?:\+|[0٠۰]{2})?[9٩۹][6٦۶]{2}[\/_,]?[0٠۰]?|[0٠۰])[5٥۵](?:[\/_,]?[\d٠-٩۰-۹]){8}(?![\d٠-٩۰-۹])|(?<![\d٠-٩۰-۹])[\d٠-٩۰-۹]{4}(?:[\/_][\d٠-٩۰-۹]{4}){3}(?![\d٠-٩۰-۹])/g,'[رقم]')
-   .replace(/\+?[\d٠-٩۰-۹](?:[ .\t\u00a0\u202f()‐‑–-]*[\d٠-٩۰-۹]){8,}/g,'[رقم]')
- const names=normalize(terms).split('\n').map(s=>s.trim()).filter(Boolean).sort((a,b)=>b.length-a.length)
- for(const name of names)clean=clean.replaceAll(name,'[مخفي]')
- return clean
+ const source=normalize(text).replace(/(\p{N})[\u200c\u200d]+(?=\p{N})/gu,'$1')
+ const found=[]
+ // يحجب ما وجده بأسطر فارغة بالطول نفسه، فتبقى المواضع صحيحة ولا يمتد رقم عبرها
+ const take=(from,pattern,label)=>from.replace(pattern,(all,before,after,at)=>{
+  const s=at+before.length,e=at+all.length-after.length
+  found.push({s,e,label})
+  return before+'\n'.repeat(e-s)+after
+ })
+ // نقرأ الكلمة مرة واحدة سواء تبعها @ أم لا، فلا يبطؤ النص الطويل
+ const words=source.replace(/[\p{L}\p{M}\p{N}.+_-]+(@[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]+)?([\p{L}\p{M}\p{N}.+_-]*)/gu,(all,domain,after,at)=>{
+  if(!domain)return all
+  const size=all.length-after.length
+  found.push({s:at,e:at+size,label:'[بريد]'})
+  return '\n'.repeat(size)+after
+ })
+ // الأنماط الواسعة: كل رقم من 9 خانات أو أكثر، وإن لم نعرف نوعه
+ let rest=take(words,/()SA(?:[ \t\u00a0-]*[0-9٠-٩۰-۹]){22}()/gi,'[آيبان]')
+ rest=take(rest,/(^|[^\d٠-٩۰-۹])(?:(?:(?:\+|[0٠۰]{2})?[9٩۹][6٦۶]{2}[\/_,]?[0٠۰]?|[0٠۰])[5٥۵](?:[\/_,]?[\d٠-٩۰-۹]){8}|[\d٠-٩۰-۹]{4}(?:[\/_][\d٠-٩۰-۹]{4}){3})(?![\d٠-٩۰-۹])()/g,'[رقم]')
+ take(rest,/()\+?[\d٠-٩۰-۹](?:[ .\t\u00a0\u202f()‐‑–-]*[\d٠-٩۰-۹]){8,}()/g,'[رقم]')
+ // ومعها الكاشف المشترك: يعرف الجواز والآيبان غير السعودي والأرقام الأقصر
+ for(const {s,e,type} of XBA_NUMBERS.find(latin(words)))found.push({s,e,label:type==='iban'?'[آيبان]':'[رقم]'})
+ for(const name of new Set(normalize(terms).split('\n').map(s=>s.trim()).filter(Boolean))){
+  for(let s=source.indexOf(name);s>=0;s=source.indexOf(name,s+name.length))found.push({s,e:s+name.length,label:'[مخفي]'})
+ }
+ // المواضع المتداخلة تصير موضعًا واحدًا، ووصفه وصف الأطول
+ const spans=[]
+ for(const x of found.sort((a,b)=>a.s-b.s||b.e-a.e)){
+  const last=spans[spans.length-1]
+  if(!last||x.s>=last.e){spans.push({...x,size:x.e-x.s});continue}
+  if(x.e-x.s>last.size){last.size=x.e-x.s;last.label=x.label}
+  last.e=Math.max(last.e,x.e)
+ }
+ let clean='',at=0
+ for(const x of spans){clean+=source.slice(at,x.s)+x.label;at=x.e}
+ clean+=source.slice(at)
+ const left=XBA_NUMBERS.rest(latin(clean)).map(({s,e})=>{
+  while(/[A-Za-z]/.test(clean.charAt(s-1)))s--      // حرف الجواز قبل رقمه
+  return clean.slice(s,e)
+ })
+ return {text:clean,total:spans.length,left:[...new Set(left)]}
 }

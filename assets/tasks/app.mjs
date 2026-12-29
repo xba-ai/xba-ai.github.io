@@ -1,6 +1,6 @@
 import { loadScript } from '../load-script.mjs';
 import { firstVisibleIndex, visibleRows, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
-import { cleanDocument, visibleWordText, redactText } from './word.mjs';
+import { cleanDocument, visibleWordText, redact } from './word.mjs';
 import { mergeTables, numericColumns, listCounts, emailList, textStats, numberStyle, digits, check, splitName, parseTable, compare, convertDates, invoice } from './logic.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 
@@ -12,12 +12,15 @@ let output;
 let download;
 let revision = 0;
 let notice = '';
+let title = '';
+let warnings = [];
 const copy = get('copy');
 const copyLabel = copy?.textContent;
 function reset() {
   revision++;
   output = download = null;
-  notice = '';
+  notice = title = '';
+  warnings = [];
   if (copy) copy.textContent = copyLabel;
   get('result').hidden = true;
   get('error').textContent = '';
@@ -44,6 +47,8 @@ function show(rows) {
     'عدد النتائج ' + (rows.length - 1) + (rows.length > 101 ? ' · المعاينة لأول 100 نتيجة' : '');
   if(rows[0]?.length>30)get('summary').textContent+=' · المعاينة لأول 30 عمودًا، والتنزيل يشمل كل الأعمدة.';
   if (notice) get('summary').textContent += ' · ' + notice;
+  if (title) get('summary').textContent = title;
+  get('warnings')?.replaceChildren(...warnings.map(text => Object.assign(document.createElement('p'), { textContent: text })));
   get('result').hidden = false;
   get('result').scrollIntoView({ block: 'nearest' });
 }
@@ -151,9 +156,15 @@ async function rowsFor(text, version) {
   }
   if (tool === 'invoice') return invoice(text);
   if (tool === 'document') {
-    const clean=redactText(text,get('terms').value);
+    const terms = get('terms').value;
+    const { text: clean, total, left } = redact(text, terms);
     const blob = await cleanDocument(clean);
-    if (version === revision) download = { name: 'clean.docx', blob };
+    if (version === revision) {
+      download = { name: 'clean.docx', blob };
+      title = total ? 'عدد المواضع المخفية: ' + total : 'لم تتعرّف الأداة على بيانات لإخفائها. راجع النص بنفسك.';
+      if (left.length) warnings.push('بقي ظاهرًا، راجعه قبل الإرسال: ' + left.slice(0, 5).map(x => '\u2066' + x + '\u2069').join('، ') + (left.length > 5 ? '…' : '') + '. لإخفائه، اكتبه في خانة «عبارات إضافية لإخفائها»، ثم اضغط «نظّف النص» من جديد.');
+      if (!terms.trim()) warnings.push('لم تكتب أسماء، فأي اسم في النص سيبقى ظاهرًا. اكتب الأسماء في خانة «عبارات إضافية لإخفائها»، ثم اضغط «نظّف النص» من جديد.');
+    }
     return [['النص المنقّح'], [clean]];
   }
   const task = get('kind').value;
@@ -216,7 +227,8 @@ get('example').onclick = async () => {
     }
     get('files').files = transfer.files;
   }
-  form.requestSubmit();
+  // requestSubmit غير متاح قبل iOS 16
+  form.querySelector('button:not([type])').click();
 };
 get('clear').onclick = () => { form.reset(); reset(); };
 if (copy) copy.onclick = async () => {

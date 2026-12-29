@@ -1,8 +1,8 @@
 /* XBA · الرئيسية وأدلة الاستخدام. لكل أداة عامل خدمة مستقل. */
-var CACHE = 'xba-home-v66';
+var CACHE = 'xba-home-v68';
 var FILES = new Set([
   '/ask/', '/ask/app.mjs', '/ask/engine.mjs', '/ask/select.mjs', '/ask/names.mjs', '/ask/words.mjs', '/ask/style.css',
-  '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/theme.css', '/assets/result-card.mjs', '/assets/tasks/chevron.svg', '/assets/tasks/chevron-light.svg',
+  '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/old-browser.js', '/assets/theme.css', '/assets/result-card.mjs', '/assets/tasks/chevron.svg', '/assets/tasks/chevron-light.svg',
   '/packing/', '/guides/packing/', '/hotel/', '/guides/hotel/', '/exchange/', '/guides/exchange/', '/baggage/', '/guides/baggage/', '/travel-budget/', '/guides/travel-budget/', '/flashcards/', '/guides/flashcards/', '/self-quiz/', '/guides/self-quiz/', '/revision/', '/guides/revision/', '/reading-plan/', '/guides/reading-plan/', '/attendance/', '/guides/attendance/',
   '/hourly-rate/', '/guides/hourly-rate/', '/project-cost/', '/guides/project-cost/', '/milestones/', '/guides/milestones/', '/delivery/', '/guides/delivery/', '/client-offers/', '/guides/client-offers/', '/invitation/', '/guides/invitation/', '/guests/', '/guides/guests/', '/seating/', '/guides/seating/', '/event-cost/', '/guides/event-cost/', '/agenda/', '/guides/agenda/',
   '/order-profit/', '/guides/order-profit/', '/free-shipping/', '/guides/free-shipping/', '/reorder/', '/guides/reorder/', '/parcel/', '/guides/parcel/', '/ad-return/', '/guides/ad-return/', '/funnel/', '/guides/funnel/', '/campaign-link/', '/guides/campaign-link/', '/tags/', '/guides/tags/', '/publish-plan/', '/guides/publish-plan/', '/chapters/', '/guides/chapters/', '/aspect/', '/guides/aspect/', '/engagement/', '/guides/engagement/',
@@ -163,7 +163,7 @@ var FILES = new Set([
   '/assets/media/media.css', '/assets/media/app.mjs', '/assets/media/core.mjs', '/assets/media/archive.mjs', '/assets/media/fflate.js',
   '/merge/', '/guides/merge/', '/lists/', '/guides/lists/', '/emails/', '/guides/emails/', '/count/', '/guides/count/', '/digits/', '/guides/digits/',
   '/check/', '/guides/check/', '/restore/', '/guides/restore/', '/names/', '/guides/names/', '/metadata/', '/guides/metadata/', '/document/', '/guides/document/', '/compare/', '/guides/compare/', '/dates/', '/guides/dates/', '/rename/', '/guides/rename/', '/invoice/', '/guides/invoice/', '/prompt/', '/guides/prompt/',
-  '/assets/tasks/wheel.js', '/assets/tasks/search.js', '/assets/tasks/hub.js', '/assets/tasks/app.mjs', '/assets/tasks/logic.mjs', '/assets/tasks/word.mjs', '/assets/tasks/style.css',
+  '/assets/tasks/wheel.js', '/assets/tasks/search.js', '/assets/tasks/hub.js', '/assets/tasks/app.mjs', '/assets/tasks/logic.mjs', '/assets/tasks/word.mjs', '/assets/tasks/numbers.mjs', '/assets/tasks/style.css',
   '/assets/tasks/jsQR.js', '/screen-guide/zip.mjs', '/rattib/xlsx.full.min.js',
   '/', '/app.webmanifest', '/offline.js', '/guides/assets/guide.css', '/guides/assets/xba-logo.png',
   '/guides/clean/', '/guides/sheet/', '/guides/tafqeet/', '/guides/rattib/', '/guides/redact-image/', '/guides/redact-pdf/', '/guides/redact-video/', '/guides/screen-guide/',

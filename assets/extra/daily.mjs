@@ -170,5 +170,5 @@ get('clear').onclick = () => {
 get('example').onclick = () => {
   get('clear').click();
   for (const field of form.querySelectorAll('[data-example]')) field.value = field.dataset.example;
-  form.requestSubmit();
+  form.querySelector('button:not([type])').click();
 };

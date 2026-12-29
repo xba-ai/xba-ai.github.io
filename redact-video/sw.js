@@ -1,8 +1,8 @@
 /* XBA · ملفات محرّر الفيديو المحلي، ضمن مساره فقط. */
-const CACHE = 'xba-redact-video-v22';
+const CACHE = 'xba-redact-video-v23';
 const ROOT = '/redact-video/';
 const FILES = new Set([
-  '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/theme.css',
+  '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/old-browser.js', '/assets/theme.css',
   ROOT, ROOT + 'video.css', ROOT + 'video.mjs', ROOT + 'filters.mjs', ROOT + 'tracking.mjs', ROOT + 'tracking-worker.mjs',
   ROOT + 'vendor/pico.js', ROOT + 'vendor/facefinder.js',
   ROOT + 'vendor/wrapper/index.js', ROOT + 'vendor/wrapper/classes.js',

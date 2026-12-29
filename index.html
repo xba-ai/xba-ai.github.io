@@ -772,7 +772,9 @@ textarea.xba-out{min-height:200px;font-size:.9375rem}
 #home-tools::before { content:'→'; margin-inline-end:8px }
 #wheel { width:100%; display:block; max-width:555px; margin:auto; overflow:visible; color:#142c45 }
 #wheel a { color:var(--ink,#1f5866); cursor:pointer; outline:none }
-#wheel .segment { stroke:#ffffffd9; stroke-width:1.5; fill:color-mix(in srgb,var(--tint) 53%,white); transition:fill .16s }
+#wheel .segment { stroke:#ffffffd9; stroke-width:1.5; fill:var(--tint); transition:fill .16s }
+/* Safari قبل 16.2 لا يمزج الألوان، فتبقى له الألوان السابقة */
+@supports (color:color-mix(in srgb,red,red)) { #wheel .segment { fill:color-mix(in srgb,var(--tint) 53%,white) } }
 #wheel circle { fill:#ffffffd9 }
 #wheel text { text-anchor:middle; fill:currentColor; font-weight:700; pointer-events:none }
 #wheel g { pointer-events:none }

@@ -782,8 +782,12 @@ textarea.xba-field { min-height: 132px; resize: vertical; }
   [data-theme=dark] #fav-pages button{border-color:rgba(205,219,232,.26);color:var(--xba-text)}
   [data-theme=dark] #view-tool :is(button,summary,.hub-card,.guide-links a,input,select):focus-visible{outline-color:var(--xba-accent)}
   [data-theme=dark] #wheel{color:var(--xba-text)}
-  [data-theme=dark] #wheel a{color:color-mix(in srgb,var(--tint,#8CC7D0) 72%,white)}
-  [data-theme=dark] #wheel .segment{stroke:#0F1F30;fill:color-mix(in srgb,var(--ink) 72%,#1A2F45)}
+  [data-theme=dark] #wheel a{color:var(--tint,#8CC7D0)}
+  [data-theme=dark] #wheel .segment{stroke:#0F1F30;fill:#1A2F45}
+  @supports (color:color-mix(in srgb,red,red)){
+    [data-theme=dark] #wheel a{color:color-mix(in srgb,var(--tint,#8CC7D0) 72%,white)}
+    [data-theme=dark] #wheel .segment{fill:color-mix(in srgb,var(--ink) 72%,#1A2F45)}
+  }
   [data-theme=dark] #wheel circle{fill:#22394F}
   [data-theme=dark] #wheel a:is(:hover,:focus-visible,:active) :is(.segment,circle){fill:var(--tint,#8CC7D0)}
   [data-theme=dark] #wheel a:is(:hover,:focus-visible,:active) g{color:#0F1F30}
@@ -1182,8 +1186,8 @@ var XBA_NUMBERS = (function () {
       if (!known || !/^\d{12,}/.test(v.slice(2))) return false;
       k = 2; while (/\d/.test(v.charAt(k))) k++;
       if (k > known && !/[A-Za-z0-9]/.test(text.charAt(pos[known - 1] + 1))) k = known;
-      else while (/[A-Za-z0-9]/.test(text.charAt(pos[k - 1] + 1))) k++;
-      e = pos[k - 1] + 1; r.claim(s, e, 'iban', true); return e;
+      e = pos[k - 1] + 1; while (/[A-Za-z0-9]/.test(text.charAt(e))) e++;
+      r.claim(s, e, 'iban', true); return e;
     });
     CARDS.forEach(function (pattern) {
       r.each(pattern, function (m) {
@@ -1369,7 +1373,7 @@ var XBA_NUMBERS = (function () {
     var spans = [];
     var suspects = { card: 0, iban: 0 };
     var existing = 0, collision = false, reserved = new Set(), loose = [];
-    text.replace(RE_TOKEN, function (whole, open, label, separator, num, close, offset) {
+    replaceTokens(text, function (whole, open, label, separator, num, close, offset) {
       var token = tokenParts(open, label, separator, num, close);
       if (!token) return whole;
       // «رقم الجوال 055…» يشبه الرمز وهو كلام عادي. الرمز الموجود أصلًا بين قوسين ورقمه قصير
@@ -1535,10 +1539,21 @@ var XBA_NUMBERS = (function () {
     }).join(tokenMarks);
   }).join('|');
   var RE_TOKEN = new RegExp(
-    '(\\\\?[\\[({［]|(?<![\\p{L}\\p{N}])(?=[^\\s]))' + tokenSpace +
+    '(\\\\?[\\[({［]|(?=[^\\s]))' + tokenSpace +
     '(' + tokenLabel + ')([ \\t_\\u00A0' + HIDDEN + ']*)' +
     '(' + tokenDigit + '(?:' + tokenMarks + tokenDigit + '){0,15})' + tokenMarks +
     '([ \\t\\u00A0]*\\\\?[\\])}］]|(?![\\p{L}\\p{N}@]))', 'giu');
+  // دون قوس، لا يبدأ الرمز من وسط كلمة. نفحص الحرف السابق هنا، لأن Safari قبل 16.4 لا يدعم فحصه داخل النمط
+  function replaceTokens(text, each) {
+    var out = '', at = 0, m;
+    RE_TOKEN.lastIndex = 0;
+    while ((m = RE_TOKEN.exec(text))) {
+      if (!m[1] && /[\p{L}\p{N}]$/u.test(text.slice(Math.max(0, m.index - 2), m.index))) { RE_TOKEN.lastIndex = m.index + 1; continue; }
+      out += text.slice(at, m.index) + each(m[0], m[1], m[2], m[3], m[4], m[5], m.index);
+      at = m.index + m[0].length;
+    }
+    return out + text.slice(at);
+  }
   var CLOSERS = { '[': ']', '［': '］', '(': ')', '{': '}' };
   function tokenParts(open, label, separator, num, close) {
     if (open && CLOSERS[open.slice(-1)] !== close.slice(-1)) return null;
@@ -1552,7 +1567,7 @@ var XBA_NUMBERS = (function () {
   function restore(text, table, expected) {
     text = String(text == null ? '' : text);
     var restored = 0, unknown = 0, older = 0, seen = new Set(), now = expected && new Set(expected);
-    var out = text.replace(RE_TOKEN, function (whole, open, label, separator, num, close) {
+    var out = replaceTokens(text, function (whole, open, label, separator, num, close) {
       var token = tokenParts(open, label, separator, num, close);
       if (!token) return whole;
       var entry = table.byToken[token.id];
@@ -2005,19 +2020,19 @@ function XBA_RUN_TESTS() {
         type = XBA.ORDER[i];
         if (res.counts[type]) chips.push([XBA.TYPES[type].short, res.counts[type]]);
       }
+      var noNames = !names.value.trim();              // الأداة لا تكتشف الأسماء، فلا نعطي علامة نجاح دونها
       notes.push({
-        kind: 'ok',
-        title: 'تم إخفاء ' + countPhrase(res.total, 'عنصر واحد', 'عنصرين', 'عناصر', 'عنصرًا') + '.',
+        kind: noNames ? 'warn' : 'ok',
+        title: 'تم إخفاء ' + countPhrase(res.total, 'عنصر واحد', 'عنصرين', 'عناصر', 'عنصرًا') + '.' + (noNames ? ' خانة الأسماء فارغة.' : ''),
         chips: chips,
-        lines: ['لم يغادر نصك جهازك.']
+        lines: (noNames ? ['أي اسم في النص سيبقى ظاهرًا. اكتب الأسماء في خانتها، ثم اضغط «نظّف النص» من جديد.'] : []).concat('لم يغادر نصك جهازك.')
       });
     } else {
       notes.push({
         kind: 'info',
-        title: 'لا يوجد ما يستدعي الإخفاء.',
-        lines: res.missingNames.length
-          ? ['لم يغادر نصك جهازك.']
-          : ['إذا أردت إخفاء اسم، فاكتبه في خانة الأسماء.', 'لم يغادر نصك جهازك.']
+        title: 'لم تتعرّف الأداة على بيانات لإخفائها.',
+        lines: ['راجع النص بنفسك قبل إرساله، فقد تكون فيه بيانات لا تعرفها الأداة.']
+          .concat(res.missingNames.length ? [] : 'إذا أردت إخفاء اسم، فاكتبه في خانة الأسماء.', 'لم يغادر نصك جهازك.')
       });
     }
 

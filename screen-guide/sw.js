@@ -1,4 +1,4 @@
-const CACHE = 'xba-screen-guide-v7';
+const CACHE = 'xba-screen-guide-v8';
 const ROOT = '/screen-guide/';
 const ASSETS = new Set([
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2',

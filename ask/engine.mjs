@@ -521,8 +521,8 @@ var XBA_NUMBERS = (function () {
       if (!known || !/^\d{12,}/.test(v.slice(2))) return false;
       k = 2; while (/\d/.test(v.charAt(k))) k++;
       if (k > known && !/[A-Za-z0-9]/.test(text.charAt(pos[known - 1] + 1))) k = known;
-      else while (/[A-Za-z0-9]/.test(text.charAt(pos[k - 1] + 1))) k++;
-      e = pos[k - 1] + 1; r.claim(s, e, 'iban', true); return e;
+      e = pos[k - 1] + 1; while (/[A-Za-z0-9]/.test(text.charAt(e))) e++;
+      r.claim(s, e, 'iban', true); return e;
     });
     CARDS.forEach(function (pattern) {
       r.each(pattern, function (m) {
@@ -601,10 +601,10 @@ var XBA_NUMBERS = (function () {
 const REF_KEY=/(?:رقم\s*(?:ال)?(?:ملف|طلب|فاتورة|جواز|عضوية|حساب|وثيقة|بوليصة|معاملة|قضية|شحنة|تتبع|حجز|سجل|عقد|صك|موظف|بلاغ|تذكرة|اشتراك)[^0-9A-Za-z\n]{0,24}|(?:ال)?(?:طلب|فاتورة|ملف|جواز|حجز|شحنة|صك|بلاغ|معاملة)[يهةا]?\s*رقم\s*[:：#]?\s*|(?:order|invoice|passport|file|booking|account|policy|ticket)\s*(?:no\.?|number|#|id)\s*[:：#]?\s*)([A-Za-z]{0,5}[-\/]?\d[\dA-Za-z\-\/]{2,24})/gi
 const DATE='(?:\\d{1,4}\\s*[\\/\\-.]\\s*\\d{1,2}\\s*[\\/\\-.]\\s*\\d{1,4}|\\d{1,2}\\s+[\\u0621-\\u064A]{3,8}\\s+\\d{4}|(?:13|14|19|20)\\d{2})'
 const BIRTH=new RegExp('(?:(?:تاريخ\\s*)?(?:ال)?ميلاد(?:ي|ه|ها)?|مواليد|ولدت?(?:\\s*في)?|birth(?:\\s*date)?|dob)[^0-9\\n]{0,16}?('+DATE+')(?!\\d)','gi')
-const PLATE=/(?<![\u0621-\u064A])((?:[ابحدرسصطعقكلمنهويىأ]\s){2,3}\s?\d{1,4}|\d{1,4}\s(?:[ابحدرسصطعقكلمنهويىأ]\s){2}[ابحدرسصطعقكلمنهويىأ])(?![\u0621-\u064A\d])/g
-const PLATE_KEY=/(?:لوح(?:ة|ه|تي|ته|تها))[^\n0-9]{0,18}?(?<![\u0621-\u064A])((?:[\u0621-\u064A]\s?){3}\d{1,4}|\d{1,4}(?:\s?[\u0621-\u064A]){3}|[A-Z]{3}\s?\d{1,4})(?![\u0621-\u064A\d])/g
+const PLATE=/(^|[^\u0621-\u064A])((?:[ابحدرسصطعقكلمنهويىأ]\s){2,3}\s?\d{1,4}|\d{1,4}\s(?:[ابحدرسصطعقكلمنهويىأ]\s){2}[ابحدرسصطعقكلمنهويىأ])(?![\u0621-\u064A\d])/g
+const PLATE_KEY=/(?:لوح(?:ة|ه|تي|ته|تها))[^\n0-9]{0,17}?[^\n0-9\u0621-\u064A]((?:[\u0621-\u064A]\s?){3}\d{1,4}|\d{1,4}(?:\s?[\u0621-\u064A]){3}|[A-Z]{3}\s?\d{1,4})(?![\u0621-\u064A\d])/g
 const PART='(?:(?:ال)?(?:حي|شارع|طريق|مبنى|عمارة|عماره|شقة|شقه|فيلا|بناية|دور|طابق|بلوك|قطعة|وحدة)|الرمز\\s*البريدي|ص\\.?\\s?ب\\.?)(?:\\s*رقم)?\\s*[:：]?\\s*[^،,.\\n؛;:()]{1,28}?'
-const ADDRESS=new RegExp('(?<![\\u0621-\\u064A])'+PART+'(?:\\s*[،,\\-–]\\s*'+PART+')+(?=\\s*[،,.\\n؛;()]|$)','g')
+const ADDRESS=new RegExp('(^|[^\\u0621-\\u064A])'+PART+'(?:\\s*[،,\\-–]\\s*'+PART+')+(?=\\s*[،,.\\n؛;()]|$)','g')
 function findNumbers(text,taken){
  const norm=latinDigits(text),found=[]
  const claim=(s,e,type,level='sure')=>{
@@ -616,14 +616,14 @@ function findNumbers(text,taken){
  for(const m of norm.matchAll(REF_KEY))if(!/^\d{1,2}[\/\-]\d/.test(m[1]))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'ref')
  for(const n of XBA_NUMBERS.find(norm,taken))claim(n.s,n.e,n.type)
  for(const m of norm.matchAll(PLATE_KEY))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'plate')
- for(const m of norm.matchAll(PLATE))claim(m.index,m.index+m[1].trimEnd().length,'plate')
- for(const m of norm.matchAll(ADDRESS))claim(m.index,m.index+m[0].length,'address')
+ for(const m of norm.matchAll(PLATE)){const s=m.index+m[1].length;claim(s,s+m[2].trimEnd().length,'plate')}
+ for(const m of norm.matchAll(ADDRESS))claim(m.index+m[1].length,m.index+m[0].length,'address')
  return found
 }
 
 /* ---------- الاكتشاف والإخفاء والاسترجاع ---------- */
 // رموز موجودة في النص أصلًا، مثل [اسم 7]. أما «رقم البطاقة 4111» دون قوسين فكلام عادي قد يكون فيه ما يُخفى
-export function tokensIn(text){return[...text.matchAll(TOKEN)].filter(m=>m[1]&&/^[1-9]\d*$/.test(latinDigits(m[4]))&&parse(m)).map(m=>({s:m.index,e:m.index+m[0].length}))}
+export function tokensIn(text){return tokenMatches(text).filter(m=>m[1]&&/^[1-9]\d*$/.test(latinDigits(m[4]))&&parse(m)).map(m=>({s:m.index,e:m.index+m[0].length}))}
 // ما بقي ظاهرًا ويستحق نظرة: أرقام طويلة وحسابات تبدأ بـ@
 export function leftovers(text,items){
  const taken=new Uint8Array(text.length)
@@ -655,14 +655,14 @@ function entry(table,type,value,reserved){
 function sameAs(text,item){
  if(item.type!=='name'||!/^ل[^\u064B-\u0652\u0640]/.test(item.value)||!/(?:^|[^\p{L}\p{M}])[وف]?ل$/u.test(text.slice(Math.max(0,item.s-3),item.s)))return item.value
  const full='ال'+item.value.slice(1),first=word=>light(word.split(/\s/)[0])
- return!isName(first(item.value))&&(isName(first(full))||new RegExp('(?<![\\p{L}\\p{M}])'+full+'(?![\\p{L}\\p{M}])','u').test(text))?full:item.value
+ return!isName(first(item.value))&&(isName(first(full))||new RegExp('(?:^|[^\\p{L}\\p{M}])'+full+'(?![\\p{L}\\p{M}])','u').test(text))?full:item.value
 }
 // عبارات مثل «الاسم 1» بقيت في النص كما هي: لا نعطي رقمها لأحد، ولا نستبدلها في الرد
-function literals(text,items){return[...text.matchAll(TOKEN)].filter(m=>!items.some(x=>x.s<m.index+m[0].length&&m.index<x.e)).map(parse).filter(Boolean).map(t=>t.id)}
+function literals(text,items){return tokenMatches(text).filter(m=>!items.some(x=>x.s<m.index+m[0].length&&m.index<x.e)).map(parse).filter(Boolean).map(t=>t.id)}
 // ما نحتاجه عن النص المنسوخ وقت الاسترجاع
 export function usage(text,list){
  const hidden=list.filter(p=>p.hidden)
- return{now:new Set(hidden.flatMap(p=>[...p.token.matchAll(TOKEN)].map(m=>parse(m).id))),literal:new Set(literals(text,hidden.map(p=>p.item)))}
+ return{now:new Set(hidden.flatMap(p=>tokenMatches(p.token).map(m=>parse(m).id))),literal:new Set(literals(text,hidden.map(p=>p.item)))}
 }
 // يقسم النص إلى قطع: كلام عادي، وعناصر مع رمزها. الشاشة والنص الآمن من المصدر نفسه
 export function pieces(text,items,isHidden,table){
@@ -692,8 +692,16 @@ const byLabel=new Map(Object.entries(ALIAS).flatMap(([type,names])=>names.map(na
 const TOKEN=(()=>{
  const m='['+MARKS+HIDDEN+']*',d='[0-9\\u0660-\\u0669\\u06F0-\\u06F9]'
  const label=[...byLabel.keys()].sort((a,b)=>b.length-a.length).map(name=>[...name].map(ch=>ch===' '?'[\\s_]+':ch==='ا'?'[اأإآٱ]':ch==='ه'?'[ةه]':ch==='-'?'\\x2d':ch).join(m)).join('|')
- return new RegExp('(\\\\?[\\[({［]|(?<![\\p{L}\\p{N}])(?=\\S))[ \\t\\u00A0'+HIDDEN+']*('+label+')([ \\t_\\u00A0'+HIDDEN+']*)('+d+'{1,6})'+m+'([ \\t\\u00A0]*\\\\?[\\])}］]|(?![\\p{L}\\p{N}@]))','giu')
+ return new RegExp('(\\\\?[\\[({［]|(?=\\S))[ \\t\\u00A0'+HIDDEN+']*('+label+')([ \\t_\\u00A0'+HIDDEN+']*)('+d+'{1,6})'+m+'([ \\t\\u00A0]*\\\\?[\\])}］]|(?![\\p{L}\\p{N}@]))','giu')
 })()
+// Safari قبل 16.4 لا يدعم فحص المحرف السابق داخل النمط، فنفحصه هنا. إذا رُفض موضع نكمل من الذي يليه
+export function matches(re,text,reject){
+ const found=[];re.lastIndex=0
+ for(let m;(m=re.exec(text));)if(reject(m,text.slice(Math.max(0,m.index-2),m.index)))re.lastIndex=m.index+1;else found.push(m)
+ return found
+}
+// دون قوس، لا يبدأ الرمز من وسط كلمة
+const tokenMatches=text=>matches(TOKEN,text,(m,before)=>!m[1]&&/[\p{L}\p{N}]$/u.test(before))
 function parse(m){
  const[,open,label,space,num,close]=m,pair={'[':']','［':'］','(':')','{':'}'}
  if(open&&pair[open.slice(-1)]!==close.slice(-1)||!open&&(close||!/[ _\t\u00A0]/.test(space)))return null
@@ -703,7 +711,7 @@ function parse(m){
 export function restore(text,table,use){
  const seen=new Set();let unknown=0,older=0,count=0,out='',at=0
  text=String(text??'')
- for(const m of text.matchAll(TOKEN)){
+ for(const m of tokenMatches(text)){
   const t=parse(m);if(!t)continue
   // دون قوسين قد تكون «الاسم 1» كلامًا عاديًا، فلا نقبلها إلا من النص المنسوخ نفسه
   if(use&&(use.literal.has(t.id)||!m[1]&&!use.now.has(t.id)))continue

@@ -43,8 +43,9 @@ export function splitName(name) {
 export function parseTable(text) {
   const lines = text.split(/\r?\n/).filter(line => line.trim());
   const markdown = lines[0]?.includes('|') && !lines[0].includes('\t');
+  // «\|» داخل الخلية ليست فاصلًا، فنبدلها بمحرف لا يُكتب ثم نعيدها
   const rows = lines.map(line => markdown
-    ? line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'))
+    ? line.trim().replaceAll('\\|', '\0').replace(/^\||\|$/g, '').split('|').map(cell => cell.trim().replaceAll('\0', '|'))
     : line.split('\t'));
   if (markdown && rows[1]?.every(cell => /^:?-{2,}:?$/.test(cell))) rows.splice(1, 1);
   if (!rows.length || rows.some(row => row.length !== rows[0].length)) throw Error('راجع عدد الأعمدة في كل صف.');
@@ -185,10 +186,19 @@ export function listCounts(first, second) {
 }
 
 export function emailList(text) {
-  // Only start at a token boundary, not at every suffix of a long word.
-  const matches = text.match(/(?<![a-z0-9_%+-])(?<![a-z0-9_%+-]\.)[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b/gi) || [];
+  // Read each run of characters once, so a long word stays fast. Safari before 16.4 has no lookbehind.
+  const pattern = /([a-z0-9_%+.-]+)(@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b)?/gi;
   const emails = new Map();
-  for (const email of matches) {
+  for (let match; (match = pattern.exec(text));) {
+    const [, run, domain] = match;
+    if (!domain) continue;
+    const name = run.replace(/^.*\.\./, '').replace(/^\./, '');
+    const start = match.index + run.length - name.length;
+    if (run.endsWith('.') || /[a-z0-9_%+-]\.?$/i.test(text.slice(Math.max(0, start - 2), start))) {
+      pattern.lastIndex = match.index + run.length + 1;
+      continue;
+    }
+    const email = name + domain;
     const key = email.toLowerCase();
     emails.set(key, (emails.get(key) || 0) + 1);
   }
