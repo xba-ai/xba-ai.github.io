@@ -177,7 +177,7 @@ function syncControls(message) {
   correctHere.textContent = correction ? 'ألغِ التصحيح' : 'صحّح هنا';
   const onStage = message && noticeAt === stageStatus;
   report(stageStatus, onStage ? message : '');
-  el('mask-status').textContent = (!onStage && message) || (boxes.length ? 'المناطق المعدّلة: ' + boxes.length : 'أضف منطقة لتتمكن من تنزيل المقطع.');
+  el('mask-status').textContent = (!onStage && message) || (needsReview ? 'صحّح التتبّع أو غطّ الجزء المطلوب لتتمكن من التنزيل.' : boxes.length ? 'المناطق المعدّلة: ' + boxes.length : 'أضف منطقة لتتمكن من تنزيل المقطع.');
   // Keep the message in view, unless the finished clip is on screen.
   if (message && rendered.hidden) noticeAt.scrollIntoView({ block: 'nearest' });
 }
@@ -302,6 +302,7 @@ async function process(work, exportJob = false) {
       job = null;
       letScreenSleep();
       syncControls(message);
+      if (task.opened) editor.scrollIntoView({ block: 'start' });
     }
   }
 }
@@ -478,6 +479,9 @@ async function setPreview(blob, name, task) {
   el('coordinates-help').textContent = 'من الزاوية العلوية اليسرى. أبعاد المعاينة ' + width + ' × ' + height + ' بكسل.';
   report(fileStatus, name + ' · ' + formatTime(video.duration));
   editor.hidden = false;
+  task.opened = true;
+  // لا يعرض Safari على الآيفون أول لقطة وحده، فننتقل إليها ليرى الزائر أين يحدد.
+  if (onTouch) video.currentTime = .001;
   redraw();
   updateTime();
 }

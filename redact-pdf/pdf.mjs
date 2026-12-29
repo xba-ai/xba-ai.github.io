@@ -135,6 +135,7 @@ async function openPdf(bytesFactory, label) {
     showPage(raster, 1);
     node('pdf-editor').hidden = false;
     notice.textContent = label + ' · عدد الصفحات ' + pdf.numPages;
+    node('pdf-editor').scrollIntoView({ block: 'start' });
     if (oldTask) await oldTask.destroy().catch(() => {});
   } catch (issue) {
     if (task && task !== currentTask && !task.destroyed) await task.destroy().catch(() => {});

@@ -110,6 +110,11 @@ if(key==='parking')inputs[2].defaultValue='0'
 if(key==='commute')inputs[4].defaultValue='0'
 if(key==='depart')inputs[2].defaultValue='0'
 if(key==='shift-time')inputs[2].defaultValue=inputs[3].defaultValue='0'
+if(['commission','exam-time'].includes(key))inputs[2].defaultValue='0'
+if(['pricing','savings'].includes(key))inputs[1].defaultValue='0'
+if(['reorder','paint','arrival','ride-share'].includes(key))inputs[3].defaultValue='0'
+// لوحة المفاتيح التي فيها / و.com بدل لوحة الكتابة العادية.
+if(['url-check','domain','campaign-link'].includes(key)){inputs[0].inputMode='url';inputs[0].autocapitalize='off';inputs[0].spellcheck=false}
 const reloadEntries=entries(key,inputs,reset)
 form.oninput=reset
 $('clear').onclick=()=>{checkedItems.clear();form.reset();configureQr();reloadEntries();reset()}

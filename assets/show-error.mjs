@@ -2,6 +2,9 @@
 // This brings the line into view whenever a message appears in it.
 const height = () => window.visualViewport?.height || innerHeight;
 
+// زر «انتقال» في لوحة مفاتيح الجوال يشغّل الأداة ويُبقي اللوحة فوق النتيجة، فنغلقها.
+if (matchMedia('(pointer: coarse)').matches) addEventListener('submit', () => document.activeElement?.blur(), true);
+
 const watcher = new MutationObserver((changes) => {
   for (const line of new Set(changes.map(({ target }) => (target.closest ? target : target.parentElement)?.closest('[role="alert"]')))) {
     if (!line?.textContent.trim() || !line.getClientRects().length) continue;

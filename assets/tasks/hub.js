@@ -202,10 +202,12 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('popstate',restoreView);
 layout.onclick = () => { listMode = !listMode; render(); };
-home.onclick = () => {go('all');search.focus()};
+// على الجوال يفتح التركيز لوحة المفاتيح فوق النتائج، والزائر لم يطلب الكتابة.
+const focusSearch = () => { if (!matchMedia('(pointer: coarse)').matches) search.focus(); };
+home.onclick = () => {go('all');focusSearch()};
 document.querySelector('#search-all').onclick=()=>{
  go('all',search.value);
- search.focus();
+ focusSearch();
 };
 search.oninput = () => {
   if(search.value.trim()&&!smart.hidden){

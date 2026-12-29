@@ -25,7 +25,9 @@ const list=a=>join(a.map((x,i)=>i+1+'. '+x))
 const pad=n=>String(n).padStart(2,'0')
 export const local=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 export const day=(s,i)=>new Date(Date.parse(s)+i*86400000).toISOString().slice(0,10)
-const duration=m=>Math.floor(m/60)+' س و'+m%60+' د'
+// «2 د و15 ث» دون أجزاء صفرية.
+const brief=(...parts)=>{const shown=parts.filter(([n])=>n);return (shown.length?shown:parts.slice(-1)).map(([n,unit])=>n+' '+unit).join(' و')}
+const duration=m=>brief([Math.floor(m/60),'س'],[m%60,'د'])
 const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3))
 const ratio=(n,d,msg='لا يمكن الحساب بالرقم 0 هنا. اكتب رقمًا أكبر من 0.')=>{check(d>0,msg);return n/d}
 const money=(s,n)=>s+' '+fmt(n)
@@ -93,7 +95,7 @@ export function floorArea(text){
 function secondsText(seconds){
  const n=Math.round(seconds)
  check(Number.isSafeInteger(n)&&n>=0,'راجع المدة أو السرعة.')
- return Math.floor(n/3600)+' س و'+Math.floor(n/60)%60+' د و'+n%60+' ث'
+ return brief([Math.floor(n/3600),'س'],[Math.floor(n/60)%60,'د'],[n%60,'ث'])
 }
 export function hourlyRate(income,expense,hours,commission){
  check(hours>0&&commission<100,'أدخل ساعات أكبر من صفر وعمولة أقل من 100٪.')
@@ -625,7 +627,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
  case 'lateness':{
   const [parts,scale]=aligned(lines(a))
   const total=parts.reduce((n,x)=>n+x,0n)
-  return total/(60n*scale)+' س و'+Number(total%(60n*scale))/Number(scale)+' د'
+  return brief([total/(60n*scale),'س'],[Number(total%(60n*scale))/Number(scale),'د'])
  }
  case 'grades':{
   const [[earned,left,target],scale]=aligned([a,b,c])

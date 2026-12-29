@@ -96,9 +96,11 @@ export function realSite(name){
  return labels.slice(-count).join('.')
 }
 export function linkReport(link){
- check(/^https?:\/\//i.test(link),'أدخل رابطًا يبدأ بـ https:// أو http://')
+ // «example.com» دون بداية: يفتحه المتصفح كذلك، فنفحص اسمه ولا نذكر بروتوكولًا لم يُكتب.
+ const bare=/^[^\s/:@]+\.[^\s/:@.]{2,}(\/|\?|#|$)/.test(link)
+ check(bare||/^https?:\/\//i.test(link),'الصق الرابط كاملًا، مثل https://example.com')
  let u
- try{u=new URL(link)}catch{throw Error('الرابط غير مكتوب بصيغة صحيحة. انسخه كاملًا.')}
+ try{u=new URL(bare?'https://'+link:link)}catch{throw Error('الرابط غير مكتوب بصيغة صحيحة. انسخه كاملًا.')}
  const host=u.hostname.replace(/\.$/,''),site=realSite(host),before=host===site?[]:host.slice(0,-site.length-1).split('.'),notes=[]
  if(u.username||u.password)notes.push('ما قبل علامة @ ليس اسم الموقع، ويُستعمل كثيرًا للتضليل.')
  if(before.some((label,i)=>i>0&&/^(com|net|org|gov|edu|sa|ae|kw|qa|bh|om|eg|jo)$/.test(label)))notes.push('بداية الرابط تشبه موقعًا آخر. الموقع الحقيقي هو الاسم الظاهر أعلاه فقط.')
@@ -109,6 +111,6 @@ export function linkReport(link){
  if(isAddress(host))notes.push('العنوان أرقام بدل اسم، وهذا غير معتاد في مواقع الجهات.')
  if(before.length>2)notes.push('في الرابط أسماء فرعية كثيرة.')
  if(u.protocol==='http:')notes.push('الاتصال غير مشفّر، لأن الرابط يبدأ بـ http.')
- return ['الموقع الحقيقي · '+site,...host===site?[]:['العنوان الكامل · '+host],...notes,'البروتوكول · '+u.protocol.slice(0,-1),...u.port?['المنفذ '+u.port]:[],
+ return ['الموقع الحقيقي · '+site,...host===site?[]:['العنوان الكامل · '+host],...notes,...bare?[]:['البروتوكول · '+u.protocol.slice(0,-1)],...u.port?['المنفذ '+u.port]:[],
   'هذا فحص لشكل الرابط فقط. تأكد أن هذا هو موقع الجهة نفسها قبل فتحه.'].join('\n')
 }
