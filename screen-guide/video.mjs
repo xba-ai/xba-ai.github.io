@@ -66,6 +66,21 @@ function getDuration(video, signal) {
     () => { video.currentTime = 1e10; });
 }
 
+// Safari on iPhone stops at the metadata of an MP4 until it plays, so a seek
+// never finishes. A short silent play makes it read frames.
+export async function startDecoding(video) {
+  if (video.readyState >= 2) return;
+  let timer;
+  try {
+    await Promise.race([video.play(), new Promise((resolve) => { timer = setTimeout(resolve, 3000); })]);
+  } catch {
+    // Low Power Mode can refuse to play. The seek that follows reports the failure.
+  } finally {
+    clearTimeout(timer);
+    video.pause();
+  }
+}
+
 function seek(video, time, signal) {
   const target = Math.max(0, Math.min(time, Math.max(0, video.duration - 0.001)));
   return waitForMedia(video, ['seeked', 'loadeddata', 'canplay', 'timeupdate'],
@@ -176,6 +191,7 @@ export async function openRecording(file, signal) {
     if (!video.videoWidth || !video.videoHeight) throw new Error('لا يحتوي الملف على مسار فيديو يمكن عرضه.');
     await getDuration(video, signal);
     if (video.duration > VIDEO_LIMITS.seconds) throw new Error('مدة الفيديو أكبر من 10 دقائق.');
+    await startDecoding(video);
     // WebKit can report loadeddata while the paused canvas still sees the
     // decoder's startup image. A real seek primes it before sampling time zero.
     if (video.duration >= 0.1) await seek(video, 0.05, signal);
