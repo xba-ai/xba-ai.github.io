@@ -3,6 +3,8 @@ import {catalog} from './catalog.mjs'
 import {lineCents,hotelCost,questionPairs,hourlyRate,projectCost,check,lines,rows,num,fmt,compute,phone,local} from './logic.mjs'
 import {secure,random} from './security.mjs'
 import {hasCard,resultCard,drawCard} from '../result-card.mjs'
+import {numberField} from '../number-field.mjs'
+import '../show-error.mjs'
 const $=s=>document.getElementById(s)
 const key=document.body.dataset.tool
 const {fields}=catalog[key]
@@ -28,7 +30,7 @@ const inputs=fields.map(({name,type,sample},i)=>{
  else if(type==='m'){input.rows=4;input.maxLength=100000}
  else{
   input.type=({n:'number',i:'number',o:'text',t:'text'})[type]||type
-  if(type==='i'||type==='n'){input.min=type==='i'?1:0;input.step=type==='i'?1:'any'}
+  if(type==='i'||type==='n'){input.min=type==='i'?1:0;input.step=type==='i'?1:'any';numberField(input)}
   if(type==='file')input.accept='image/*'
   if(input.type==='password')input.autocomplete='new-password'
  }
@@ -119,6 +121,8 @@ function show(text,args){
  // المربع يبقى مصدر النسخ حتى عندما تظهر البطاقة بدله.
  answer.hidden=drawCard(card,resultCard(key,text,args))||!text
  answer.rows=Math.min(18,Math.max(3,answer.value.split('\n').length+1))
+ // السطر الطويل يلتف على الجوال، فنزيد الارتفاع حتى يظهر النص كاملًا.
+ while(answer.rows<18&&answer.scrollHeight>answer.clientHeight)answer.rows++
 }
 function action(title){
  const b=make('button',title)
@@ -358,7 +362,7 @@ async function execute(example){
    const type=fields[i].type
    const val=el.type==='password'||key==='encrypt'||(key==='qr'&&inputs[0].value==='شبكة WPA')?el.value:el.value.trim()
    if(el.required)check(val.length,'أكمل الحقول المطلوبة.')
-   return el.type==='number'?num(val):val
+   return type==='n'||type==='i'?num(val):val
   })
   const [a,b,c,d]=args
   if(key==='encrypt'&&!example)check(b!==fields[1].sample,'استبدل عبارة المثال بعبارة خاصة بك.')
@@ -421,8 +425,8 @@ async function execute(example){
  }finally{
   if(v===version){
    run.disabled=false
-   const target=$('output').hidden?$('error'):$('output')
-   if(target.getBoundingClientRect().top>innerHeight-110)target.scrollIntoView({block:'start'})
+   const target=$('output')
+   if(!target.hidden&&target.getBoundingClientRect().top>innerHeight-110)target.scrollIntoView({block:'start'})
   }
  }
 }

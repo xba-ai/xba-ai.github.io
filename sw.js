@@ -1,8 +1,8 @@
 /* XBA · الرئيسية وأدلة الاستخدام. لكل أداة عامل خدمة مستقل. */
-var CACHE = 'xba-home-v70';
+var CACHE = 'xba-home-v71';
 var FILES = new Set([
   '/ask/', '/ask/app.mjs', '/ask/engine.mjs', '/ask/select.mjs', '/ask/names.mjs', '/ask/words.mjs', '/ask/style.css',
-  '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/old-browser.js', '/assets/theme.css', '/assets/result-card.mjs', '/assets/tasks/chevron.svg', '/assets/tasks/chevron-light.svg',
+  '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/number-field.mjs', '/assets/show-error.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/old-browser.js', '/assets/theme.css', '/assets/result-card.mjs', '/assets/tasks/chevron.svg', '/assets/tasks/chevron-light.svg',
   '/packing/', '/guides/packing/', '/hotel/', '/guides/hotel/', '/exchange/', '/guides/exchange/', '/baggage/', '/guides/baggage/', '/travel-budget/', '/guides/travel-budget/', '/flashcards/', '/guides/flashcards/', '/self-quiz/', '/guides/self-quiz/', '/revision/', '/guides/revision/', '/reading-plan/', '/guides/reading-plan/', '/attendance/', '/guides/attendance/',
   '/hourly-rate/', '/guides/hourly-rate/', '/project-cost/', '/guides/project-cost/', '/milestones/', '/guides/milestones/', '/delivery/', '/guides/delivery/', '/client-offers/', '/guides/client-offers/', '/invitation/', '/guides/invitation/', '/guests/', '/guides/guests/', '/seating/', '/guides/seating/', '/event-cost/', '/guides/event-cost/', '/agenda/', '/guides/agenda/',
   '/order-profit/', '/guides/order-profit/', '/free-shipping/', '/guides/free-shipping/', '/reorder/', '/guides/reorder/', '/parcel/', '/guides/parcel/', '/ad-return/', '/guides/ad-return/', '/funnel/', '/guides/funnel/', '/campaign-link/', '/guides/campaign-link/', '/tags/', '/guides/tags/', '/publish-plan/', '/guides/publish-plan/', '/chapters/', '/guides/chapters/', '/aspect/', '/guides/aspect/', '/engagement/', '/guides/engagement/',
@@ -10,6 +10,8 @@ var FILES = new Set([
   '/recipe/', '/guides/recipe/', '/shift-time/', '/guides/shift-time/', '/sum-time/', '/guides/sum-time/', '/playback/', '/guides/playback/', '/depart/', '/guides/depart/', '/parking/', '/guides/parking/', '/commute/', '/guides/commute/', '/discounts/', '/guides/discounts/', '/transfer-time/', '/guides/transfer-time/', '/exam-time/', '/guides/exam-time/',
   '/assets/life/life.css', '/assets/life/entries.mjs',
   '/assets/life/security.mjs',
+  '/assets/life/safety.mjs',
+  '/assets/life/cities.mjs',
   '/assets/life/logic.mjs',
   '/assets/life/catalog.mjs',
   '/assets/life/qrcode.mjs',

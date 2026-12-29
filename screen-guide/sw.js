@@ -1,8 +1,8 @@
-const CACHE = 'xba-screen-guide-v9';
+const CACHE = 'xba-screen-guide-v10';
 const ROOT = '/screen-guide/';
 const ASSETS = new Set([
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2',
-  '/assets/share.mjs', '/assets/theme.js', '/assets/theme.css',
+  '/assets/number-field.mjs', '/assets/show-error.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/theme.css',
   ROOT, ROOT + 'guide.css', ROOT + 'editor.css', ROOT + 'app.mjs', ROOT + 'video.mjs',
   ROOT + 'analysis.mjs', ROOT + 'run-analysis.mjs', ROOT + 'analysis-worker.mjs',
   ROOT + 'editor.mjs', ROOT + 'annotations.mjs', ROOT + 'export.mjs', ROOT + 'zip.mjs',

@@ -1,4 +1,5 @@
 import {check} from './logic.mjs'
+import {linkReport,scamReport} from './safety.mjs'
 export function random(n){
  const v=new Uint32Array(1)
  do{crypto.getRandomValues(v)}while(v[0]>=2**32-2**32%n)
@@ -45,27 +46,13 @@ export async function secure(k,[a,b]){
   const words='بحر نهر موج جبل وادي شجر ورق رمل غيم مطر رعد برق ثلج شمس قمر نجمة ليل صبح فجر ورد عطر ضوء نور ظل شروق زهر ربيع صيف شتاء خريف قلم حبر دفتر كتاب باب جسر طريق ميناء قارب سفينة صقر نسر حصان غزال نخلة تمر رمان عنب تفاح توت قهوة شاي تمرين ملح سكر عسل سماء مرجان لؤلؤ زمرد ذهب فضة نحاس حجر'.split(' ')
   return Array.from({length:a},()=>words[random(words.length)]+String(random(100)).padStart(2,'0')).join('-')
  }
- case 'url-check':case 'domain':{
-  check(/^https?:\/\//i.test(a),'أدخل رابطًا يبدأ بـ https:// أو http://')
-  const u=new URL(a),h=u.hostname
-  const warnings=[]
-  if(u.username||u.password)warnings.push('يوجد جزء قبل @ ليس اسم المضيف.')
-  if(h.includes('xn--'))warnings.push('اسم دولي مشفّر، قارن تهجئته بالمصدر.')
-  if(u.protocol==='http:')warnings.push('الاتصال HTTP غير مشفّر.')
-  if(/^(\d+\.){3}\d+$|^\[/.test(h))warnings.push('عنوان شبكي رقمي.')
-  if(h.split('.').length>=5)warnings.push('مستويات فرعية عديدة.')
-  if(/^(bit\.ly|t\.co|tinyurl\.com|is\.gd)$/.test(h))warnings.push('رابط مختصر، الوجهة النهائية غير معروفة.')
-  return ['المضيف الفعلي',h,'البروتوكول '+u.protocol,'المنفذ '+(u.port||'الافتراضي'),...warnings,'هذا تحليل للصيغة فقط. تحقق من المصدر قبل الفتح.'].join('\n')
- }
- case 'scam':{
-  const flags=[[/عاجل|فور[ًا]*|خلال ساعة|urgent/i,'ضغط زمني'],[/تعليق|إيقاف|ايقاف|تجميد|حظر|suspend/i,'تهديد بإيقاف الخدمة'],[/رمز|تحقق|كلمة (المرور|السر)|otp|password/i,'إشارة لبيانات الدخول'],[/ربحت|جائزة|هدية|prize/i,'إغراء بمكافأة'],[/حوّل|تحويل|ادفع|رسوم|بطاقة|payment/i,'طلب مالي محتمل'],[/https?:|www\.|اضغط/i,'دعوة لفتح رابط']].filter(([r])=>r.test(a)).map(x=>'• '+x[1])
-  return (flags.join('\n')||'لم تُرصد العبارات المعروفة، وقد تظل الرسالة مضللة.')+'\nتحقّق عبر القنوات الرسمية بشكل مستقل.'
- }
+ case 'url-check':case 'domain':return linkReport(a)
+ case 'scam':return scamReport(a)
  case 'strength':{
   const flags=[]
   if([...a].length<16)flags.push('جرّب عبارة أطول.')
   if(/password|qwerty|1234|abcd|admin|كلمة المرور|0123|١٢٣٤/i.test(a))flags.push('نمط شائع.')
-  if(/(.)\1{2,}|^(.{1,8})\1+$/u.test(a))flags.push('تكرار واضح.')
+  if(/(.)\1{2,}|^(.{1,8})\2+$/u.test(a))flags.push('فيها حرف أو جزء يتكرر، وهذا يسهّل تخمينها.')
   return 'عدد الأحرف '+[...a].length+'\n'+(flags.join('\n')||'لم تظهر الأنماط البسيطة المفحوصة. هذا لا يضمن القوة أو يكشف التسريبات.')
  }
  case 'invisible':return [...a].map((x,i)=>/[\p{Cf}\p{Cc}\u00a0\u034f\u2000-\u200a\u2028\u2029\ufe00-\ufe0f]/u.test(x)?'الموضع '+(i+1)+' · U+'+x.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'):'').filter(Boolean).join('\n')||'لم نجد محارف من الأنواع المفحوصة.'

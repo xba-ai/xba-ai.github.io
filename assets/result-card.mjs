@@ -96,7 +96,9 @@ const cards={
  age:{main:0,name:'العمر'},
  percent:{main:'قيمة النسبة'},
  units:{main:0,parse:'equals'},
- duration:{main:0,name:'المدة'}
+ duration:{main:0,name:'المدة'},
+ 'url-check':{main:'الموقع الحقيقي',parse:'dot'},
+ domain:{main:'الموقع الحقيقي',parse:'dot'}
 }
 export const cardTools=Object.keys(cards)
 export const hasCard=key=>Object.hasOwn(cards,key)
@@ -157,7 +159,8 @@ export function drawCard(box,data){
   const row=add(list,'div','','card-main')
   add(row,'dt',label).dir='auto'
   const dd=add(row,'dd')
-  put(dd,'strong',value,value.length>14?'long':'')
+  // اسم الموقع بخط أصغر حتى لا ينكسر، فلا يُقرأ example.com على أنه example.co.
+  put(dd,'strong',value,value.length>14||/[a-z]\.[a-z]/i.test(value)?'long':'')
   if(unit)dd.append(' '),add(dd,'span',unit)
   if(note)add(row,'dd',note,'card-note')
  }

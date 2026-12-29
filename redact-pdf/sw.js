@@ -1,8 +1,8 @@
 /* XBA · خدمة تحميل قارئ PDF والأصول المحلية. */
-const CACHE = 'xba-redact-pdf-v7';
+const CACHE = 'xba-redact-pdf-v8';
 const ASSETS = new Set([
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2',
-  "/assets/share.mjs", "/assets/theme.js", "/assets/old-browser.js", "/assets/theme.css",
+  "/assets/number-field.mjs", "/assets/show-error.mjs", "/assets/share.mjs", "/assets/theme.js", "/assets/old-browser.js", "/assets/theme.css",
   "/redact-pdf/",
   "/redact-pdf/pdf.mjs",
   "/redact-pdf/pdf.css",

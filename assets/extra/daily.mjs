@@ -1,4 +1,6 @@
 import {hasCard,resultCard,drawCard} from '../result-card.mjs';
+import '../number-field.mjs';
+import '../show-error.mjs';
 const get = id => document.getElementById(id);
 const tool = document.body.dataset.tool;
 const form = get('task');
@@ -60,6 +62,21 @@ function setUnits() {
   const names = Object.keys(units[value('kind')]);
   for (const id of ['from','to']) get(id).replaceChildren(...names.map(name => new Option(name,name)));
   get('to').selectedIndex = 1;
+  showSign();
+}
+// Number keypads on iPhone have no minus sign, and only temperatures go below zero.
+const sign = document.createElement('button');
+sign.type = 'button';
+sign.className = 'xba-btn xba-btn--soft';
+sign.onclick = () => {
+  const field = get('amount');
+  field.value = field.value.startsWith('-') ? field.value.slice(1) : '-' + field.value;
+  field.dispatchEvent(new Event('input', {bubbles:true}));
+  field.focus();
+};
+function showSign() {
+  sign.hidden = value('kind') !== 'temperature';
+  sign.textContent = value('amount').startsWith('-') ? 'اجعل الدرجة فوق الصفر' : 'اجعل الدرجة تحت الصفر';
 }
 function convert() {
   const n = number('amount'), from = value('from'), to = value('to');
@@ -113,6 +130,8 @@ const actions = {
 };
 if (tool === 'units') {
   get('kind').onchange = setUnits;
+  get('amount').parentElement.after(sign);
+  get('amount').addEventListener('input', showSign);
   setUnits();
 }
 function setToday() {

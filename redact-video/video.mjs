@@ -1,4 +1,6 @@
 import { loadScript } from '../assets/load-script.mjs';
+import '../assets/number-field.mjs';
+import '../assets/show-error.mjs';
 import { FFmpeg } from './vendor/wrapper/index.js';
 import { blurRadius, filterTimeline, videoFilter } from './filters.mjs';
 import { timeLeft, timeText } from './time-left.mjs';

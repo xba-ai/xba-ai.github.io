@@ -1,3 +1,5 @@
+import '../number-field.mjs';
+import '../show-error.mjs';
 import { loadScript } from '../load-script.mjs';
 import { firstVisibleIndex, visibleRows, hasCutNumbers, cutNumbersNotice, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
 import { cleanDocument, visibleWordText, redact } from './word.mjs';
@@ -272,10 +274,7 @@ get('save').onclick = async () => {
       XLSX.utils.book_append_sheet(book, sheet, 'النتيجة');
       XLSX.writeFile(book, tool + '.xlsx');
     } catch(error) {
-      if (version === revision) {
-        errorMessage(error);
-        get('error').scrollIntoView({block:'nearest'});
-      }
+      if (version === revision) errorMessage(error);
     } finally {
       save.disabled = false;
       save.textContent = label;

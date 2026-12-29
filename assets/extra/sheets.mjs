@@ -1,3 +1,4 @@
+import '../show-error.mjs';
 import {firstVisibleIndex,visibleRows,hasCutNumbers,cutNumbersNotice,readExcel,cellCount,checkExcelOutput} from './visible.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 const get = id => document.getElementById(id);

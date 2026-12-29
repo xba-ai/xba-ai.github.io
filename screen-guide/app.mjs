@@ -1,3 +1,5 @@
+import '../assets/number-field.mjs';
+import '../assets/show-error.mjs';
 import { openRecording } from './video.mjs';
 import { runAnalysis } from './run-analysis.mjs';
 import { createEditor } from './editor.mjs';

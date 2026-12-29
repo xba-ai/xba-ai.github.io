@@ -1,4 +1,6 @@
 import { loadScript } from '../load-script.mjs';
+import '../number-field.mjs';
+import '../show-error.mjs';
 import { fit, pageGroups, slices } from './core.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 

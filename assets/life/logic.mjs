@@ -1,3 +1,4 @@
+import {cityZone} from './cities.mjs'
 export const check=(ok,msg='راجع القيم المدخلة.')=>{if(!ok)throw Error(msg)}
 export const digits=s=>s.replace(/[٠-٩۰-۹]/g,x=>x.charCodeAt(0)&15).replaceAll('٫','.')
 export const lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
@@ -140,6 +141,18 @@ function quoteMoney(cents){
  const fraction=String(cents%100n).padStart(2,'0').replace(/0+$/,'')
  return (cents/100n).toLocaleString('en-US')+(fraction?'.'+fraction:'')
 }
+// Money in its smallest unit: two decimals, or three when an amount is written in fils.
+function smallest(...amounts){
+ const parts=amounts.map(decimal)
+ check(parts.every(([n,scale])=>n*1000n%scale===0n),'اكتب المبلغ بثلاث منازل عشرية على الأكثر.')
+ const unit=parts.every(([n,scale])=>n*100n%scale===0n)?100n:1000n
+ return [unit,...parts.map(([n,scale])=>n*unit/scale)]
+}
+const amountText=(value,unit)=>{
+ check(value<2n**52n&&value>-(2n**52n),'المبلغ كبير جدًا لحسابه بدقة.')
+ return (Number(value)/Number(unit)).toLocaleString('en-US',{maximumFractionDigits:3})
+}
+const inFils=/دينار|عماني|KWD|BHD|JOD|OMR/i
 export function compute(key,[a,b,c,d,e,f,g]){
  switch(key){
  case 'hotel':{
@@ -148,7 +161,10 @@ export function compute(key,[a,b,c,d,e,f,g]){
  }
  case 'exchange':{
   check(b>0&&c<=100,'راجع سعر الصرف ونسبة العمولة.')
-  return join([money('العمولة بالعملة الأصلية',a*c/100),money('الصافي قبل التحويل',a*(1-c/100)),fmt(a*(1-c/100)*b)+' '+d])
+  const [unit,amount]=smallest(a),[rate,rateScale]=decimal(c),[price,priceScale]=decimal(b)
+  const fee=roundRatio(amount*rate,100n*rateScale),net=amount-fee
+  const target=inFils.test(d.replace(/[\u064b-\u0652]/g,''))?1000n:100n
+  return join(['العمولة بالعملة الأصلية '+amountText(fee,unit),'الصافي قبل التحويل '+amountText(net,unit),amountText(roundRatio(net*price*target,unit*priceScale),target)+' '+d])
  }
  case 'baggage':{
   const data=rows(a,3)
@@ -480,7 +496,7 @@ export function compute(key,[a,b,c,d,e,f,g]){
  }
  case 'fuel':return money('اللترات',ratio(a,b))+'\n'+money('التكلفة',a/b*c)
  case 'prices':return compare(rows(a,3).map(([name,p,q])=>[name,ratio(p,q)]),'للوحدة')
- case 'zones':return join(lines(b).map(zone=>zone+' · '+new Date(a).toLocaleString('ar-EG-u-nu-latn',{timeZone:zone,dateStyle:'medium',timeStyle:'short'})))
+ case 'zones':return join(lines(b).map(city=>city+' · '+new Date(a).toLocaleString('ar-EG-u-nu-latn',{timeZone:cityZone(city),dateStyle:'medium',timeStyle:'short'})))
  case 'sleep':{
   check(c<=24&&c>0)
   const m=(minutes(a)+Math.round(c*60))%1440
@@ -545,21 +561,29 @@ export function compute(key,[a,b,c,d,e,f,g]){
   check(margin>0,'سعر البيع يجب أن يتجاوز تكلفة الوحدة بمقدار 0.01 على الأقل.')
   return Math.ceil(lineCents(a)/margin)+' وحدة'
  }
- case 'commission':check(b<=100);return money('العمولة والرسوم',a*b/100+c)+'\n'+money('الصافي',a-a*b/100-c)
+ case 'commission':{
+  check(b<=100)
+  const [unit,amount,fixed]=smallest(a,c),[rate,scale]=decimal(b)
+  const fee=roundRatio(amount*rate,100n*scale)+fixed
+  return 'العمولة والرسوم '+amountText(fee,unit)+'\nالصافي '+amountText(amount-fee,unit)
+ }
  case 'quote':{
   let total=0n
   const items=rows(d,3,0).map(([name,quantity,price])=>{
    const cents=quoteLine(quantity,price)
    total+=cents
-   return name+'     '+quantity+' × '+price+' = '+quoteMoney(cents)
+   return name+'     '+digits(quantity)+' × '+digits(price)+' = '+quoteMoney(cents)
   })
   return join(['عرض سعر رقم '+c,a+'   ·   '+local(new Date()),'إلى '+b,'',...items,'','الإجمالي '+quoteMoney(total)+' '+e])
  }
- case 'receipt':return join(['إيصال استلام رقم '+g,f,'','أقر أنا '+a+' باستلام مبلغ '+fmt(c)+' '+d+' من '+b,'وذلك مقابل '+e,'','توقيع المستلم __________________'])
+ case 'receipt':{
+  const [unit,amount]=smallest(c)
+  return join(['إيصال استلام رقم '+g,f,'','أقر أنا '+a+' باستلام مبلغ '+amountText(amount,unit)+' '+d+' من '+b,'وذلك مقابل '+e,'','توقيع المستلم __________________'])
+ }
  case 'leave':{
   const n=(Date.parse(b)-Date.parse(a))/86400000
   check(n>=0&&n<3660,'راجع التاريخين، الحد عشر سنوات.')
-  const excluded=d?d.split(/[,،\t]/).map(x=>x.trim()):[]
+  const excluded=d?digits(d).split(/[,،\t]/).map(x=>x.trim()):[]
   check(excluded.every(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&day(x,0)===x),'راجع صيغة العطلات.')
   const off={'الجمعة والسبت':[5,6],'السبت والأحد':[6,0],'الجمعة':[5],'بدون':[]}[c]
   const days=Array.from({length:n+1},(_,i)=>day(a,i)).filter(x=>!excluded.includes(x)&&!off.includes(new Date(x).getUTCDay()))

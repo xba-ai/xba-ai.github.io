@@ -1,3 +1,5 @@
+import '../assets/number-field.mjs';
+import '../assets/show-error.mjs';
 import { getDocument, GlobalWorkerOptions } from './vendor/pdfjs/pdf.min.mjs';
 
 const node = (id) => document.getElementById(id);

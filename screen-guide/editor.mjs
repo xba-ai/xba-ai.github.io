@@ -1,4 +1,6 @@
 import { boundsFor, clamp, openImage, renderFrame, withBounds } from './annotations.mjs';
+import { numberField } from '../assets/number-field.mjs';
+import { watchError } from '../assets/show-error.mjs';
 
 const TOOLS = {
   select: 'تحريك',
@@ -138,9 +140,10 @@ export function createEditor(root, { onChange }) {
   root.innerHTML = markup();
   root.hidden = true;
   const get = (name) => root.querySelector(`#sg-editor-${name}`);
+  watchError(get('error'));
   const canvas = get('canvas');
   const toolbar = [...root.querySelectorAll('[data-editor-tool]')];
-  const coordinateInputs = [...root.querySelectorAll('[data-editor-coordinate]')];
+  const coordinateInputs = [...root.querySelectorAll('[data-editor-coordinate]')].map(numberField);
   const listeners = new AbortController();
   const listen = (target, event, callback) => target.addEventListener(event, callback, { signal: listeners.signal });
   let active;
@@ -444,7 +447,7 @@ export function createEditor(root, { onChange }) {
     const item = itemAt(selected);
     if (!item) return;
     const box = boundsFor(item);
-    box[input.dataset.editorCoordinate] = clamp(Number(input.value) / 100);
+    box[input.dataset.editorCoordinate] = clamp((input.valueAsNumber || 0) / 100);
     commit(replace(state(), selected, withBounds(item, keptInside(box))), 'حُدّث موضع العنصر.');
   });
 

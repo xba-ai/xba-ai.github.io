@@ -1,3 +1,4 @@
+import '../show-error.mjs';
 import {pageGroups} from '../media/core.mjs';
 import {getDocument,GlobalWorkerOptions} from '/redact-pdf/vendor/pdfjs/pdf.min.mjs';
 const base='/redact-pdf/vendor/pdfjs/';
