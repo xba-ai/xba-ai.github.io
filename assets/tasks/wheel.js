@@ -137,9 +137,9 @@ const shortcuts = {
   'ocr-pdf':['قراءة نص','scan'],
 
   'merge-pdf':['دمج','add'], 'split-pdf':['تقسيم','cut'], 'compress-pdf':['ضغط','shrink'],
-  'pdf-images':['PDF إلى صور','photo'], 'images-pdf':['صور إلى PDF','paper'], 'redact-pdf':['طمس','mask'],
+  'pdf-images':['PDF إلى صور','photo'], 'images-pdf':['صور إلى PDF','paper'], 'redact-pdf':['طمس PDF','mask'],
   'join-images':['دمج','add'], 'split-image':['تقسيم','cut'], 'compress-images':['ضغط','shrink'],
-  'convert-images':['تحويل','swap'], metadata:['مسح الأثر','erase'], 'redact-image':['طمس','mask'],
+  'convert-images':['تحويل','swap'], metadata:['مسح الأثر','erase'], 'redact-image':['طمس صورة','mask'],
   rattib:['ترتيب','sort'], check:['فحص','check'], compare:['مقارنة','swap'], merge:['دمج','add'],
   lists:['قائمتان','list'], names:['الأسماء','person'], restore:['استرجاع','table'],
   tafqeet:['تفقيط','coin'], invoice:['الفاتورة','scan'], dates:['التاريخ','date'],

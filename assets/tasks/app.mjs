@@ -3,7 +3,7 @@ import '../show-error.mjs';
 import { loadScript } from '../load-script.mjs';
 import { firstVisibleIndex, visibleRows, hasCutNumbers, cutNumbersNotice, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
 import { cleanDocument, visibleWordText, redact } from './word.mjs';
-import { mergeTables, numericColumns, listCounts, emailList, textStats, numberStyle, digits, check, splitName, parseTable, compare, convertDates, invoice } from './logic.mjs';
+import { mergeTables, numericColumns, listCounts, emailList, textStats, numberStyle, digits, check, headerRow, splitName, parseTable, compare, convertDates, invoice } from './logic.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 
 const get = id => document.getElementById(id);
@@ -142,8 +142,11 @@ async function rowsFor(text, version) {
     const rows = lines.map(line => line.split('\t'));
     const column = Number(get('column').value) - 1;
     if (!rows.some(row => row[column] !== undefined)) throw Error('اختر رقم عمود موجود في الجدول.');
-    return [['الصف', 'القيمة', 'نتيجة الفحص'], ...rows.map((row, i) =>
-      [i + 1, row[column] || '', check(row[column] || '', get('kind').value)])];
+    // صف العناوين ليس قيمة. يبقى رقم كل صف كما هو في الملف.
+    const first = headerRow(rows.map(row => row[column] || '')) ? 1 : 0;
+    if (first) notice = 'الصف الأول عناوين، فلم يُفحص.';
+    return [['الصف', 'القيمة', 'نتيجة الفحص'], ...rows.slice(first).map((row, i) =>
+      [i + 1 + first, row[column] || '', check(row[column] || '', get('kind').value)])];
   }
   if (tool === 'restore') {
     const rows = parseTable(text);

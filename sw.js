@@ -1,5 +1,5 @@
 /* XBA · الرئيسية وأدلة الاستخدام. لكل أداة عامل خدمة مستقل. */
-var CACHE = 'xba-home-v71';
+var CACHE = 'xba-home-v72';
 var FILES = new Set([
   '/ask/', '/ask/app.mjs', '/ask/engine.mjs', '/ask/select.mjs', '/ask/names.mjs', '/ask/words.mjs', '/ask/style.css',
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/number-field.mjs', '/assets/show-error.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/old-browser.js', '/assets/theme.css', '/assets/result-card.mjs', '/assets/tasks/chevron.svg', '/assets/tasks/chevron-light.svg',
@@ -136,7 +136,7 @@ var FILES = new Set([
   '/guides/phrase/',
   '/permissions/',
   '/guides/permissions/',
-  '/assets/extra/visible.mjs', '/assets/extra/daily.mjs', '/assets/extra/pdf.mjs', '/assets/extra/extra.css', '/assets/extra/sheets.mjs', '/password/', '/clean-link/', '/uuid/', '/digest/', '/age/', '/duration/', '/units/', '/colors/', '/draw/', '/percent/', '/split-sheet/', '/csv-ar/', '/inspect/', '/organize-pdf/', '/ocr-pdf/', '/guides/password/', '/guides/clean-link/', '/guides/uuid/', '/guides/digest/', '/guides/age/', '/guides/duration/', '/guides/units/', '/guides/colors/', '/guides/draw/', '/guides/percent/', '/guides/split-sheet/', '/guides/csv-ar/', '/guides/inspect/', '/guides/organize-pdf/', '/guides/ocr-pdf/',
+  '/assets/extra/visible.mjs', '/assets/extra/csv-text.mjs', '/assets/extra/daily.mjs', '/assets/extra/pdf.mjs', '/assets/extra/extra.css', '/assets/extra/sheets.mjs', '/password/', '/clean-link/', '/uuid/', '/digest/', '/age/', '/duration/', '/units/', '/colors/', '/draw/', '/percent/', '/split-sheet/', '/csv-ar/', '/inspect/', '/organize-pdf/', '/ocr-pdf/', '/guides/password/', '/guides/clean-link/', '/guides/uuid/', '/guides/digest/', '/guides/age/', '/guides/duration/', '/guides/units/', '/guides/colors/', '/guides/draw/', '/guides/percent/', '/guides/split-sheet/', '/guides/csv-ar/', '/guides/inspect/', '/guides/organize-pdf/', '/guides/ocr-pdf/',
   '/redact-pdf/vendor/pdfjs/iccs/CGATS001Compat-v2-micro.icc',
   '/redact-pdf/vendor/pdfjs/pdf.min.mjs',
   '/redact-pdf/vendor/pdfjs/pdf.worker.min.mjs',

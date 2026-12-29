@@ -1,5 +1,6 @@
 import '../show-error.mjs';
 import {firstVisibleIndex,visibleRows,hasCutNumbers,cutNumbersNotice,readExcel,cellCount,checkExcelOutput} from './visible.mjs';
+import {csvText} from './csv-text.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 const get = id => document.getElementById(id);
 const tool = document.body.dataset.tool;
@@ -98,8 +99,11 @@ function inspect(book) {
   get('info').textContent = 'العناصر المرصودة '+(findings.length-1)+' · يشمل الفحص الخصائص والتعليقات والإخفاء المتاح للمحرّك.';
   if (findings.length > 1) download(workbook(findings),'inspection.xlsx');
 }
+let csvNote = '';
 function csvBook(bytes) {
-  const text = new TextDecoder(get('encoding').value,{fatal:true}).decode(bytes);
+  const {text,encoding} = csvText(bytes,get('encoding').value);
+  // هذا الترميز تخمين، فنطلب من الزائر أن يتأكد بعينه.
+  csvNote = encoding==='Windows-1256' && get('encoding').value==='auto' ? 'قُرئ الملف بترميز Windows-1256. تأكد أن العربية تظهر سليمة في المعاينة.' : '';
   const separator = get('separator').value;
   const settings = {type:'string',raw:true,cellFormula:false};
   if (separator !== 'auto') settings.FS = separator === 'tab' ? '\t' : separator;
@@ -135,7 +139,10 @@ async function loadFile(next) {
     }
     if (rows.length < 2) throw Error('نحتاج عناوين وصف بيانات واحد على الأقل.');
     preview(rows);
-    if (tool === 'csv-ar') return download(workbook(rows),'arabic.xlsx');
+    if (tool === 'csv-ar') {
+      if (csvNote) get('info').textContent += ' '+csvNote;
+      return download(workbook(rows),'arabic.xlsx');
+    }
     checkExcelOutput(rows);
     get('column').replaceChildren(...rows[0].map((name,i)=>new Option(name || 'عمود '+(i+1),i)));
     get('options').hidden = false;
@@ -180,7 +187,7 @@ get('clear').onclick = () => { get('file').value=''; loadFile(null); };
 get('example').onclick = () => {
   get('file').value = '';
   if (tool === 'csv-ar') {
-    get('encoding').value='utf-8';
+    get('encoding').value='auto';
     get('separator').value='auto';
     return loadFile(new File(['الاسم,الرمز,رقم طويل\nنورة,0012,123456789012345678\nسالم,0043,234567890123456789'],'test.csv'));
   }

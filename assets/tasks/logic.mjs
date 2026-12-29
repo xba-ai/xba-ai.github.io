@@ -186,20 +186,28 @@ export function listCounts(first, second) {
   return rows;
 }
 
+// أول خانة عنوان إذا كانت كلمات، ومعها خمسة أرقام على الأكثر: «الآيبان» أو «جوال 2» لا «جوال 0501234567».
+export function headerRow(values) {
+  const first = digits(String(values[0] ?? '')).trim();
+  return values.length > 1 && /\p{L}{2}/u.test(first) && (first.match(/\d/g) || []).length < 6 && !/^[a-z]{2}\d/i.test(first);
+}
+
 export function emailList(text) {
   // Read each run of characters once, so a long word stays fast. Safari before 16.4 has no lookbehind.
-  const pattern = /([a-z0-9_%+.-]+)(@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b)?/gi;
+  const pattern = /([a-z0-9_%+.'’-]+)(@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}\b)?/gi;
   const emails = new Map();
   for (let match; (match = pattern.exec(text));) {
     const [, run, domain] = match;
     if (!domain) continue;
-    const name = run.replace(/^.*\.\./, '').replace(/^\./, '');
+    // الفاصلة العليا جزء من عناوين مثل o'brien@، وفي أول العنوان علامة اقتباس.
+    const name = run.replace(/^.*\.\./, '').replace(/^[.'’]+/, '');
     const start = match.index + run.length - name.length;
     if (run.endsWith('.') || /[a-z0-9_%+-]\.?$/i.test(text.slice(Math.max(0, start - 2), start))) {
       pattern.lastIndex = match.index + run.length + 1;
       continue;
     }
-    const email = name + domain;
+    if (!name) continue;
+    const email = name.replaceAll('’', "'") + domain;
     const key = email.toLowerCase();
     emails.set(key, (emails.get(key) || 0) + 1);
   }

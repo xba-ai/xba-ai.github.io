@@ -189,6 +189,7 @@ function setImage(image, label, original) {
   editor.hidden = false;
   render();
   updateControls();
+  editor.scrollIntoView({ block: 'start' });
 }
 
 function jpegSize(view) {

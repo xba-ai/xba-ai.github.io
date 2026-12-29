@@ -786,13 +786,14 @@ textarea.xba-out{min-height:200px;font-size:.9375rem}
 .dial-open .xba-title { font-size:clamp(32px,4vw,50px) }
 .dial-open .find-tools { margin-top:24px }
 .dial-open .find-tools input,.dial-open .find-tools select { flex-basis:100% }
-.dial-open .xba-offline { display:none }
 .dial-open #storage-note { text-align:center }
 @media(max-width:760px) {
   .dial-open .launcher { grid-template-columns:100%; gap:12px; padding:0 }
   .dial-open .launcher-info { display:contents }
   .dial-open .xba-hero { grid-row:1; padding:0; text-align:center }
-  .dial-open .xba-lead { display:none }
+  .dial-open .xba-lead { margin:0; font-size:15px; line-height:1.6; text-wrap:balance }
+  /* داخل القسم يبقى المكان للعجلة */
+  .dial-open .launcher-info:has(#switches:not([hidden])) .xba-lead { display:none }
   .dial-open .find-tools { grid-row:2; margin:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,38%); gap:7px }
   .dial-open .find-tools :is(input,select) { padding:10px; font-size:16px; width:100% }
   .dial-open .dial-actions { justify-content:center }
@@ -813,7 +814,7 @@ textarea.xba-out{min-height:200px;font-size:.9375rem}
 #view-tool :is(button,summary,.hub-card,.guide-links a,input,select):focus-visible{outline:3px solid #1f5866;outline-offset:3px}
 #view-tool :is(button,.hub-card,#search,select){scroll-margin-block:14px}
 #forget,#saved-order summary,.switches button{min-height:44px}
-.searching .dial-actions,.searching .xba-lead,.searching .xba-offline{display:none}
+.searching .dial-actions,.searching .xba-lead{display:none}
 .searching .xba-hero{padding-block:0}
 .searching #saved-order{display:none}
 #view-tool #search-all:not([hidden]){width:fit-content;max-width:100%;margin-block:4px 10px;padding:8px 14px;min-height:44px}
@@ -869,8 +870,7 @@ textarea.xba-out{min-height:200px;font-size:.9375rem}
     <div class="launcher-info">
     <section class="xba-hero">
       <h1 class="xba-title">أدوات <span class="xba-bracket">[</span>XBA<span class="xba-bracket">]</span></h1>
-      <p class="xba-lead">أدوات عربية تختصر وقتك وتحمي خصوصيتك.</p>
-      <p class="xba-offline"><span>ملفاتك تبقى على جهازك. دون تسجيل.</span></p>
+      <p class="xba-lead">أدوات عربية تعمل على جهازك، دون رفع ملفاتك ودون تسجيل.</p>
     </section>
 
     <div class="find-tools">
