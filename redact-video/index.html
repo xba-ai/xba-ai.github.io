@@ -60,6 +60,7 @@
           <div class="rd-strength-labels" dir="ltr" aria-hidden="true"><span>خفيف</span><span>ثقيل</span></div>
           <p id="strength-tip">اضبط درجة التغبيش للمنطقة التالية. إذا كان آخر تعديل تغبيشًا، تتغيّر درجته في المعاينة. استخدم الطمس الأسود لإخفاء البيانات الحساسة.</p>
         </div>
+        <p class="vd-note vd-phone">المعالجة على الجوال بطيئة: مقطع مدته 10 ثوانٍ قد يحتاج إلى بضع دقائق. للمقاطع الأطول، استخدم الكمبيوتر.</p>
         <div class="rd-actions">
           <button type="button" class="xba-btn xba-btn--primary" id="pick">اختر مقطعًا</button>
           <button type="button" class="xba-btn xba-btn--soft" id="example">جرّب بمثال</button>
@@ -69,7 +70,9 @@
         <p class="rd-error" id="error" role="alert" hidden></p>
         <div class="vd-progress" id="progress-block" hidden>
           <p id="progress-text" role="status"></p>
-          <progress id="progress" max="100" aria-label="تقدّم المعالجة"></progress>
+          <progress id="progress" max="100" aria-label="تقدّم المعالجة" aria-describedby="progress-time"></progress>
+          <p id="progress-time" hidden></p>
+          <p id="progress-advice" role="status" hidden></p>
           <button type="button" class="xba-btn xba-btn--soft" id="cancel">ألغِ المعالجة</button>
         </div>
         <p id="file-status" role="status" hidden></p>
@@ -135,6 +138,7 @@
         </details>
         <p id="mask-status" role="status"></p>
         <label class="vd-mute"><input type="checkbox" id="mute">نزّل الفيديو دون صوت</label>
+        <p class="vd-note" id="export-time" hidden></p>
         <div class="rd-actions">
           <button type="button" class="xba-btn xba-btn--soft" id="undo" disabled>تراجع عن آخر تعديل</button>
           <button type="button" class="xba-btn xba-btn--primary" id="download" disabled>نزّل المقطع المعدّل MP4</button>

@@ -1,6 +1,7 @@
 import { loadScript } from '../assets/load-script.mjs';
 import { FFmpeg } from './vendor/wrapper/index.js';
 import { blurRadius, filterTimeline, videoFilter } from './filters.mjs';
+import { timeLeft, timeText } from './time-left.mjs';
 import { exportFps, firstUncertainRange, firstUncertainTime, isMaskActive, maskRectAt, positionAt, trackingFrameSize } from './tracking.mjs';
 
 const el = (id) => document.getElementById(id);
@@ -20,6 +21,7 @@ function discardPreview() {
   rendered.removeAttribute('src');
   rendered.load();
   rendered.hidden = true;
+  updateExportNote();
 }
 el('mute').addEventListener('change', discardPreview);
 const undo = el('undo');
@@ -35,6 +37,8 @@ const coordinates = ['left', 'top', 'width', 'height'].map(el);
 const error = el('error');
 const progress = el('progress');
 const progressText = el('progress-text');
+const progressTime = el('progress-time');
+const progressAdvice = el('progress-advice');
 const progressBlock = el('progress-block');
 const progressAnchor = progressBlock.previousElementSibling;
 const fileStatus = el('file-status');
@@ -55,6 +59,8 @@ const maxBytes = maxMiB * 1024 * 1024;
 const maxSeconds = maxMinutes * 60;
 const maxPixels = 12_000_000;
 const maxBoxes = 12;
+const longWait = 45;
+const onTouch = matchMedia('(pointer: coarse)').matches;
 
 const core = './vendor/core/ffmpeg-core';
 const encoding = ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '18', '-maxrate', '2200k', '-bufsize', '4400k', '-pix_fmt', 'yuv420p'];
@@ -73,6 +79,10 @@ let trackingPending = null;
 let videoFrame = null;
 let correction = null;
 let undoHistory = [];
+let estimate = timeLeft();
+let stage = null;
+let openSeconds = 0;
+let screenLock = null;
 // Messages appear where the user acted: under the video, or beside the form and download buttons.
 let noticeAt = el('mask-status');
 
@@ -136,6 +146,7 @@ function syncControls(message) {
   const needsReview = reviewRequired();
   download.disabled = busy || Boolean(correction) || !boxes.length || needsReview;
   renderPreview.disabled = download.disabled;
+  updateExportNote();
   el('detect').disabled = busy || Boolean(correction) || boxes.length >= maxBoxes;
   updateCorrectionChoices();
   report(trackWarning, needsReview ?
@@ -164,8 +175,47 @@ function syncControls(message) {
   if (message && rendered.hidden) noticeAt.scrollIntoView({ block: 'nearest' });
 }
 
+// The clip has to be processed again for download, so tell the visitor how slow this device was.
+function updateExportNote() {
+  report(el('export-time'), openSeconds < 15 || rendered.hasAttribute('src') ? '' :
+    'احتاج فتح المقطع إلى ' + timeText(Math.round(openSeconds / 10) * 10) + ' على هذا الجهاز. قد يحتاج تجهيز الملف إلى وقت مماثل أو أطول.');
+}
+
+function showTimeLeft(value) {
+  const now = performance.now();
+  const seconds = estimate(value, now);
+  if (seconds === null || now - stage.shown < 2000) return;
+  stage.shown = now;
+  report(progressTime, 'الوقت المتبقي: ' + timeText(seconds));
+  if (progressAdvice.textContent || (now - stage.started) / 1000 + seconds <= longWait) return;
+  report(progressAdvice, 'أبقِ هذه الصفحة مفتوحة حتى تنتهي المعالجة.' + (!job.opening ? '' :
+    ' لوقت أقل، ألغِ المعالجة واختر مقطعًا أقصر' + (onTouch ? '، أو افتح الأداة من الكمبيوتر.' : '.')));
+}
+
+// A phone that locks its screen pauses the work. Browsers without this feature keep working as before.
+async function keepScreenOn() {
+  if (!job || screenLock || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!job || screenLock) return void lock.release();
+    screenLock = lock;
+    lock.addEventListener('release', () => { if (screenLock === lock) screenLock = null; });
+  } catch {
+    // The system may refuse, for example in low power mode.
+  }
+}
+function letScreenSleep() {
+  screenLock?.release().catch(() => {});
+  screenLock = null;
+}
+document.addEventListener('visibilitychange', keepScreenOn);
+
 function step(message, measured = false) {
   progressText.textContent = message;
+  estimate = timeLeft();
+  stage = { started: performance.now(), shown: -Infinity };
+  report(progressTime, '');
+  report(progressAdvice, '');
   if (measured) progress.value = 0;
   else progress.removeAttribute('value');
 }
@@ -176,8 +226,10 @@ async function getEngine(task) {
   const processor = new FFmpeg();
   engine = processor;
   processor.on('progress', ({ progress: value }) => {
-    if (job && progress.hasAttribute('value') && Number.isFinite(value)) {
-      progress.value = Math.max(0, Math.min(99, Math.round(value * 100)));
+    // The engine may first repeat the end of its previous run, so a finished value is ignored.
+    if (job && progress.hasAttribute('value') && value >= 0 && value < 1) {
+      progress.value = Math.min(99, Math.round(value * 100));
+      showTimeLeft(value);
     }
   });
   await processor.load({
@@ -201,6 +253,7 @@ async function process(work, exportJob = false) {
   cancelDrag();
   report(error, '');
   syncControls();
+  keepScreenOn();
   let message = '';
   try {
     const processor = await getEngine(task);
@@ -215,6 +268,7 @@ async function process(work, exportJob = false) {
   } finally {
     if (job === task) {
       job = null;
+      letScreenSleep();
       syncControls(message);
     }
   }
@@ -223,6 +277,7 @@ async function process(work, exportJob = false) {
 el('cancel').addEventListener('click', () => {
   if (!job) return;
   job = null;
+  letScreenSleep();
   engine?.terminate();
   engine = null;
   resetTracker();
@@ -297,6 +352,7 @@ async function openClip(fileToOpen) {
     task.opening = true;
     const temporary = ['probe.json', 'preview.mp4'];
     try {
+      const opened = performance.now();
       step('جارٍ قراءة المقطع…');
       await withVideoInput(processor, fileToOpen, async (inputPath) => {
         ensureCurrent(task);
@@ -308,6 +364,7 @@ async function openClip(fileToOpen) {
       });
       ensureCurrent(task);
       await setPreview(new Blob([await processor.readFile('preview.mp4')], { type: 'video/mp4' }), fileToOpen.name, task);
+      openSeconds = (performance.now() - opened) / 1000;
     } finally {
       await erase(processor, temporary);
     }
@@ -389,6 +446,7 @@ demo.addEventListener('click', () => process(async (processor, task) => {
       ...encoding, '-c:a', 'aac', '-af', 'volume=0.08', ...outputArgs, 'demo.mp4']);
     ensureCurrent(task);
     await setPreview(new Blob([await processor.readFile('demo.mp4')], { type: 'video/mp4' }), 'مقطع مثال من ألوان وأشكال', task);
+    openSeconds = 0;
   } finally {
     await erase(processor, ['demo.mp4']);
   }
