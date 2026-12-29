@@ -2,6 +2,8 @@ import { loadScript } from '../assets/load-script.mjs';
 import { FFmpeg } from './vendor/wrapper/index.js';
 import { blurRadius, filterTimeline, videoFilter } from './filters.mjs';
 import { timeLeft, timeText } from './time-left.mjs';
+import { encodeClip, fastVideoAvailable, greyFrames, Unsupported } from './fast-video.mjs';
+import { maskPainter } from './paint.mjs';
 import { exportFps, firstUncertainRange, firstUncertainTime, isMaskActive, maskRectAt, positionAt, trackingFrameSize } from './tracking.mjs';
 
 const el = (id) => document.getElementById(id);
@@ -60,6 +62,9 @@ const maxSeconds = maxMinutes * 60;
 const maxPixels = 12_000_000;
 const maxBoxes = 12;
 const longWait = 45;
+// The opened copy is processed once more on export, so it keeps extra detail. The final file stays small to share.
+const openBitrate = 4_000_000;
+const exportBitrate = 2_500_000;
 const onTouch = matchMedia('(pointer: coarse)').matches;
 
 const core = './vendor/core/ffmpeg-core';
@@ -225,19 +230,44 @@ async function getEngine(task) {
   step('جارٍ تجهيز محرّر الفيديو المحلي…');
   const processor = new FFmpeg();
   engine = processor;
-  processor.on('progress', ({ progress: value }) => {
-    // The engine may first repeat the end of its previous run, so a finished value is ignored.
-    if (job && progress.hasAttribute('value') && value >= 0 && value < 1) {
-      progress.value = Math.min(99, Math.round(value * 100));
-      showTimeLeft(value);
-    }
-  });
+  processor.on('progress', ({ progress: value }) => showProgress(value));
   await processor.load({
     coreURL: new URL(core + '.js', import.meta.url).href,
     wasmURL: new URL(core + '.wasm', import.meta.url).href
   });
   if (job !== task) throw new Error('cancelled');
   return processor;
+}
+
+function showProgress(value) {
+  // The engine may first repeat the end of its previous run, so a finished value is ignored.
+  if (job && progress.hasAttribute('value') && value >= 0 && value < 1) {
+    progress.value = Math.min(99, Math.round(value * 100));
+    showTimeLeft(value);
+  }
+}
+
+// Tries the device's own video chip. Null means the caller should use FFmpeg instead.
+// A second try covers a phone that took the chip away while the page was in the background.
+async function quickly(task, work) {
+  for (let attempt = 0; attempt < 2 && fastVideoAvailable(); attempt++) {
+    try {
+      return await work({ alive: () => job === task, onProgress: showProgress });
+    } catch (issue) {
+      ensureCurrent(task);
+      if (issue instanceof Unsupported) return null;
+    }
+  }
+  return null;
+}
+
+// Puts the new picture together with the sound of the clip, without processing the picture again.
+function join(processor, picture, clip, audio, output) {
+  return withVideoInput(processor, clip, (clipPath, picturePath) => run(processor, [
+    '-protocol_whitelist', 'file,pipe', '-i', picturePath,
+    '-protocol_whitelist', 'file,pipe', '-i', clipPath,
+    '-map', '0:v:0', ...audio, '-c:v', 'copy', ...outputArgs, output
+  ]), picture);
 }
 
 function openFailure(message) {
@@ -298,15 +328,18 @@ function ensureCurrent(task) {
   if (job !== task) throw new Error('cancelled');
 }
 
-async function withVideoInput(processor, input, work) {
+async function withVideoInput(processor, input, work, picture) {
   const directory = '/video-input';
   const name = 'clip.media';
+  const pictureName = 'picture.mp4';
+  const blobs = [{ name, data: input }];
+  if (picture) blobs.push({ name: pictureName, data: picture });
   await processor.createDir(directory);
   let mounted = false;
   try {
-    mounted = await processor.mount('WORKERFS', { blobs: [{ name, data: input }] }, directory);
+    mounted = await processor.mount('WORKERFS', { blobs }, directory);
     if (!mounted) throw new Error('تعذّرت قراءة الملف مباشرة في هذا المتصفح.');
-    return await work(directory + '/' + name);
+    return await work(directory + '/' + name, directory + '/' + pictureName);
   } finally {
     if (mounted) await processor.unmount(directory).catch(() => {});
     await processor.deleteDir(directory).catch(() => {});
@@ -321,7 +354,7 @@ async function run(processor, args) {
 async function inspect(processor, inputPath) {
   const result = await processor.ffprobe([
     '-v', 'error', '-protocol_whitelist', 'file,pipe', '-show_entries',
-    'format=duration:stream=codec_type,duration,width,height:stream_disposition=attached_pic',
+    'format=duration,start_time:stream=codec_type,codec_name,channels,start_time,duration,width,height:stream_disposition=attached_pic',
     '-of', 'json', inputPath, '-o', 'probe.json'
   ], 25_000);
   let info;
@@ -340,6 +373,12 @@ async function inspect(processor, inputPath) {
   if (track.width * track.height > maxPixels || Math.max(track.width, track.height) > 4096) {
     throw new Error('أبعاد المقطع كبيرة للمعالجة على المتصفح. افتح نسخة بدقّة أقل.');
   }
+  const sound = info.streams.find((stream) => stream.codec_type === 'audio');
+  return {
+    // How long the sound plays before the first picture.
+    lead: (Number(track.start_time) || 0) - (Number(info.format?.start_time) || 0),
+    readySound: sound?.codec_name === 'aac' && sound.channels <= 2
+  };
 }
 
 async function openClip(fileToOpen) {
@@ -354,14 +393,26 @@ async function openClip(fileToOpen) {
     try {
       const opened = performance.now();
       step('جارٍ قراءة المقطع…');
-      await withVideoInput(processor, fileToOpen, async (inputPath) => {
+      const { lead, readySound } = await withVideoInput(processor, fileToOpen, (inputPath) => {
         ensureCurrent(task);
-        await inspect(processor, inputPath);
-        step('جارٍ تجهيز المعاينة…', true);
-        await run(processor, ['-protocol_whitelist', 'file,pipe', '-i', inputPath,
-          '-map', '0:V:0', '-map', '0:a:0?', '-vf', normalizedScale,
-          ...encoding, '-c:a', 'aac', '-ac', '2', ...outputArgs, 'preview.mp4']);
+        return inspect(processor, inputPath);
       });
+      ensureCurrent(task);
+      step('جارٍ تجهيز المعاينة…', true);
+      const picture = lead >= 0 && lead < 1 ?
+        await quickly(task, (hooks) => encodeClip(fileToOpen, { fps: exportFps, bitrate: openBitrate, lead, ...hooks })) : null;
+      const sound = ['-c:a', 'aac', '-ac', '2'];
+      if (picture) {
+        step('جارٍ تجهيز المعاينة…');
+        await join(processor, picture, fileToOpen, ['-map', '1:a:0?', ...(readySound ? ['-c:a', 'copy'] : sound)], 'preview.mp4');
+      } else {
+        step('جارٍ تجهيز المعاينة…', true);
+        await withVideoInput(processor, fileToOpen, (inputPath) => run(processor, [
+          '-protocol_whitelist', 'file,pipe', '-i', inputPath,
+          '-map', '0:V:0', '-map', '0:a:0?', '-vf', normalizedScale,
+          ...encoding, ...sound, ...outputArgs, 'preview.mp4'
+        ]));
+      }
       ensureCurrent(task);
       await setPreview(new Blob([await processor.readFile('preview.mp4')], { type: 'video/mp4' }), fileToOpen.name, task);
       openSeconds = (performance.now() - opened) / 1000;
@@ -640,6 +691,8 @@ async function prepareFrames(processor, task) {
   const { videoWidth, videoHeight, duration } = video;
   const { width, height, frameCount, fps } = trackingFrameSize(videoWidth, videoHeight, duration);
   const output = 'tracking.gray';
+  const quick = await quickly(task, (hooks) => greyFrames(source, { width, height, fps, frameCount, ...hooks }));
+  if (quick) return { pixels: quick, width, height, videoWidth, videoHeight, fps };
   try {
     await withVideoInput(processor, source, (inputPath) => run(processor, [
       '-protocol_whitelist', 'file,pipe', '-i', inputPath, '-map', '0:v:0', '-an',
@@ -907,14 +960,23 @@ function exportVideo(previewOnly) {
     const temp = ['redacted.mp4', 'track.txt'];
     try {
       step('جارٍ تصدير المقطع المعدّل…', true);
-      const timeline = filterTimeline(boxes, video.duration);
-      if (timeline) await processor.writeFile('track.txt', new TextEncoder().encode(timeline));
-      const audio = el('mute').checked ? ['-an'] : ['-map', '0:a:0?', '-c:a', 'copy'];
-      await withVideoInput(processor, source, (inputPath) => run(processor, [
-        '-protocol_whitelist', 'file,pipe', '-i', inputPath,
-        '-filter_complex', videoFilter(boxes, Boolean(timeline)), '-map', '[masked]', ...audio,
-        ...encoding, ...outputArgs, 'redacted.mp4'
-      ]));
+      const audio = (input) => el('mute').checked ? ['-an'] : ['-map', input + ':a:0?', '-c:a', 'copy'];
+      const picture = await quickly(task, (hooks) => encodeClip(source, {
+        fps: exportFps, bitrate: exportBitrate, paint: maskPainter(boxes), ...hooks
+      }));
+      if (picture) {
+        step('جارٍ تصدير المقطع المعدّل…');
+        await join(processor, picture, source, audio(1), 'redacted.mp4');
+      } else {
+        step('جارٍ تصدير المقطع المعدّل…', true);
+        const timeline = filterTimeline(boxes, video.duration);
+        if (timeline) await processor.writeFile('track.txt', new TextEncoder().encode(timeline));
+        await withVideoInput(processor, source, (inputPath) => run(processor, [
+          '-protocol_whitelist', 'file,pipe', '-i', inputPath,
+          '-filter_complex', videoFilter(boxes, Boolean(timeline)), '-map', '[masked]', ...audio(0),
+          ...encoding, ...outputArgs, 'redacted.mp4'
+        ]));
+      }
       const payload = await processor.readFile('redacted.mp4');
       ensureCurrent(task);
       rendered.src = URL.createObjectURL(new Blob([payload], { type: 'video/mp4' }));
@@ -932,6 +994,8 @@ function exportVideo(previewOnly) {
 }
 download.addEventListener('click', () => exportVideo(false));
 renderPreview.addEventListener('click', () => exportVideo(true));
+
+el('phone-note').hidden = !onTouch || fastVideoAvailable();
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});

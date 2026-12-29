@@ -32,8 +32,6 @@
 .vd-progress { display: grid; gap: 8px; }
 .vd-progress progress { width: 100%; accent-color: var(--tool-deep); }
 #progress-time { font-weight: var(--xba-fw-bold); font-variant-numeric: tabular-nums; }
-.vd-phone { display: none; }
-@media (pointer: coarse) { .vd-phone { display: block; } }
 @media (min-width: 640px) {
   .vd-playback { grid-template-columns: auto 1fr auto; }
   .vd-playback button { grid-column: auto; }

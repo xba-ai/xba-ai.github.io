@@ -1,9 +1,10 @@
 /* XBA · ملفات محرّر الفيديو المحلي، ضمن مساره فقط. */
-const CACHE = 'xba-redact-video-v24';
+const CACHE = 'xba-redact-video-v25';
 const ROOT = '/redact-video/';
 const FILES = new Set([
   '/guides/assets/plex-42848.woff2', '/guides/assets/plex-19164.woff2', '/guides/assets/plex-45688.woff2', '/guides/assets/plex-20500.woff2', '/assets/load-script.mjs', '/assets/share.mjs', '/assets/theme.js', '/assets/old-browser.js', '/assets/theme.css',
-  ROOT, ROOT + 'video.css', ROOT + 'video.mjs', ROOT + 'filters.mjs', ROOT + 'time-left.mjs', ROOT + 'tracking.mjs', ROOT + 'tracking-worker.mjs',
+  ROOT, ROOT + 'video.css', ROOT + 'video.mjs', ROOT + 'filters.mjs', ROOT + 'time-left.mjs', ROOT + 'mp4.mjs', ROOT + 'fast-video.mjs', ROOT + 'paint.mjs',
+  ROOT + 'tracking.mjs', ROOT + 'tracking-worker.mjs',
   ROOT + 'vendor/pico.js', ROOT + 'vendor/facefinder.js',
   ROOT + 'vendor/wrapper/index.js', ROOT + 'vendor/wrapper/classes.js',
   ROOT + 'vendor/wrapper/const.js', ROOT + 'vendor/wrapper/errors.js',
@@ -15,7 +16,7 @@ const FILES = new Set([
 
 // Refresh the small application shell online. Large, pinned codec assets stay cache-first.
 const APP_FILES = new Set([
-  ROOT, ROOT + 'video.css', ROOT + 'video.mjs', ROOT + 'filters.mjs', ROOT + 'time-left.mjs',
+  ROOT, ROOT + 'video.css', ROOT + 'video.mjs', ROOT + 'filters.mjs', ROOT + 'time-left.mjs', ROOT + 'mp4.mjs', ROOT + 'fast-video.mjs', ROOT + 'paint.mjs',
   ROOT + 'tracking.mjs', ROOT + 'tracking-worker.mjs'
 ]);
 
