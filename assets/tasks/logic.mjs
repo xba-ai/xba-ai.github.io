@@ -156,7 +156,8 @@ export function mergeTables(first, second) {
 // الرموز التي تبدأ بصفر والأرقام الطويلة (هوية، جوال دولي، ضريبي) ليست كميات، فتبقى نصًا.
 function amount(cell) {
   const text = digits(cell).trim().replace(/٬/g, ',').replace(/٫/g, '.');
-  return /^-?(?:0|[1-9]\d{0,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})(?:\.\d{1,6})?$/.test(text) ? Number(text.replace(/,/g, '')) : null;
+  return /^-?(?:0|[1-9]\d{0,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})(?:\.\d{1,15})?$/.test(text) &&
+    text.replace(/^-?[0.]+|\D/g, '').length <= 15 ? Number(text.replace(/,/g, '')) : null;
 }
 // العمود كله أعداد أو كله نص، حتى لا يختلط النوعان في Excel.
 export function numericColumns([headers, ...rows]) {

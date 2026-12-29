@@ -4,6 +4,25 @@ export function firstVisibleIndex(book){
   return index;
 }
 
+// يعرض Excel الرقم الطويل مختصرًا (123456789012 يظهر 1.23457E+11)، فنقرأ قيمته كاملة.
+// ما اختار له صاحب الملف تنسيقًا، كالتاريخ والأصفار البادئة والفواصل، يبقى كما يظهر في Excel.
+export function cellText(XLSX,cell){
+  const shown = XLSX.utils.format_cell(cell);
+  const value = cell.v;
+  if(cell.t!=='n') return shown;
+  if(Number.isInteger(value)) return /\dE\+\d/.test(shown) && Math.abs(value)<1e21 ? String(value) : shown;
+  if(cell.z && cell.z!=='General' && cell.z!=='@') return shown;
+  // فرق أصغر من هذا أثر حساب داخل Excel، مثل 0.1+0.2، وليس خانة كتبها أحد.
+  if(!shown.includes('E') && Math.abs(Number(shown)-value)<=Math.abs(value)*1e-13) return shown;
+  return String(Number(value.toPrecision(15))).toUpperCase();
+}
+
+// يحفظ Excel أول 15 خانة من الرقم ويجعل ما بعدها أصفارًا، ولا يمكن استرجاعها من الملف.
+export const cutNumbersNotice = 'في الملف أرقام من 16 خانة أو أكثر. يحفظ Excel أول 15 خانة فقط، فقارن آخر الخانات بالمصدر الأصلي.';
+export function hasCutNumbers(sheet){
+  return Object.values(sheet).some(cell=>cell?.t==='n' && Math.abs(cell.v)>=1e15);
+}
+
 export function visibleRows(XLSX,sheet,{s,e},omitEmpty=false){
     const data = [];
     for(let r=s.r;r<=e.r;r++){
@@ -12,7 +31,7 @@ export function visibleRows(XLSX,sheet,{s,e},omitEmpty=false){
       for(let c=s.c;c<=e.c;c++){
         if(sheet['!cols']?.[c]?.hidden) continue;
         const cell=sheet[XLSX.utils.encode_cell({r,c})];
-        row.push(cell ? XLSX.utils.format_cell(cell) : '');
+        row.push(cell ? cellText(XLSX,cell) : '');
       }
       if(!omitEmpty || row.some(value=>value!==''))data.push(row);
     }

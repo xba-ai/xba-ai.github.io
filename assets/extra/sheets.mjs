@@ -1,4 +1,4 @@
-import {firstVisibleIndex,visibleRows,readExcel,cellCount,checkExcelOutput} from './visible.mjs';
+import {firstVisibleIndex,visibleRows,hasCutNumbers,cutNumbersNotice,readExcel,cellCount,checkExcelOutput} from './visible.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
 const get = id => document.getElementById(id);
 const tool = document.body.dataset.tool;
@@ -127,7 +127,7 @@ async function loadFile(next) {
       const countHidden=(items,start,end)=>items?.slice(start,end+1).filter(item=>item?.hidden).length||0;
       const hiddenRows=countHidden(sheet['!rows'],range.s.r,range.e.r);
       const hiddenCols=countHidden(sheet['!cols'],range.s.c,range.e.c);
-      exclusions='الورقة الظاهرة الأولى «'+book.SheetNames[index]+'» فقط. استُبعد من نطاق البيانات '+hiddenRows+' صف و'+hiddenCols+' عمود مخفي. ';
+      exclusions='الورقة الظاهرة الأولى «'+book.SheetNames[index]+'» فقط. استُبعد من نطاق البيانات '+hiddenRows+' صف و'+hiddenCols+' عمود مخفي. '+(hasCutNumbers(sheet)?cutNumbersNotice+' ':'');
       rows=visibleRows(XLSX,sheet,range,true);
     }else{
       rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:'',blankrows:false});

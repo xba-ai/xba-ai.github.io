@@ -1,5 +1,5 @@
 import { loadScript } from '../load-script.mjs';
-import { firstVisibleIndex, visibleRows, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
+import { firstVisibleIndex, visibleRows, hasCutNumbers, cutNumbersNotice, readExcel, cellCount, checkExcelOutput } from '../extra/visible.mjs';
 import { cleanDocument, visibleWordText, redact } from './word.mjs';
 import { mergeTables, numericColumns, listCounts, emailList, textStats, numberStyle, digits, check, splitName, parseTable, compare, convertDates, invoice } from './logic.mjs';
 import { makeZip } from '/screen-guide/zip.mjs';
@@ -28,9 +28,10 @@ function reset() {
 }
 form.addEventListener('input', event => {
   event.target.pending = null;
+  event.target.cut = false;
   reset();
 });
-form.addEventListener('reset', () => inputs.forEach(input => { input.pending = null; }));
+form.addEventListener('reset', () => inputs.forEach(input => { input.pending = null; input.cut = false; }));
 function show(rows) {
   output = rows;
   const table = get('table');
@@ -55,7 +56,7 @@ function show(rows) {
 function errorMessage(error) {
   get('error').textContent = /[\u0600-\u06FF]/.test(error.message) ? error.message : 'تعذّرت قراءة المدخلات. تأكد من الصيغة وجرب مرة ثانية.';
 }
-function workbookRows(file, bytes) {
+function workbookRows(file, bytes, target) {
   const csv = /\.csv$/i.test(file.name);
   const book = csv ? XLSX.read(new TextDecoder('utf-8',{fatal:true}).decode(bytes),
     {type:'string',raw:true,cellFormula:false}) : readExcel(XLSX,bytes,/\.xls$/i.test(file.name));
@@ -64,6 +65,7 @@ function workbookRows(file, bytes) {
   if (cellCount(range) > 200000) throw Error('اختر ورقة لا تتجاوز 200 ألف خلية.');
   const values=csv?XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '', blankrows: false }):visibleRows(XLSX,sheet,range,true);
   if(!values.length)throw Error('لا توجد بيانات ظاهرة في الورقة الأولى المتاحة.');
+  target.cut = !csv && hasCutNumbers(sheet);
   return values
     .map(row => row.map(cell => String(cell).replace(/[\r\n\t]/g, ' ')).join('\t')).join('\n');
 }
@@ -96,6 +98,7 @@ for (const fileInput of form.querySelectorAll('input[type=file]:not([data-binary
     reset();
     const target = get(fileInput.dataset.target);
     target.value = '';
+    target.cut = false;
     const token = Symbol();
     target.pending = token;
     try {
@@ -108,7 +111,8 @@ for (const fileInput of form.querySelectorAll('input[type=file]:not([data-binary
         if (!value) throw Error('تعذّرت قراءة الرمز. قصّ الصورة حوله أو الصق محتواه.');
       } else {
         const bytes = await file.arrayBuffer();
-        value = tool === 'document' ? wordText(bytes) : workbookRows(file, bytes);
+        if (target.pending !== token) return;
+        value = tool === 'document' ? wordText(bytes) : workbookRows(file, bytes, target);
       }
       if (target.pending === token) {
         reset();
@@ -204,7 +208,9 @@ form.addEventListener('submit', async event => {
     } else {
       if (!inputs[0].value.trim()) throw Error('أدخل البيانات أولًا.');
       const rows = await rowsFor(inputs[0].value, version);
-      if (version === revision) show(rows);
+      if (version !== revision) return;
+      if (inputs.some(input => input.cut)) notice = cutNumbersNotice;
+      show(rows);
     }
   } catch (error) {
     if (version === revision) errorMessage(error);
