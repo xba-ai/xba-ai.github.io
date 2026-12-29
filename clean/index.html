@@ -1037,7 +1037,7 @@ var XBA = (function () {
     return rem === 1;
   }
 
-/* >>> كاشف الأرقام: نسخة واحدة في «اسأل بأمان» و«نظّف نصك» و«نظّف جدولك».
+/* >>> كاشف الأرقام والبريد: نسخة واحدة في «اسأل بأمان» و«نظّف نصك» و«نظّف جدولك» و«أخفِ بيانات مستند».
    عدّله في qa/hiding/detector.js وحده، ثم شغّل: node qa/hiding/sync.mjs */
 var XBA_NUMBERS = (function () {
   var SPACE = ' \\t\\u00A0\\u2000-\\u200A\\u202F\\u00AD\\u200B-\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF', DASH = '\\-\\u2010-\\u2015\\u2212', S = '[' + SPACE + ']';
@@ -1117,6 +1117,36 @@ var XBA_NUMBERS = (function () {
     if (raw.indexOf(':') > 0) return true;
     if (a > 1000) return g[1] > 0 && g[1] < 13 && g[2] > 0 && g[2] < 32;
     return a > 0 && b > 0 && a < 32 && b < 32 && (a < 13 || b < 13);
+  }
+
+  // البريد: نقف عند كل @ ثم نتمدد إلى الجهتين، فلا يبطؤ النص الطويل
+  var LATIN = 'A-Za-z0-9\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0300-\\u036F', ARABIC = '0-9\\u0621-\\u063A\\u0641-\\u0669\\u0670-\\u06D3';
+  var UNSEEN = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/, WORDY = new RegExp('[' + LATIN + ']'), PLAIN = new RegExp('[' + LATIN + '._%+\\-]');
+  var JOINT = /['\u2018\u2019\u02BC\uFF07`\u00B4&]/, ARABIC_WORD = new RegExp('[' + ARABIC + '._\\-]');
+  var HOST = new RegExp('^(?:(?:[' + LATIN + '\\-]+\\.)+(?:xn--[a-z0-9\\-]*[a-z0-9]|[a-z\\u00C0-\\u024F]{2,})|(?:[' + ARABIC + '\\-]+\\.)+[\\u0621-\\u064A]{2,})', 'i');
+  function mails(norm, taken) {
+    var out = [], last = 0, at = norm.indexOf('@'), s, s0, k, m, low;
+    function free(i) { return i >= low && !(taken && taken[i]); }
+    for (; at !== -1; at = norm.indexOf('@', at + 1)) {
+      m = at < last ? null : HOST.exec(norm.slice(at + 1, at + 256));
+      if (!m || taken && taken[at]) continue;
+      s = at; low = Math.max(last, at - 128);
+      while (free(s - 1)) {
+        if (PLAIN.test(norm.charAt(s - 1))) { s--; continue; }
+        // الفاصلة العليا من العنوان إذا كان قبلها حرف، وإلا فهي علامة اقتباس
+        k = s - 1;
+        while (free(k) && s - k < 5 && (UNSEEN.test(norm.charAt(k)) || JOINT.test(norm.charAt(k)))) k--;
+        if (k === s - 1 || !free(k) || !WORDY.test(norm.charAt(k))) break;
+        s = k;
+      }
+      if (s === at) while (free(s - 1) && ARABIC_WORD.test(norm.charAt(s - 1))) s--;
+      s0 = s;
+      while (s < at && (last && s0 === last ? /[._%+\-]/ : /\./).test(norm.charAt(s))) s++;
+      if (s === at) continue;
+      last = at + 1 + m[0].length;
+      out.push({ s: s, e: last });
+    }
+    return out;
   }
 
   // ينظر إلى النص بعد حجب ما أُخذ منه: الحجب سطر جديد، فلا يمتد رقم عبره
@@ -1260,14 +1290,11 @@ var XBA_NUMBERS = (function () {
     });
     return out.sort(function (a, b) { return a.s - b.s; });
   }
-  return { find: find, rest: rest };
+  return { find: find, rest: rest, mails: mails };
 })();
 /* <<< نهاية كاشف الأرقام */
 
   var HIDDEN = '\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069';   // محارف مخفية تجي مع النسخ من واتساب وغيره
-  // الإيميل: نبحث عن @ ثم نتمدد يمين ويسار (أسرع وأأمن مع النصوص الطويلة)
-  var RE_EMAIL_LOCAL_CH = /[A-Za-z0-9._%+\-]/;
-  var RE_EMAIL_DOMAIN = /^(?:[A-Za-z0-9\-]+\.)+[A-Za-z]{2,}/;
 
   /* ---------- الأسماء ---------- */
 
@@ -1404,20 +1431,7 @@ var XBA_NUMBERS = (function () {
     }
 
     // 1) الإيميل أول، عشان الأرقام اللي داخله ما تنحسب جوال أو هوية
-    (function () {
-      var at = norm.indexOf('@'), s, e, m;
-      while (at !== -1) {
-        s = at;
-        while (s > 0 && at - s < 128 && RE_EMAIL_LOCAL_CH.test(norm.charAt(s - 1))) s--;
-        while (s < at && norm.charAt(s) === '.') s++;
-        m = RE_EMAIL_DOMAIN.exec(norm.slice(at + 1, at + 256));
-        if (s < at && m) {
-          e = at + 1 + m[0].length;
-          if (isFree(s, e)) claim(s, e, 'email', norm.slice(s, e).toLowerCase());
-        }
-        at = norm.indexOf('@', at + 1);
-      }
-    })();
+    XBA_NUMBERS.mails(norm, taken).forEach(function (m) { claim(m.s, m.e, 'email', norm.slice(m.s, m.e).toLowerCase()); });
 
     // 2) الآيبان والبطاقة والجوال والهوية، من الكاشف المشترك بين الأدوات
     XBA_NUMBERS.find(norm, taken).forEach(function (n) {

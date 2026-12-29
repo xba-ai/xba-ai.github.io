@@ -94,12 +94,19 @@ export function redact(text,terms){
   return before+'\n'.repeat(e-s)+after
  })
  // نقرأ الكلمة مرة واحدة سواء تبعها @ أم لا، فلا يبطؤ النص الطويل
- const words=source.replace(/[\p{L}\p{M}\p{N}.+_-]+(@[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]+)?([\p{L}\p{M}\p{N}.+_-]*)/gu,(all,domain,after,at)=>{
+ let words=source.replace(/[\p{L}\p{M}\p{N}.+_-]+(@[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]+)?([\p{L}\p{M}\p{N}.+_-]*)/gu,(all,domain,after,at)=>{
   if(!domain)return all
   const size=all.length-after.length
   found.push({s:at,e:at+size,label:'[بريد]'})
   return '\n'.repeat(size)+after
  })
+ // ومعه الكاشف المشترك: يعرف الفاصلة العليا داخل العنوان
+ let masked='',from=0
+ for(const {s,e} of XBA_NUMBERS.mails(latin(source))){
+  found.push({s,e,label:'[بريد]'})
+  masked+=words.slice(from,s)+'\n'.repeat(e-s);from=e
+ }
+ words=masked+words.slice(from)
  // الأنماط الواسعة: كل رقم من 9 خانات أو أكثر، وإن لم نعرف نوعه
  let rest=take(words,/()SA(?:[ \t\u00a0-]*[0-9٠-٩۰-۹]){22}()/gi,'[آيبان]')
  rest=take(rest,/(^|[^\d٠-٩۰-۹])(?:(?:(?:\+|[0٠۰]{2})?[9٩۹][6٦۶]{2}[\/_,]?[0٠۰]?|[0٠۰])[5٥۵](?:[\/_,]?[\d٠-٩۰-۹]){8}|[\d٠-٩۰-۹]{4}(?:[\/_][\d٠-٩۰-۹]{4}){3})(?![\d٠-٩۰-۹])()/g,'[رقم]')

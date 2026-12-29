@@ -372,7 +372,7 @@ function findNames(text,taken){
 }
 
 /* ---------- الأرقام والبريد (المنطق نفسه في «نظّف نصك») ---------- */
-/* >>> كاشف الأرقام: نسخة واحدة في «اسأل بأمان» و«نظّف نصك» و«نظّف جدولك».
+/* >>> كاشف الأرقام والبريد: نسخة واحدة في «اسأل بأمان» و«نظّف نصك» و«نظّف جدولك» و«أخفِ بيانات مستند».
    عدّله في qa/hiding/detector.js وحده، ثم شغّل: node qa/hiding/sync.mjs */
 var XBA_NUMBERS = (function () {
   var SPACE = ' \\t\\u00A0\\u2000-\\u200A\\u202F\\u00AD\\u200B-\\u200F\\u202A-\\u202E\\u2060\\u2066-\\u2069\\uFEFF', DASH = '\\-\\u2010-\\u2015\\u2212', S = '[' + SPACE + ']';
@@ -452,6 +452,36 @@ var XBA_NUMBERS = (function () {
     if (raw.indexOf(':') > 0) return true;
     if (a > 1000) return g[1] > 0 && g[1] < 13 && g[2] > 0 && g[2] < 32;
     return a > 0 && b > 0 && a < 32 && b < 32 && (a < 13 || b < 13);
+  }
+
+  // البريد: نقف عند كل @ ثم نتمدد إلى الجهتين، فلا يبطؤ النص الطويل
+  var LATIN = 'A-Za-z0-9\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u024F\\u0300-\\u036F', ARABIC = '0-9\\u0621-\\u063A\\u0641-\\u0669\\u0670-\\u06D3';
+  var UNSEEN = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/, WORDY = new RegExp('[' + LATIN + ']'), PLAIN = new RegExp('[' + LATIN + '._%+\\-]');
+  var JOINT = /['\u2018\u2019\u02BC\uFF07`\u00B4&]/, ARABIC_WORD = new RegExp('[' + ARABIC + '._\\-]');
+  var HOST = new RegExp('^(?:(?:[' + LATIN + '\\-]+\\.)+(?:xn--[a-z0-9\\-]*[a-z0-9]|[a-z\\u00C0-\\u024F]{2,})|(?:[' + ARABIC + '\\-]+\\.)+[\\u0621-\\u064A]{2,})', 'i');
+  function mails(norm, taken) {
+    var out = [], last = 0, at = norm.indexOf('@'), s, s0, k, m, low;
+    function free(i) { return i >= low && !(taken && taken[i]); }
+    for (; at !== -1; at = norm.indexOf('@', at + 1)) {
+      m = at < last ? null : HOST.exec(norm.slice(at + 1, at + 256));
+      if (!m || taken && taken[at]) continue;
+      s = at; low = Math.max(last, at - 128);
+      while (free(s - 1)) {
+        if (PLAIN.test(norm.charAt(s - 1))) { s--; continue; }
+        // الفاصلة العليا من العنوان إذا كان قبلها حرف، وإلا فهي علامة اقتباس
+        k = s - 1;
+        while (free(k) && s - k < 5 && (UNSEEN.test(norm.charAt(k)) || JOINT.test(norm.charAt(k)))) k--;
+        if (k === s - 1 || !free(k) || !WORDY.test(norm.charAt(k))) break;
+        s = k;
+      }
+      if (s === at) while (free(s - 1) && ARABIC_WORD.test(norm.charAt(s - 1))) s--;
+      s0 = s;
+      while (s < at && (last && s0 === last ? /[._%+\-]/ : /\./).test(norm.charAt(s))) s++;
+      if (s === at) continue;
+      last = at + 1 + m[0].length;
+      out.push({ s: s, e: last });
+    }
+    return out;
   }
 
   // ينظر إلى النص بعد حجب ما أُخذ منه: الحجب سطر جديد، فلا يمتد رقم عبره
@@ -595,7 +625,7 @@ var XBA_NUMBERS = (function () {
     });
     return out.sort(function (a, b) { return a.s - b.s; });
   }
-  return { find: find, rest: rest };
+  return { find: find, rest: rest, mails: mails };
 })();
 /* <<< نهاية كاشف الأرقام */
 const REF_KEY=/(?:رقم\s*(?:ال)?(?:ملف|طلب|فاتورة|جواز|عضوية|حساب|وثيقة|بوليصة|معاملة|قضية|شحنة|تتبع|حجز|سجل|عقد|صك|موظف|بلاغ|تذكرة|اشتراك)[^0-9A-Za-z\n]{0,24}|(?:ال)?(?:طلب|فاتورة|ملف|جواز|حجز|شحنة|صك|بلاغ|معاملة)[يهةا]?\s*رقم\s*[:：#]?\s*|(?:order|invoice|passport|file|booking|account|policy|ticket)\s*(?:no\.?|number|#|id)\s*[:：#]?\s*)([A-Za-z]{0,5}[-\/]?\d[\dA-Za-z\-\/]{2,24})/gi
@@ -611,7 +641,7 @@ function findNumbers(text,taken){
   for(let i=s;i<e;i++)if(taken[i])return false
   taken.fill(1,s,e);found.push({s,e,type,level});return true
  }
- for(const m of norm.matchAll(/[A-Za-z0-9_%+\-][A-Za-z0-9._%+\-]{0,63}@(?:[A-Za-z0-9\-]+\.)+[A-Za-z]{2,}/g))claim(m.index,m.index+m[0].length,'email')
+ for(const m of XBA_NUMBERS.mails(norm,taken))claim(m.s,m.e,'email')
  for(const m of norm.matchAll(BIRTH))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'birth')
  for(const m of norm.matchAll(REF_KEY))if(!/^\d{1,2}[\/\-]\d/.test(m[1]))claim(m.index+m[0].length-m[1].length,m.index+m[0].length,'ref')
  for(const n of XBA_NUMBERS.find(norm,taken))claim(n.s,n.e,n.type)
